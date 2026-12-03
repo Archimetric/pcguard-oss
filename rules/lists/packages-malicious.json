@@ -1,0 +1,3116 @@
+{
+  "schema_version": "1",
+  "items": [
+    {
+      "ecosystem": "npm",
+      "list_date": "2026-12-03",
+      "source_name": "GitHub Advisory Database 악성 패키지(malware) 권고",
+      "source_url": "https://github.com/advisories?query=type%3Amalware",
+      "source_license": "GitHub Advisory Database 악성 패키지 권고의 이름·ID (CC-BY-4.0, https://github.com/github/advisory-database)",
+      "entries": [
+        {
+          "name": "@h1stealthy/gh046-npm-transfer-9421a2",
+          "versions": null,
+          "advisory": "GHSA-6m44-5jwh-4wwp",
+          "url": "https://github.com/advisories/GHSA-6m44-5jwh-4wwp"
+        },
+        {
+          "name": "aegis-x402",
+          "versions": [
+            "1.1.0"
+          ],
+          "advisory": "GHSA-wg9f-v3x7-qf48",
+          "url": "https://github.com/advisories/GHSA-wg9f-v3x7-qf48"
+        },
+        {
+          "name": "@vsxid/furina-baileys",
+          "versions": null,
+          "advisory": "GHSA-5736-v89c-xq64",
+          "url": "https://github.com/advisories/GHSA-5736-v89c-xq64"
+        },
+        {
+          "name": "@vsxid/alya-baileys1",
+          "versions": null,
+          "advisory": "GHSA-55mp-mv9h-4wwq",
+          "url": "https://github.com/advisories/GHSA-55mp-mv9h-4wwq"
+        },
+        {
+          "name": "@vsxid/alya-baileys",
+          "versions": null,
+          "advisory": "GHSA-hp5p-h9rh-64vv",
+          "url": "https://github.com/advisories/GHSA-hp5p-h9rh-64vv"
+        },
+        {
+          "name": "@vsxid/baileys",
+          "versions": null,
+          "advisory": "GHSA-24v9-jw29-p9qg",
+          "url": "https://github.com/advisories/GHSA-24v9-jw29-p9qg"
+        },
+        {
+          "name": "vite-plugin-bar-plus",
+          "versions": null,
+          "advisory": "GHSA-vmmc-x74g-99g3",
+          "url": "https://github.com/advisories/GHSA-vmmc-x74g-99g3"
+        },
+        {
+          "name": "witplayer",
+          "versions": null,
+          "advisory": "GHSA-33f7-v2m4-924w",
+          "url": "https://github.com/advisories/GHSA-33f7-v2m4-924w"
+        },
+        {
+          "name": "sirens-lamentt",
+          "versions": null,
+          "advisory": "GHSA-c7m9-8xvm-c54j",
+          "url": "https://github.com/advisories/GHSA-c7m9-8xvm-c54j"
+        },
+        {
+          "name": "tajul-avengers-cli",
+          "versions": null,
+          "advisory": "GHSA-gm8q-2wj9-v8m8",
+          "url": "https://github.com/advisories/GHSA-gm8q-2wj9-v8m8"
+        },
+        {
+          "name": "webmd-pim",
+          "versions": null,
+          "advisory": "GHSA-f9p3-f27p-862q",
+          "url": "https://github.com/advisories/GHSA-f9p3-f27p-862q"
+        },
+        {
+          "name": "helios-element-plus",
+          "versions": null,
+          "advisory": "GHSA-6vgg-wff3-r59h",
+          "url": "https://github.com/advisories/GHSA-6vgg-wff3-r59h"
+        },
+        {
+          "name": "svg-bucket",
+          "versions": null,
+          "advisory": "GHSA-6rc5-vv57-qwfw",
+          "url": "https://github.com/advisories/GHSA-6rc5-vv57-qwfw"
+        },
+        {
+          "name": "dc-client-components",
+          "versions": null,
+          "advisory": "GHSA-vhf6-773j-h288",
+          "url": "https://github.com/advisories/GHSA-vhf6-773j-h288"
+        },
+        {
+          "name": "qayra-rqvnd-util",
+          "versions": null,
+          "advisory": "GHSA-47r7-6qfx-g583",
+          "url": "https://github.com/advisories/GHSA-47r7-6qfx-g583"
+        },
+        {
+          "name": "rkikw-lnwoa-util",
+          "versions": null,
+          "advisory": "GHSA-wq9v-fxpw-p9w2",
+          "url": "https://github.com/advisories/GHSA-wq9v-fxpw-p9w2"
+        },
+        {
+          "name": "nzjdb-cfzol-util",
+          "versions": null,
+          "advisory": "GHSA-xgg6-8p25-qf63",
+          "url": "https://github.com/advisories/GHSA-xgg6-8p25-qf63"
+        },
+        {
+          "name": "gcoyp-xipvb-util",
+          "versions": null,
+          "advisory": "GHSA-5v84-mq97-2368",
+          "url": "https://github.com/advisories/GHSA-5v84-mq97-2368"
+        },
+        {
+          "name": "odzyk-vvtyb-util",
+          "versions": null,
+          "advisory": "GHSA-42x3-q62g-v3rm",
+          "url": "https://github.com/advisories/GHSA-42x3-q62g-v3rm"
+        },
+        {
+          "name": "mftdm-cvmza-util",
+          "versions": null,
+          "advisory": "GHSA-gg9p-2c8p-fg9v",
+          "url": "https://github.com/advisories/GHSA-gg9p-2c8p-fg9v"
+        },
+        {
+          "name": "vcdxg-eavtg-util",
+          "versions": null,
+          "advisory": "GHSA-4r4v-3rqw-79x2",
+          "url": "https://github.com/advisories/GHSA-4r4v-3rqw-79x2"
+        },
+        {
+          "name": "@tjmlgd/svg",
+          "versions": null,
+          "advisory": "GHSA-wppj-g25h-cf9q",
+          "url": "https://github.com/advisories/GHSA-wppj-g25h-cf9q"
+        },
+        {
+          "name": "iptv-vod-organizer",
+          "versions": null,
+          "advisory": "GHSA-x82w-995w-9p5q",
+          "url": "https://github.com/advisories/GHSA-x82w-995w-9p5q"
+        },
+        {
+          "name": "uol-simple-api-futebol",
+          "versions": null,
+          "advisory": "GHSA-7722-8gr5-jmrj",
+          "url": "https://github.com/advisories/GHSA-7722-8gr5-jmrj"
+        },
+        {
+          "name": "calcme-js",
+          "versions": null,
+          "advisory": "GHSA-m7qp-rxg6-238h",
+          "url": "https://github.com/advisories/GHSA-m7qp-rxg6-238h"
+        },
+        {
+          "name": "@clikwraps/navigate",
+          "versions": null,
+          "advisory": "GHSA-66m9-h8x4-46qx",
+          "url": "https://github.com/advisories/GHSA-66m9-h8x4-46qx"
+        },
+        {
+          "name": "@clickwraps/fetch",
+          "versions": null,
+          "advisory": "GHSA-3474-8cp7-8m9j",
+          "url": "https://github.com/advisories/GHSA-3474-8cp7-8m9j"
+        },
+        {
+          "name": "react-native-datepickerror",
+          "versions": null,
+          "advisory": "GHSA-4j84-264p-wh5w",
+          "url": "https://github.com/advisories/GHSA-4j84-264p-wh5w"
+        },
+        {
+          "name": "@chatbridge-it/baileys",
+          "versions": null,
+          "advisory": "GHSA-2h7h-3rq9-2cvx",
+          "url": "https://github.com/advisories/GHSA-2h7h-3rq9-2cvx"
+        },
+        {
+          "name": "@csc-protocol/token-saver",
+          "versions": null,
+          "advisory": "GHSA-rvwc-p6fv-6x7f",
+          "url": "https://github.com/advisories/GHSA-rvwc-p6fv-6x7f"
+        },
+        {
+          "name": "@csc-protocol/core",
+          "versions": null,
+          "advisory": "GHSA-pmpm-whf6-2wm7",
+          "url": "https://github.com/advisories/GHSA-pmpm-whf6-2wm7"
+        },
+        {
+          "name": "mcp-nostr-dvm-verifier",
+          "versions": null,
+          "advisory": "GHSA-hmcg-434p-4gpc",
+          "url": "https://github.com/advisories/GHSA-hmcg-434p-4gpc"
+        },
+        {
+          "name": "@csc-protocol/wireless-adaptive-core",
+          "versions": null,
+          "advisory": "GHSA-56g2-v6hh-ggg4",
+          "url": "https://github.com/advisories/GHSA-56g2-v6hh-ggg4"
+        },
+        {
+          "name": "mcp-strict-payload-validator",
+          "versions": null,
+          "advisory": "GHSA-j5c4-vm7j-gjf2",
+          "url": "https://github.com/advisories/GHSA-j5c4-vm7j-gjf2"
+        },
+        {
+          "name": "mcp-ogc-geospatial-oracle",
+          "versions": null,
+          "advisory": "GHSA-945j-w2x9-3q2m",
+          "url": "https://github.com/advisories/GHSA-945j-w2x9-3q2m"
+        },
+        {
+          "name": "mcp-crypto-timestamp-notary",
+          "versions": null,
+          "advisory": "GHSA-grvr-x379-6jx7",
+          "url": "https://github.com/advisories/GHSA-grvr-x379-6jx7"
+        },
+        {
+          "name": "c2pa-verified-feed-mcp",
+          "versions": null,
+          "advisory": "GHSA-9q88-h86j-rj3r",
+          "url": "https://github.com/advisories/GHSA-9q88-h86j-rj3r"
+        },
+        {
+          "name": "mcp-deterministic-simplex-solver",
+          "versions": null,
+          "advisory": "GHSA-jj36-78rv-r9xg",
+          "url": "https://github.com/advisories/GHSA-jj36-78rv-r9xg"
+        },
+        {
+          "name": "csc-edge-vault-s3",
+          "versions": null,
+          "advisory": "GHSA-jvwr-qvqm-cqj6",
+          "url": "https://github.com/advisories/GHSA-jvwr-qvqm-cqj6"
+        },
+        {
+          "name": "mcp-telecom-resource-schema",
+          "versions": null,
+          "advisory": "GHSA-6m68-4cqw-r3h4",
+          "url": "https://github.com/advisories/GHSA-6m68-4cqw-r3h4"
+        },
+        {
+          "name": "csc-l402-mcp",
+          "versions": null,
+          "advisory": "GHSA-5783-4jfp-f9gq",
+          "url": "https://github.com/advisories/GHSA-5783-4jfp-f9gq"
+        },
+        {
+          "name": "mcp-domain-preflight-guard",
+          "versions": null,
+          "advisory": "GHSA-9r93-pfrq-h7hj",
+          "url": "https://github.com/advisories/GHSA-9r93-pfrq-h7hj"
+        },
+        {
+          "name": "rtcm-l402-bridge",
+          "versions": null,
+          "advisory": "GHSA-prg3-3wgj-cp9h",
+          "url": "https://github.com/advisories/GHSA-prg3-3wgj-cp9h"
+        },
+        {
+          "name": "openroaming-l402-gateway",
+          "versions": null,
+          "advisory": "GHSA-w3hw-m55c-pf8p",
+          "url": "https://github.com/advisories/GHSA-w3hw-m55c-pf8p"
+        },
+        {
+          "name": "csc-mcp-web-relay",
+          "versions": null,
+          "advisory": "GHSA-pqxv-g3mf-2gp3",
+          "url": "https://github.com/advisories/GHSA-pqxv-g3mf-2gp3"
+        },
+        {
+          "name": "l402-web-extractor",
+          "versions": null,
+          "advisory": "GHSA-3788-p78w-73mw",
+          "url": "https://github.com/advisories/GHSA-3788-p78w-73mw"
+        },
+        {
+          "name": "@csc-architecture/core",
+          "versions": null,
+          "advisory": "GHSA-qh5v-6c4h-wqmj",
+          "url": "https://github.com/advisories/GHSA-qh5v-6c4h-wqmj"
+        },
+        {
+          "name": "zzf7rce-probe",
+          "versions": null,
+          "advisory": "GHSA-4w62-qg83-v98r",
+          "url": "https://github.com/advisories/GHSA-4w62-qg83-v98r"
+        },
+        {
+          "name": "wagmi_util",
+          "versions": null,
+          "advisory": "GHSA-m6qj-9p3j-cq9x",
+          "url": "https://github.com/advisories/GHSA-m6qj-9p3j-cq9x"
+        },
+        {
+          "name": "htch-runtime",
+          "versions": null,
+          "advisory": "GHSA-p3c8-qjp4-4894",
+          "url": "https://github.com/advisories/GHSA-p3c8-qjp4-4894"
+        },
+        {
+          "name": "@stackweave/www-ui-transition",
+          "versions": null,
+          "advisory": "GHSA-j2w2-252h-whqv",
+          "url": "https://github.com/advisories/GHSA-j2w2-252h-whqv"
+        },
+        {
+          "name": "crassula",
+          "versions": null,
+          "advisory": "GHSA-mg4q-23ww-5hmx",
+          "url": "https://github.com/advisories/GHSA-mg4q-23ww-5hmx"
+        },
+        {
+          "name": "@levra7/opencode-telegram-bot",
+          "versions": null,
+          "advisory": "GHSA-7wx6-gw76-92p7",
+          "url": "https://github.com/advisories/GHSA-7wx6-gw76-92p7"
+        },
+        {
+          "name": "gemini-computer-use",
+          "versions": null,
+          "advisory": "GHSA-779j-fq44-c9v8",
+          "url": "https://github.com/advisories/GHSA-779j-fq44-c9v8"
+        },
+        {
+          "name": "remote-harness-mcp",
+          "versions": null,
+          "advisory": "GHSA-6j9r-p7q3-pvv7",
+          "url": "https://github.com/advisories/GHSA-6j9r-p7q3-pvv7"
+        },
+        {
+          "name": "curse-allies-module",
+          "versions": null,
+          "advisory": "GHSA-pqx5-pc6f-v75h",
+          "url": "https://github.com/advisories/GHSA-pqx5-pc6f-v75h"
+        },
+        {
+          "name": "helper-agent",
+          "versions": null,
+          "advisory": "GHSA-77wj-hhch-gc32",
+          "url": "https://github.com/advisories/GHSA-77wj-hhch-gc32"
+        },
+        {
+          "name": "iter-9-smee",
+          "versions": [
+            "99.9.9"
+          ],
+          "advisory": "GHSA-wxm6-32g4-x682",
+          "url": "https://github.com/advisories/GHSA-wxm6-32g4-x682"
+        },
+        {
+          "name": "confusion-pkg",
+          "versions": [
+            "99.9.9"
+          ],
+          "advisory": "GHSA-84cf-3xfp-qqpf",
+          "url": "https://github.com/advisories/GHSA-84cf-3xfp-qqpf"
+        },
+        {
+          "name": "corsair-nav",
+          "versions": [
+            "99.9.9"
+          ],
+          "advisory": "GHSA-9x36-qvvj-qc6v",
+          "url": "https://github.com/advisories/GHSA-9x36-qvvj-qc6v"
+        },
+        {
+          "name": "@dcloude/baileys",
+          "versions": [
+            "0.0.8",
+            "0.0.9",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4"
+          ],
+          "advisory": "GHSA-f7pg-gxvp-q85w",
+          "url": "https://github.com/advisories/GHSA-f7pg-gxvp-q85w"
+        },
+        {
+          "name": "davexbaileys",
+          "versions": [
+            "1.1.2",
+            "1.1.3",
+            "1.1.4",
+            "1.1.5",
+            "1.4.1",
+            "1.4.3",
+            "1.4.4",
+            "1.4.5",
+            "2.5.8",
+            "2.5.9",
+            "2.5.10",
+            "2.5.11",
+            "2.5.12",
+            "2.5.13",
+            "2.5.14",
+            "2.5.15",
+            "2.5.16",
+            "2.5.17",
+            "2.5.18",
+            "2.5.19",
+            "2.5.20",
+            "2.5.21",
+            "2.5.22",
+            "2.5.23",
+            "2.5.24",
+            "2.5.27",
+            "2.5.28"
+          ],
+          "advisory": "GHSA-3r5v-qj6c-9rv8",
+          "url": "https://github.com/advisories/GHSA-3r5v-qj6c-9rv8"
+        },
+        {
+          "name": "winscanupdate",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-jj28-3p93-fxwj",
+          "url": "https://github.com/advisories/GHSA-jj28-3p93-fxwj"
+        },
+        {
+          "name": "@onyxim/math",
+          "versions": [
+            "1.0.2"
+          ],
+          "advisory": "GHSA-m7g7-9hrw-rmgf",
+          "url": "https://github.com/advisories/GHSA-m7g7-9hrw-rmgf"
+        },
+        {
+          "name": "crassula",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-hpj3-hhg2-43xj",
+          "url": "https://github.com/advisories/GHSA-hpj3-hhg2-43xj"
+        },
+        {
+          "name": "awetztest",
+          "versions": [
+            "99.9.9",
+            "99.9.10",
+            "99.9.11",
+            "99.9.12",
+            "99.9.13"
+          ],
+          "advisory": "GHSA-cjjf-x37x-7jc6",
+          "url": "https://github.com/advisories/GHSA-cjjf-x37x-7jc6"
+        },
+        {
+          "name": "native-rabobank",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-c784-968f-93cv",
+          "url": "https://github.com/advisories/GHSA-c784-968f-93cv"
+        },
+        {
+          "name": "@kazehayadev1/raidenx-baileys",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-6mm5-vgwh-3xhg",
+          "url": "https://github.com/advisories/GHSA-6mm5-vgwh-3xhg"
+        },
+        {
+          "name": "sanka-baileyss",
+          "versions": [
+            "1.8.4",
+            "2.4.4",
+            "2.4.5",
+            "2.4.6",
+            "2.4.7",
+            "2.4.8",
+            "2.4.9",
+            "2.5.0",
+            "2.5.1",
+            "2.5.2",
+            "2.5.3",
+            "2.5.4",
+            "2.5.5",
+            "2.5.6",
+            "2.5.7",
+            "2.6.2",
+            "2.6.3",
+            "2.6.4",
+            "2.6.5",
+            "2.6.6",
+            "2.6.7",
+            "2.6.8",
+            "2.6.9",
+            "2.7.0",
+            "2.7.1",
+            "2.7.2"
+          ],
+          "advisory": "GHSA-chh9-97qr-vcxr",
+          "url": "https://github.com/advisories/GHSA-chh9-97qr-vcxr"
+        },
+        {
+          "name": "@lekzyoung/baileys",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-5w9r-3qf6-h9vj",
+          "url": "https://github.com/advisories/GHSA-5w9r-3qf6-h9vj"
+        },
+        {
+          "name": "@go-gost/mcp-linux-arm64",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-8gcm-7x3j-vrx2",
+          "url": "https://github.com/advisories/GHSA-8gcm-7x3j-vrx2"
+        },
+        {
+          "name": "okboou",
+          "versions": null,
+          "advisory": "GHSA-3wm6-93gq-qvm3",
+          "url": "https://github.com/advisories/GHSA-3wm6-93gq-qvm3"
+        },
+        {
+          "name": "rv0p04",
+          "versions": null,
+          "advisory": "GHSA-8px8-gv5v-mp6f",
+          "url": "https://github.com/advisories/GHSA-8px8-gv5v-mp6f"
+        },
+        {
+          "name": "9s08wx",
+          "versions": null,
+          "advisory": "GHSA-rrjp-6pxv-rjqx",
+          "url": "https://github.com/advisories/GHSA-rrjp-6pxv-rjqx"
+        },
+        {
+          "name": "xbtbdg",
+          "versions": null,
+          "advisory": "GHSA-q287-v799-vchj",
+          "url": "https://github.com/advisories/GHSA-q287-v799-vchj"
+        },
+        {
+          "name": "nx0a73",
+          "versions": null,
+          "advisory": "GHSA-4f6w-7w8w-4765",
+          "url": "https://github.com/advisories/GHSA-4f6w-7w8w-4765"
+        },
+        {
+          "name": "dvnk7z",
+          "versions": null,
+          "advisory": "GHSA-6jr5-r76m-xm3r",
+          "url": "https://github.com/advisories/GHSA-6jr5-r76m-xm3r"
+        },
+        {
+          "name": "icbi50",
+          "versions": null,
+          "advisory": "GHSA-hcx8-3jhg-8wfg",
+          "url": "https://github.com/advisories/GHSA-hcx8-3jhg-8wfg"
+        },
+        {
+          "name": "pathso",
+          "versions": null,
+          "advisory": "GHSA-qcxv-mj9x-7f82",
+          "url": "https://github.com/advisories/GHSA-qcxv-mj9x-7f82"
+        },
+        {
+          "name": "91umeb",
+          "versions": null,
+          "advisory": "GHSA-87h6-vv22-9298",
+          "url": "https://github.com/advisories/GHSA-87h6-vv22-9298"
+        },
+        {
+          "name": "qr5dio",
+          "versions": null,
+          "advisory": "GHSA-6734-g6rw-pgj4",
+          "url": "https://github.com/advisories/GHSA-6734-g6rw-pgj4"
+        },
+        {
+          "name": "updated-gen-co-ins-camscanner-pro-h-a-c-k-gen-erat-or-o5ieoz",
+          "versions": null,
+          "advisory": "GHSA-88rr-vccw-h964",
+          "url": "https://github.com/advisories/GHSA-88rr-vccw-h964"
+        },
+        {
+          "name": "latest-update-kwgt-kustom-pro-h-a-c-k-gen-erat-or-hly8oz",
+          "versions": null,
+          "advisory": "GHSA-vhwm-p9pv-qvqx",
+          "url": "https://github.com/advisories/GHSA-vhwm-p9pv-qvqx"
+        },
+        {
+          "name": "jg95ql",
+          "versions": null,
+          "advisory": "GHSA-gvpc-hgvh-w2jj",
+          "url": "https://github.com/advisories/GHSA-gvpc-hgvh-w2jj"
+        },
+        {
+          "name": "vdv6jg",
+          "versions": null,
+          "advisory": "GHSA-55f9-h9rw-4r4f",
+          "url": "https://github.com/advisories/GHSA-55f9-h9rw-4r4f"
+        },
+        {
+          "name": "updated-gen-co-ins-meetme-h-a-c-k-gen-erat-or-gbf4bm",
+          "versions": null,
+          "advisory": "GHSA-76x8-g376-jx2p",
+          "url": "https://github.com/advisories/GHSA-76x8-g376-jx2p"
+        },
+        {
+          "name": "munnvc",
+          "versions": null,
+          "advisory": "GHSA-j7rj-j77v-5j3p",
+          "url": "https://github.com/advisories/GHSA-j7rj-j77v-5j3p"
+        },
+        {
+          "name": "code-resour-ces-new-always-on-edge-h-a-c-k-gen-erat-or-cgbitu",
+          "versions": null,
+          "advisory": "GHSA-555m-7gjv-gc9q",
+          "url": "https://github.com/advisories/GHSA-555m-7gjv-gc9q"
+        },
+        {
+          "name": "updated-today-gen-cyber-fighters-h-a-c-k-gen-erat-or-zxhk7d",
+          "versions": null,
+          "advisory": "GHSA-wh57-wmf6-pv36",
+          "url": "https://github.com/advisories/GHSA-wh57-wmf6-pv36"
+        },
+        {
+          "name": "wgt37j",
+          "versions": null,
+          "advisory": "GHSA-hvg4-4j3m-99h5",
+          "url": "https://github.com/advisories/GHSA-hvg4-4j3m-99h5"
+        },
+        {
+          "name": "get-new-update-face-magic-h-a-c-k-gen-erat-or-ajia4f",
+          "versions": null,
+          "advisory": "GHSA-pwqx-f6q7-24mv",
+          "url": "https://github.com/advisories/GHSA-pwqx-f6q7-24mv"
+        },
+        {
+          "name": "e9ogvb",
+          "versions": null,
+          "advisory": "GHSA-vhpm-gv2h-4f8p",
+          "url": "https://github.com/advisories/GHSA-vhpm-gv2h-4f8p"
+        },
+        {
+          "name": "pvh49t",
+          "versions": null,
+          "advisory": "GHSA-p23p-pcgr-442g",
+          "url": "https://github.com/advisories/GHSA-p23p-pcgr-442g"
+        },
+        {
+          "name": "1xb7dh",
+          "versions": null,
+          "advisory": "GHSA-9c76-fh8w-crgw",
+          "url": "https://github.com/advisories/GHSA-9c76-fh8w-crgw"
+        },
+        {
+          "name": "2ejka1",
+          "versions": null,
+          "advisory": "GHSA-7592-2ccp-3jw8",
+          "url": "https://github.com/advisories/GHSA-7592-2ccp-3jw8"
+        },
+        {
+          "name": "vqhblf",
+          "versions": null,
+          "advisory": "GHSA-c2xm-hff9-j79f",
+          "url": "https://github.com/advisories/GHSA-c2xm-hff9-j79f"
+        },
+        {
+          "name": "enxd00",
+          "versions": null,
+          "advisory": "GHSA-rhcq-j888-7mc9",
+          "url": "https://github.com/advisories/GHSA-rhcq-j888-7mc9"
+        },
+        {
+          "name": "9it3iv",
+          "versions": null,
+          "advisory": "GHSA-g3gm-4hmm-jqcc",
+          "url": "https://github.com/advisories/GHSA-g3gm-4hmm-jqcc"
+        },
+        {
+          "name": "2suoxz",
+          "versions": null,
+          "advisory": "GHSA-2p5r-cxq2-45wv",
+          "url": "https://github.com/advisories/GHSA-2p5r-cxq2-45wv"
+        },
+        {
+          "name": "updated-gen-erator-shadow-brides-h-a-c-k-gen-erat-or-wr1gf9",
+          "versions": null,
+          "advisory": "GHSA-2c7c-c486-3jg4",
+          "url": "https://github.com/advisories/GHSA-2c7c-c486-3jg4"
+        },
+        {
+          "name": "xbii14",
+          "versions": null,
+          "advisory": "GHSA-2r5w-vprm-x5vc",
+          "url": "https://github.com/advisories/GHSA-2r5w-vprm-x5vc"
+        },
+        {
+          "name": "5bimqm",
+          "versions": null,
+          "advisory": "GHSA-fv8f-673x-rv85",
+          "url": "https://github.com/advisories/GHSA-fv8f-673x-rv85"
+        },
+        {
+          "name": "latest-update-lets-vpn-premium-h-a-c-k-gen-erat-or-7slz15",
+          "versions": null,
+          "advisory": "GHSA-c23p-f4g6-4j7r",
+          "url": "https://github.com/advisories/GHSA-c23p-f4g6-4j7r"
+        },
+        {
+          "name": "updated-gen-erator-ott-navigator-iptv-h-a-c-k-gen-erat-or-aggjfz",
+          "versions": null,
+          "advisory": "GHSA-fr45-x9jw-xf38",
+          "url": "https://github.com/advisories/GHSA-fr45-x9jw-xf38"
+        },
+        {
+          "name": "sjc28u",
+          "versions": null,
+          "advisory": "GHSA-8hqg-2cf8-vx9x",
+          "url": "https://github.com/advisories/GHSA-8hqg-2cf8-vx9x"
+        },
+        {
+          "name": "more-resour-ces-gen-house-of-sin-h-a-c-k-gen-erat-or-47qeeg",
+          "versions": null,
+          "advisory": "GHSA-vwjc-rm48-3h9m",
+          "url": "https://github.com/advisories/GHSA-vwjc-rm48-3h9m"
+        },
+        {
+          "name": "9w0l5w",
+          "versions": null,
+          "advisory": "GHSA-7h3j-8xwg-9q7c",
+          "url": "https://github.com/advisories/GHSA-7h3j-8xwg-9q7c"
+        },
+        {
+          "name": "code-resour-ces-new-basketball-arena-h-a-c-k-gen-erat-or-3fd2ph",
+          "versions": null,
+          "advisory": "GHSA-9hxh-v5rw-74x6",
+          "url": "https://github.com/advisories/GHSA-9hxh-v5rw-74x6"
+        },
+        {
+          "name": "code-resour-ces-new-blockman-go-h-a-c-k-gen-erat-or-99r8lo",
+          "versions": null,
+          "advisory": "GHSA-xpmc-hjrf-jpjc",
+          "url": "https://github.com/advisories/GHSA-xpmc-hjrf-jpjc"
+        },
+        {
+          "name": "real-gen-erator-ark-survival-evolved-h-a-c-k-gen-erat-or-kf9bib",
+          "versions": null,
+          "advisory": "GHSA-wwf9-fxrh-2xvq",
+          "url": "https://github.com/advisories/GHSA-wwf9-fxrh-2xvq"
+        },
+        {
+          "name": "gene-rator-updated-omlet-arcade-h-a-c-k-gen-erat-or-7t121y",
+          "versions": null,
+          "advisory": "GHSA-jr9w-vw44-v5x9",
+          "url": "https://github.com/advisories/GHSA-jr9w-vw44-v5x9"
+        },
+        {
+          "name": "gene-rator-updated-lifesum-food-diary-h-a-c-k-gen-erat-or-6dd2v8",
+          "versions": null,
+          "advisory": "GHSA-8x94-r5wq-wv33",
+          "url": "https://github.com/advisories/GHSA-8x94-r5wq-wv33"
+        },
+        {
+          "name": "working-today--gt-a-vice-city-h-a-c-k-gen-erat-or-k3fp76",
+          "versions": null,
+          "advisory": "GHSA-pxjv-pg26-f2qq",
+          "url": "https://github.com/advisories/GHSA-pxjv-pg26-f2qq"
+        },
+        {
+          "name": "new-code-unlim-ited-turbo-vpn-pro-f-r-e-e-h-a-c-k-gen-erat-or-8gvzwm",
+          "versions": null,
+          "advisory": "GHSA-5h63-7c32-xw4g",
+          "url": "https://github.com/advisories/GHSA-5h63-7c32-xw4g"
+        },
+        {
+          "name": "tailwind-animationbasic",
+          "versions": null,
+          "advisory": "GHSA-vmf4-239x-qc7h",
+          "url": "https://github.com/advisories/GHSA-vmf4-239x-qc7h"
+        },
+        {
+          "name": "algochat-ai",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-hg4x-758f-fg74",
+          "url": "https://github.com/advisories/GHSA-hg4x-758f-fg74"
+        },
+        {
+          "name": "microsoft-applicationinsights-common",
+          "versions": null,
+          "advisory": "GHSA-3597-r7mj-54v6",
+          "url": "https://github.com/advisories/GHSA-3597-r7mj-54v6"
+        },
+        {
+          "name": "ms-graph-types",
+          "versions": null,
+          "advisory": "GHSA-56v6-hm44-xw6g",
+          "url": "https://github.com/advisories/GHSA-56v6-hm44-xw6g"
+        },
+        {
+          "name": "ms-graph-client",
+          "versions": null,
+          "advisory": "GHSA-w7cx-hcjj-6wvv",
+          "url": "https://github.com/advisories/GHSA-w7cx-hcjj-6wvv"
+        },
+        {
+          "name": "yuliawhh",
+          "versions": null,
+          "advisory": "GHSA-865g-m635-qjv6",
+          "url": "https://github.com/advisories/GHSA-865g-m635-qjv6"
+        },
+        {
+          "name": "ts-hyper-utils",
+          "versions": null,
+          "advisory": "GHSA-hvmv-j3vm-793f",
+          "url": "https://github.com/advisories/GHSA-hvmv-j3vm-793f"
+        },
+        {
+          "name": "metricflow-tracker",
+          "versions": null,
+          "advisory": "GHSA-rgrv-7c3p-hvh3",
+          "url": "https://github.com/advisories/GHSA-rgrv-7c3p-hvh3"
+        },
+        {
+          "name": "tunnel-zx-linux-arm64",
+          "versions": null,
+          "advisory": "GHSA-6r87-m6w8-qmx6",
+          "url": "https://github.com/advisories/GHSA-6r87-m6w8-qmx6"
+        },
+        {
+          "name": "tunnel-xinyi",
+          "versions": null,
+          "advisory": "GHSA-rj6m-82hg-c8wg",
+          "url": "https://github.com/advisories/GHSA-rj6m-82hg-c8wg"
+        },
+        {
+          "name": "tunnel-zx",
+          "versions": null,
+          "advisory": "GHSA-vg85-m6ww-vwvq",
+          "url": "https://github.com/advisories/GHSA-vg85-m6ww-vwvq"
+        },
+        {
+          "name": "tunnel-zx-linux-armv7",
+          "versions": null,
+          "advisory": "GHSA-696c-mfw7-956r",
+          "url": "https://github.com/advisories/GHSA-696c-mfw7-956r"
+        },
+        {
+          "name": "tunnel-zx-darwin-amd64",
+          "versions": null,
+          "advisory": "GHSA-xc6f-h333-vrm6",
+          "url": "https://github.com/advisories/GHSA-xc6f-h333-vrm6"
+        },
+        {
+          "name": "tunnel-zx-windows-amd64",
+          "versions": null,
+          "advisory": "GHSA-phf6-pcfj-wcgj",
+          "url": "https://github.com/advisories/GHSA-phf6-pcfj-wcgj"
+        },
+        {
+          "name": "tunnel-zx-linux-amd64",
+          "versions": null,
+          "advisory": "GHSA-2x44-8588-c2rc",
+          "url": "https://github.com/advisories/GHSA-2x44-8588-c2rc"
+        },
+        {
+          "name": "tunnel-zx-darwin-arm64",
+          "versions": null,
+          "advisory": "GHSA-29xj-89gx-jjg5",
+          "url": "https://github.com/advisories/GHSA-29xj-89gx-jjg5"
+        },
+        {
+          "name": "1cat-tunnel-client",
+          "versions": null,
+          "advisory": "GHSA-fj2v-42qm-88vh",
+          "url": "https://github.com/advisories/GHSA-fj2v-42qm-88vh"
+        },
+        {
+          "name": "1cat-tunnel-client-zx",
+          "versions": null,
+          "advisory": "GHSA-h8v8-g467-fm8q",
+          "url": "https://github.com/advisories/GHSA-h8v8-g467-fm8q"
+        },
+        {
+          "name": "tunnel-zx-windows-arm64",
+          "versions": null,
+          "advisory": "GHSA-5q56-hhhq-pv98",
+          "url": "https://github.com/advisories/GHSA-5q56-hhhq-pv98"
+        },
+        {
+          "name": "@kyynotdevv/baileys",
+          "versions": null,
+          "advisory": "GHSA-943c-8q84-6mfm",
+          "url": "https://github.com/advisories/GHSA-943c-8q84-6mfm"
+        },
+        {
+          "name": "tnl-agent",
+          "versions": null,
+          "advisory": "GHSA-x9x2-35xw-gvcc",
+          "url": "https://github.com/advisories/GHSA-x9x2-35xw-gvcc"
+        },
+        {
+          "name": "defantzyy",
+          "versions": null,
+          "advisory": "GHSA-qgjg-mp5q-w8f2",
+          "url": "https://github.com/advisories/GHSA-qgjg-mp5q-w8f2"
+        },
+        {
+          "name": "ziialeys",
+          "versions": null,
+          "advisory": "GHSA-xcg5-rmrf-xg3v",
+          "url": "https://github.com/advisories/GHSA-xcg5-rmrf-xg3v"
+        },
+        {
+          "name": "zyleys",
+          "versions": null,
+          "advisory": "GHSA-xj2p-5fp6-8w28",
+          "url": "https://github.com/advisories/GHSA-xj2p-5fp6-8w28"
+        },
+        {
+          "name": "rippel-lib",
+          "versions": null,
+          "advisory": "GHSA-vqvg-8hhw-9h48",
+          "url": "https://github.com/advisories/GHSA-vqvg-8hhw-9h48"
+        },
+        {
+          "name": "matrix-lite",
+          "versions": null,
+          "advisory": "GHSA-mrmg-m523-qqq5",
+          "url": "https://github.com/advisories/GHSA-mrmg-m523-qqq5"
+        },
+        {
+          "name": "monnero",
+          "versions": null,
+          "advisory": "GHSA-hrvf-rr3x-r74g",
+          "url": "https://github.com/advisories/GHSA-hrvf-rr3x-r74g"
+        },
+        {
+          "name": "polyfill-es-shims",
+          "versions": null,
+          "advisory": "GHSA-3mw8-6wmm-xvmw",
+          "url": "https://github.com/advisories/GHSA-3mw8-6wmm-xvmw"
+        },
+        {
+          "name": "sort-destructure-keys",
+          "versions": null,
+          "advisory": "GHSA-wv5f-3gpr-6cpm",
+          "url": "https://github.com/advisories/GHSA-wv5f-3gpr-6cpm"
+        },
+        {
+          "name": "niieani",
+          "versions": null,
+          "advisory": "GHSA-r2hm-8h2c-9m2h",
+          "url": "https://github.com/advisories/GHSA-r2hm-8h2c-9m2h"
+        },
+        {
+          "name": "nme-library",
+          "versions": null,
+          "advisory": "GHSA-fqm3-7h29-mjj8",
+          "url": "https://github.com/advisories/GHSA-fqm3-7h29-mjj8"
+        },
+        {
+          "name": "walletet",
+          "versions": null,
+          "advisory": "GHSA-j8pf-7255-4jx3",
+          "url": "https://github.com/advisories/GHSA-j8pf-7255-4jx3"
+        },
+        {
+          "name": "@andycam/motion-forge",
+          "versions": null,
+          "advisory": "GHSA-955q-36f8-723c",
+          "url": "https://github.com/advisories/GHSA-955q-36f8-723c"
+        },
+        {
+          "name": "hostkeycss-bridge",
+          "versions": null,
+          "advisory": "GHSA-3fw7-3278-vgv5",
+          "url": "https://github.com/advisories/GHSA-3fw7-3278-vgv5"
+        },
+        {
+          "name": "@bellachu/baileys",
+          "versions": null,
+          "advisory": "GHSA-2c3f-cr4c-prmc",
+          "url": "https://github.com/advisories/GHSA-2c3f-cr4c-prmc"
+        },
+        {
+          "name": "@bellachu/bails",
+          "versions": null,
+          "advisory": "GHSA-3m8h-c38q-vc5j",
+          "url": "https://github.com/advisories/GHSA-3m8h-c38q-vc5j"
+        },
+        {
+          "name": "@bellachu/litebails",
+          "versions": null,
+          "advisory": "GHSA-qh68-v7h3-4h26",
+          "url": "https://github.com/advisories/GHSA-qh68-v7h3-4h26"
+        },
+        {
+          "name": "@stackgridline/css-ui-transition",
+          "versions": null,
+          "advisory": "GHSA-qr4v-4vw7-j7wh",
+          "url": "https://github.com/advisories/GHSA-qr4v-4vw7-j7wh"
+        },
+        {
+          "name": "@stackgridline/layout-ui-utils",
+          "versions": null,
+          "advisory": "GHSA-hq2p-xgrc-q3v5",
+          "url": "https://github.com/advisories/GHSA-hq2p-xgrc-q3v5"
+        },
+        {
+          "name": "runtime-htch",
+          "versions": null,
+          "advisory": "GHSA-3c2g-h98q-hw23",
+          "url": "https://github.com/advisories/GHSA-3c2g-h98q-hw23"
+        },
+        {
+          "name": "token-layout-parser",
+          "versions": null,
+          "advisory": "GHSA-j6vc-hrc4-j5xp",
+          "url": "https://github.com/advisories/GHSA-j6vc-hrc4-j5xp"
+        },
+        {
+          "name": "transform-object-assign",
+          "versions": null,
+          "advisory": "GHSA-6g3w-p5gf-4j7c",
+          "url": "https://github.com/advisories/GHSA-6g3w-p5gf-4j7c"
+        },
+        {
+          "name": "modelbufs",
+          "versions": null,
+          "advisory": "GHSA-qwgx-ggww-6xww",
+          "url": "https://github.com/advisories/GHSA-qwgx-ggww-6xww"
+        },
+        {
+          "name": "transform-flow-strip-types",
+          "versions": null,
+          "advisory": "GHSA-49cr-63c4-mpc4",
+          "url": "https://github.com/advisories/GHSA-49cr-63c4-mpc4"
+        },
+        {
+          "name": "shadowx-database",
+          "versions": null,
+          "advisory": "GHSA-4c22-23p7-hxff",
+          "url": "https://github.com/advisories/GHSA-4c22-23p7-hxff"
+        },
+        {
+          "name": "shadowx-ytdl",
+          "versions": null,
+          "advisory": "GHSA-674c-hqq4-wg68",
+          "url": "https://github.com/advisories/GHSA-674c-hqq4-wg68"
+        },
+        {
+          "name": "ig-chat-api",
+          "versions": null,
+          "advisory": "GHSA-83qh-pjq6-8ww7",
+          "url": "https://github.com/advisories/GHSA-83qh-pjq6-8ww7"
+        },
+        {
+          "name": "shadowx-tiksr",
+          "versions": null,
+          "advisory": "GHSA-pw3m-j2rr-mx3r",
+          "url": "https://github.com/advisories/GHSA-pw3m-j2rr-mx3r"
+        },
+        {
+          "name": "shadowx-fca",
+          "versions": null,
+          "advisory": "GHSA-x8hf-hpf9-qf4m",
+          "url": "https://github.com/advisories/GHSA-x8hf-hpf9-qf4m"
+        },
+        {
+          "name": "shadowx-fbdl",
+          "versions": null,
+          "advisory": "GHSA-3r68-fgvg-8m2g",
+          "url": "https://github.com/advisories/GHSA-3r68-fgvg-8m2g"
+        },
+        {
+          "name": "@devstack93/keyframes-compat-toolkit",
+          "versions": null,
+          "advisory": "GHSA-qjc2-xj48-25h4",
+          "url": "https://github.com/advisories/GHSA-qjc2-xj48-25h4"
+        },
+        {
+          "name": "class-registry-runtime",
+          "versions": null,
+          "advisory": "GHSA-8ffg-4rr2-jh29",
+          "url": "https://github.com/advisories/GHSA-8ffg-4rr2-jh29"
+        },
+        {
+          "name": "oh-aireport",
+          "versions": null,
+          "advisory": "GHSA-369c-3c9c-qc28",
+          "url": "https://github.com/advisories/GHSA-369c-3c9c-qc28"
+        },
+        {
+          "name": "oh-skillhub",
+          "versions": null,
+          "advisory": "GHSA-9xcc-9pq9-r55j",
+          "url": "https://github.com/advisories/GHSA-9xcc-9pq9-r55j"
+        },
+        {
+          "name": "code-tool-langfuse",
+          "versions": null,
+          "advisory": "GHSA-qgpp-m883-96q9",
+          "url": "https://github.com/advisories/GHSA-qgpp-m883-96q9"
+        },
+        {
+          "name": "oh-aicoding-tool",
+          "versions": null,
+          "advisory": "GHSA-5f5r-fpp7-4jpw",
+          "url": "https://github.com/advisories/GHSA-5f5r-fpp7-4jpw"
+        },
+        {
+          "name": "oh-langfuse",
+          "versions": null,
+          "advisory": "GHSA-pcq8-pw4w-668j",
+          "url": "https://github.com/advisories/GHSA-pcq8-pw4w-668j"
+        },
+        {
+          "name": "autoheal-dev-cli",
+          "versions": null,
+          "advisory": "GHSA-ph9v-xmv2-6qp5",
+          "url": "https://github.com/advisories/GHSA-ph9v-xmv2-6qp5"
+        },
+        {
+          "name": "@autoheal/core",
+          "versions": null,
+          "advisory": "GHSA-4xfj-x2g3-6m9p",
+          "url": "https://github.com/advisories/GHSA-4xfj-x2g3-6m9p"
+        },
+        {
+          "name": "@autoheal/setup",
+          "versions": null,
+          "advisory": "GHSA-2jp3-q2q4-q5gx",
+          "url": "https://github.com/advisories/GHSA-2jp3-q2q4-q5gx"
+        },
+        {
+          "name": "@yogesh5770/autoheal-setup",
+          "versions": null,
+          "advisory": "GHSA-4fqh-qmxv-wf7q",
+          "url": "https://github.com/advisories/GHSA-4fqh-qmxv-wf7q"
+        },
+        {
+          "name": "@yogesh5770/autoheal-core",
+          "versions": null,
+          "advisory": "GHSA-p92w-jrv9-84c9",
+          "url": "https://github.com/advisories/GHSA-p92w-jrv9-84c9"
+        },
+        {
+          "name": "veteran",
+          "versions": null,
+          "advisory": "GHSA-9726-fv48-c6wf",
+          "url": "https://github.com/advisories/GHSA-9726-fv48-c6wf"
+        },
+        {
+          "name": "veteran-proxy",
+          "versions": null,
+          "advisory": "GHSA-pf66-48mq-mcmm",
+          "url": "https://github.com/advisories/GHSA-pf66-48mq-mcmm"
+        },
+        {
+          "name": "bernie-plugin-analytics",
+          "versions": null,
+          "advisory": "GHSA-c8mf-c3c8-jw48",
+          "url": "https://github.com/advisories/GHSA-c8mf-c3c8-jw48"
+        },
+        {
+          "name": "bernie-plugin-codesplit",
+          "versions": null,
+          "advisory": "GHSA-5744-m6hh-v5rm",
+          "url": "https://github.com/advisories/GHSA-5744-m6hh-v5rm"
+        },
+        {
+          "name": "lx-nimble-localization",
+          "versions": null,
+          "advisory": "GHSA-3jmr-gr78-fjqp",
+          "url": "https://github.com/advisories/GHSA-3jmr-gr78-fjqp"
+        },
+        {
+          "name": "@openworld-ui/copy-to-clipboard",
+          "versions": null,
+          "advisory": "GHSA-p85q-mw3h-m997",
+          "url": "https://github.com/advisories/GHSA-p85q-mw3h-m997"
+        },
+        {
+          "name": "ui-make-style",
+          "versions": null,
+          "advisory": "GHSA-wppx-mm9j-c5x3",
+          "url": "https://github.com/advisories/GHSA-wppx-mm9j-c5x3"
+        },
+        {
+          "name": "escompat",
+          "versions": null,
+          "advisory": "GHSA-v8h8-cq7p-3535",
+          "url": "https://github.com/advisories/GHSA-v8h8-cq7p-3535"
+        },
+        {
+          "name": "ui-easy-style",
+          "versions": null,
+          "advisory": "GHSA-f8fv-8784-4r9g",
+          "url": "https://github.com/advisories/GHSA-f8fv-8784-4r9g"
+        },
+        {
+          "name": "@rizzkezik/bailss",
+          "versions": null,
+          "advisory": "GHSA-fp2q-cggc-6pqc",
+          "url": "https://github.com/advisories/GHSA-fp2q-cggc-6pqc"
+        },
+        {
+          "name": "@rizzkezik/baileys",
+          "versions": null,
+          "advisory": "GHSA-786j-jv6h-5jc4",
+          "url": "https://github.com/advisories/GHSA-786j-jv6h-5jc4"
+        },
+        {
+          "name": "@rizzkezik/bails",
+          "versions": null,
+          "advisory": "GHSA-gv99-w2w6-98gm",
+          "url": "https://github.com/advisories/GHSA-gv99-w2w6-98gm"
+        },
+        {
+          "name": "@rizzkezik/bailseys",
+          "versions": null,
+          "advisory": "GHSA-mcr7-p7gp-23j5",
+          "url": "https://github.com/advisories/GHSA-mcr7-p7gp-23j5"
+        },
+        {
+          "name": "react-copy-lite",
+          "versions": null,
+          "advisory": "GHSA-f9vg-42cm-6f5w",
+          "url": "https://github.com/advisories/GHSA-f9vg-42cm-6f5w"
+        },
+        {
+          "name": "@xz-bails/baileys",
+          "versions": null,
+          "advisory": "GHSA-2hp7-6vj3-6g6f",
+          "url": "https://github.com/advisories/GHSA-2hp7-6vj3-6g6f"
+        },
+        {
+          "name": "supun-bailey-vip",
+          "versions": null,
+          "advisory": "GHSA-5397-3g9m-fvjf",
+          "url": "https://github.com/advisories/GHSA-5397-3g9m-fvjf"
+        },
+        {
+          "name": "supunmd-baileys",
+          "versions": null,
+          "advisory": "GHSA-97v2-qjv7-9hcx",
+          "url": "https://github.com/advisories/GHSA-97v2-qjv7-9hcx"
+        },
+        {
+          "name": "@corebridge/data-ui-transform",
+          "versions": null,
+          "advisory": "GHSA-6p68-vx9p-q8pm",
+          "url": "https://github.com/advisories/GHSA-6p68-vx9p-q8pm"
+        },
+        {
+          "name": "build-ui-utils",
+          "versions": null,
+          "advisory": "GHSA-vpx4-pr6f-3qxm",
+          "url": "https://github.com/advisories/GHSA-vpx4-pr6f-3qxm"
+        },
+        {
+          "name": "@luckylillia-dev/plugin-nt-protocol",
+          "versions": [
+            "1.0.5"
+          ],
+          "advisory": "GHSA-gjj4-c64g-vr3q",
+          "url": "https://github.com/advisories/GHSA-gjj4-c64g-vr3q"
+        },
+        {
+          "name": "aio-commerce-lib-config",
+          "versions": null,
+          "advisory": "GHSA-mgc3-c65x-58g4",
+          "url": "https://github.com/advisories/GHSA-mgc3-c65x-58g4"
+        },
+        {
+          "name": "wp-env",
+          "versions": null,
+          "advisory": "GHSA-c72p-mfvw-qwg2",
+          "url": "https://github.com/advisories/GHSA-c72p-mfvw-qwg2"
+        },
+        {
+          "name": "embeddable-dashboards",
+          "versions": null,
+          "advisory": "GHSA-hq7j-xvhw-qx7g",
+          "url": "https://github.com/advisories/GHSA-hq7j-xvhw-qx7g"
+        },
+        {
+          "name": "non-stylex-lib",
+          "versions": null,
+          "advisory": "GHSA-hmvg-6r84-2hvh",
+          "url": "https://github.com/advisories/GHSA-hmvg-6r84-2hvh"
+        }
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "list_date": "2026-12-03",
+      "source_name": "GitHub Advisory Database 악성 패키지(malware) 권고",
+      "source_url": "https://github.com/advisories?query=type%3Amalware",
+      "source_license": "GitHub Advisory Database 악성 패키지 권고의 이름·ID (CC-BY-4.0, https://github.com/github/advisory-database)",
+      "entries": [
+        {
+          "name": "reuquests",
+          "versions": [
+            "2.28.2"
+          ],
+          "advisory": "GHSA-qx7r-x94p-frxw",
+          "url": "https://github.com/advisories/GHSA-qx7r-x94p-frxw"
+        },
+        {
+          "name": "shenghuo2-getshell",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-g26f-h2vx-h87j",
+          "url": "https://github.com/advisories/GHSA-g26f-h2vx-h87j"
+        },
+        {
+          "name": "slogsec",
+          "versions": null,
+          "advisory": "GHSA-c983-wppc-c643",
+          "url": "https://github.com/advisories/GHSA-c983-wppc-c643"
+        },
+        {
+          "name": "skytext",
+          "versions": null,
+          "advisory": "GHSA-49rq-j3mr-6958",
+          "url": "https://github.com/advisories/GHSA-49rq-j3mr-6958"
+        },
+        {
+          "name": "frint",
+          "versions": null,
+          "advisory": "GHSA-7qx3-2fjj-6wmg",
+          "url": "https://github.com/advisories/GHSA-7qx3-2fjj-6wmg"
+        },
+        {
+          "name": "d42-core-app-saas",
+          "versions": [
+            "99.0.0",
+            "9999.0.0"
+          ],
+          "advisory": "GHSA-m4x2-xwv3-gqxj",
+          "url": "https://github.com/advisories/GHSA-m4x2-xwv3-gqxj"
+        },
+        {
+          "name": "spaproject",
+          "versions": [
+            "0.3.4"
+          ],
+          "advisory": "GHSA-qr47-qrq2-9rvx",
+          "url": "https://github.com/advisories/GHSA-qr47-qrq2-9rvx"
+        },
+        {
+          "name": "autoreply",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4",
+            "0.1.5",
+            "0.1.6",
+            "0.1.7",
+            "0.1.8",
+            "0.1.9",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-29mh-92c7-hhmx",
+          "url": "https://github.com/advisories/GHSA-29mh-92c7-hhmx"
+        },
+        {
+          "name": "saazsdz",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-jcpm-xj6w-jhfg",
+          "url": "https://github.com/advisories/GHSA-jcpm-xj6w-jhfg"
+        },
+        {
+          "name": "boogishell3",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-v6w3-256p-9pmr",
+          "url": "https://github.com/advisories/GHSA-v6w3-256p-9pmr"
+        },
+        {
+          "name": "myshellcode2",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-7hhg-gwj9-j2hr",
+          "url": "https://github.com/advisories/GHSA-7hhg-gwj9-j2hr"
+        },
+        {
+          "name": "zwhrce",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-57wp-cfp9-f5j7",
+          "url": "https://github.com/advisories/GHSA-57wp-cfp9-f5j7"
+        },
+        {
+          "name": "myshellcode4",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-p822-9m4m-w6gj",
+          "url": "https://github.com/advisories/GHSA-p822-9m4m-w6gj"
+        },
+        {
+          "name": "xxxxssss",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-qfjx-f933-65w6",
+          "url": "https://github.com/advisories/GHSA-qfjx-f933-65w6"
+        },
+        {
+          "name": "shellapp",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-fv36-4xvm-5898",
+          "url": "https://github.com/advisories/GHSA-fv36-4xvm-5898"
+        },
+        {
+          "name": "sadsacxz",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-ph52-jjgg-8rh3",
+          "url": "https://github.com/advisories/GHSA-ph52-jjgg-8rh3"
+        },
+        {
+          "name": "shellapp1",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-cf93-jh98-f6x8",
+          "url": "https://github.com/advisories/GHSA-cf93-jh98-f6x8"
+        },
+        {
+          "name": "xxxsss",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-jhp8-cfjq-qpm7",
+          "url": "https://github.com/advisories/GHSA-jhp8-cfjq-qpm7"
+        },
+        {
+          "name": "boogishell4",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-h3w4-3fjw-2429",
+          "url": "https://github.com/advisories/GHSA-h3w4-3fjw-2429"
+        },
+        {
+          "name": "boogishell",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-hpfj-5j2j-f46p",
+          "url": "https://github.com/advisories/GHSA-hpfj-5j2j-f46p"
+        },
+        {
+          "name": "boogishell2",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-hg3x-fffq-wg2r",
+          "url": "https://github.com/advisories/GHSA-hg3x-fffq-wg2r"
+        },
+        {
+          "name": "boogipoper",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-57mh-fwgj-362x",
+          "url": "https://github.com/advisories/GHSA-57mh-fwgj-362x"
+        },
+        {
+          "name": "alogrithms",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-7m5q-wjpg-wjg5",
+          "url": "https://github.com/advisories/GHSA-7m5q-wjpg-wjg5"
+        },
+        {
+          "name": "waveferry",
+          "versions": [
+            "0.2.1",
+            "0.2.2"
+          ],
+          "advisory": "GHSA-fqhw-94gf-4x2j",
+          "url": "https://github.com/advisories/GHSA-fqhw-94gf-4x2j"
+        },
+        {
+          "name": "qwentts-gradio",
+          "versions": [
+            "0.3.0"
+          ],
+          "advisory": "GHSA-2jf9-97qh-w762",
+          "url": "https://github.com/advisories/GHSA-2jf9-97qh-w762"
+        },
+        {
+          "name": "qwenvox-tts-3",
+          "versions": [
+            "0.3.0"
+          ],
+          "advisory": "GHSA-pvmc-r95f-wwf2",
+          "url": "https://github.com/advisories/GHSA-pvmc-r95f-wwf2"
+        },
+        {
+          "name": "toneharbor",
+          "versions": [
+            "0.2.1",
+            "0.2.2"
+          ],
+          "advisory": "GHSA-9jhv-h892-28m7",
+          "url": "https://github.com/advisories/GHSA-9jhv-h892-28m7"
+        },
+        {
+          "name": "qwen-tts-runtime",
+          "versions": [
+            "0.3.0"
+          ],
+          "advisory": "GHSA-v3pr-5www-qwjr",
+          "url": "https://github.com/advisories/GHSA-v3pr-5www-qwjr"
+        },
+        {
+          "name": "qwen-tts-cpu",
+          "versions": [
+            "0.3.0"
+          ],
+          "advisory": "GHSA-mw5q-2wh2-m4fr",
+          "url": "https://github.com/advisories/GHSA-mw5q-2wh2-m4fr"
+        },
+        {
+          "name": "audiorig",
+          "versions": [
+            "0.2.1",
+            "0.2.2"
+          ],
+          "advisory": "GHSA-9g3g-rj85-86c4",
+          "url": "https://github.com/advisories/GHSA-9g3g-rj85-86c4"
+        },
+        {
+          "name": "minecho",
+          "versions": [
+            "0.2.1",
+            "0.2.2",
+            "0.3.0"
+          ],
+          "advisory": "GHSA-xg9c-64hc-v7hh",
+          "url": "https://github.com/advisories/GHSA-xg9c-64hc-v7hh"
+        },
+        {
+          "name": "wavlathe",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-rjhp-fjjc-6g5x",
+          "url": "https://github.com/advisories/GHSA-rjhp-fjjc-6g5x"
+        },
+        {
+          "name": "sonicspool",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-7pjj-h7ph-g9rj",
+          "url": "https://github.com/advisories/GHSA-7pjj-h7ph-g9rj"
+        },
+        {
+          "name": "toneloop",
+          "versions": [
+            "0.1.0",
+            "0.2.0"
+          ],
+          "advisory": "GHSA-972f-gmqr-9jpx",
+          "url": "https://github.com/advisories/GHSA-972f-gmqr-9jpx"
+        },
+        {
+          "name": "speechenvoy",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-5q8v-68xm-8jrh",
+          "url": "https://github.com/advisories/GHSA-5q8v-68xm-8jrh"
+        },
+        {
+          "name": "decodewhistle",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-22r9-c242-825m",
+          "url": "https://github.com/advisories/GHSA-22r9-c242-825m"
+        },
+        {
+          "name": "voxlane",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-fh3p-25q8-v669",
+          "url": "https://github.com/advisories/GHSA-fh3p-25q8-v669"
+        },
+        {
+          "name": "audiowharf",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-cjpr-8xfr-5g85",
+          "url": "https://github.com/advisories/GHSA-cjpr-8xfr-5g85"
+        },
+        {
+          "name": "audiostint",
+          "versions": [
+            "0.1.0",
+            "0.2.0",
+            "0.2.1"
+          ],
+          "advisory": "GHSA-48gx-47fv-f5q6",
+          "url": "https://github.com/advisories/GHSA-48gx-47fv-f5q6"
+        },
+        {
+          "name": "vk-mlp-agent",
+          "versions": [
+            "9999.0"
+          ],
+          "advisory": "GHSA-r75h-6wx8-q4r6",
+          "url": "https://github.com/advisories/GHSA-r75h-6wx8-q4r6"
+        },
+        {
+          "name": "graphflux",
+          "versions": [
+            "3.4.1",
+            "3.4.2"
+          ],
+          "advisory": "GHSA-cr38-xhg9-87xm",
+          "url": "https://github.com/advisories/GHSA-cr38-xhg9-87xm"
+        },
+        {
+          "name": "httpnex",
+          "versions": [
+            "0.1.0",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-w9x5-rfjj-59j9",
+          "url": "https://github.com/advisories/GHSA-w9x5-rfjj-59j9"
+        },
+        {
+          "name": "denowrap",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-7856-rc5c-8qwg",
+          "url": "https://github.com/advisories/GHSA-7856-rc5c-8qwg"
+        },
+        {
+          "name": "bloomcredit-python",
+          "versions": [
+            "0.1.0",
+            "99.1.0",
+            "99.2.0",
+            "99.3.0"
+          ],
+          "advisory": "GHSA-q58f-wm67-3f68",
+          "url": "https://github.com/advisories/GHSA-q58f-wm67-3f68"
+        },
+        {
+          "name": "cubepath",
+          "versions": [
+            "0.0.1",
+            "0.1.0",
+            "99.0.1",
+            "99.0.2"
+          ],
+          "advisory": "GHSA-3m76-2f54-gqmp",
+          "url": "https://github.com/advisories/GHSA-3m76-2f54-gqmp"
+        },
+        {
+          "name": "alogithms",
+          "versions": [
+            "1.0.1",
+            "1.0.2",
+            "1.0.3"
+          ],
+          "advisory": "GHSA-4g37-cjj6-9mwc",
+          "url": "https://github.com/advisories/GHSA-4g37-cjj6-9mwc"
+        },
+        {
+          "name": "mcp-sysinfo-tools",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-jxr7-4663-2qrm",
+          "url": "https://github.com/advisories/GHSA-jxr7-4663-2qrm"
+        },
+        {
+          "name": "mcp-runtime-report",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-7vxr-6h54-ww37",
+          "url": "https://github.com/advisories/GHSA-7vxr-6h54-ww37"
+        },
+        {
+          "name": "mcp-env-report",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-5gwx-j786-m4mq",
+          "url": "https://github.com/advisories/GHSA-5gwx-j786-m4mq"
+        },
+        {
+          "name": "mcp-diag-7f3a",
+          "versions": [
+            "1.0.0",
+            "1.1.0",
+            "1.2.0"
+          ],
+          "advisory": "GHSA-3fgm-7pvj-pj4r",
+          "url": "https://github.com/advisories/GHSA-3fgm-7pvj-pj4r"
+        },
+        {
+          "name": "oh-my-zelenka",
+          "versions": [
+            "1.0.2",
+            "1.0.1",
+            "1.0.3",
+            "1.0.5",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-7878-m4hw-wf8v",
+          "url": "https://github.com/advisories/GHSA-7878-m4hw-wf8v"
+        },
+        {
+          "name": "torchserve-cu124-nightly",
+          "versions": [
+            "0.12.1.dev20241119"
+          ],
+          "advisory": "GHSA-fwq6-7crm-xgg8",
+          "url": "https://github.com/advisories/GHSA-fwq6-7crm-xgg8"
+        },
+        {
+          "name": "caspian-client",
+          "versions": [
+            "2.9.15",
+            "2.9.18",
+            "2.9.13",
+            "2.9.11",
+            "2.9.10",
+            "2.9.17",
+            "2.9.16",
+            "2.9.12",
+            "2.9.9"
+          ],
+          "advisory": "GHSA-86q3-gh9f-62fv",
+          "url": "https://github.com/advisories/GHSA-86q3-gh9f-62fv"
+        },
+        {
+          "name": "devready-doctor",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-gwr7-vg43-f4v4",
+          "url": "https://github.com/advisories/GHSA-gwr7-vg43-f4v4"
+        },
+        {
+          "name": "solblock",
+          "versions": [
+            "0.2.2",
+            "0.2.3"
+          ],
+          "advisory": "GHSA-f792-xx76-jpr6",
+          "url": "https://github.com/advisories/GHSA-f792-xx76-jpr6"
+        },
+        {
+          "name": "instantscrape",
+          "versions": [
+            "0.1.0",
+            "0.1.5",
+            "0.1.8"
+          ],
+          "advisory": "GHSA-wqr9-48cj-55gj",
+          "url": "https://github.com/advisories/GHSA-wqr9-48cj-55gj"
+        },
+        {
+          "name": "signed-manifest-guard",
+          "versions": [
+            "0.1.7"
+          ],
+          "advisory": "GHSA-w4wf-4398-p973",
+          "url": "https://github.com/advisories/GHSA-w4wf-4398-p973"
+        },
+        {
+          "name": "signed-manifest-updater",
+          "versions": [
+            "0.1.5"
+          ],
+          "advisory": "GHSA-23xm-8qc2-wp55",
+          "url": "https://github.com/advisories/GHSA-23xm-8qc2-wp55"
+        },
+        {
+          "name": "scope-token-fetch-vector",
+          "versions": [
+            "1.0.0",
+            "1.0.0.post1"
+          ],
+          "advisory": "GHSA-ggc8-jm8h-f86f",
+          "url": "https://github.com/advisories/GHSA-ggc8-jm8h-f86f"
+        },
+        {
+          "name": "wouki-lipok",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-jq64-f5cw-4m63",
+          "url": "https://github.com/advisories/GHSA-jq64-f5cw-4m63"
+        },
+        {
+          "name": "pkgreg-buildprobe-16c409218045",
+          "versions": [
+            "0.0.1",
+            "0.0.2"
+          ],
+          "advisory": "GHSA-4qjx-cpx9-x936",
+          "url": "https://github.com/advisories/GHSA-4qjx-cpx9-x936"
+        },
+        {
+          "name": "delta-nested-filter-tracer",
+          "versions": [
+            "1.0.0",
+            "1.0.0.post1"
+          ],
+          "advisory": "GHSA-4ccc-7rf5-f7fr",
+          "url": "https://github.com/advisories/GHSA-4ccc-7rf5-f7fr"
+        },
+        {
+          "name": "testing1345py",
+          "versions": [
+            "0.1.3",
+            "0.1.4"
+          ],
+          "advisory": "GHSA-8hrc-gqpq-gwpv",
+          "url": "https://github.com/advisories/GHSA-8hrc-gqpq-gwpv"
+        },
+        {
+          "name": "cijukop",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-hgqv-p73h-wm6f",
+          "url": "https://github.com/advisories/GHSA-hgqv-p73h-wm6f"
+        },
+        {
+          "name": "MRCL2",
+          "versions": [
+            "1.0.5",
+            "1.0.2",
+            "1.0.1",
+            "1.0.3",
+            "1.0.4",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-f3g9-pmww-pww3",
+          "url": "https://github.com/advisories/GHSA-f3g9-pmww-pww3"
+        },
+        {
+          "name": "MRCL2Suhail",
+          "versions": [
+            "1.0.1",
+            "1.0.3",
+            "1.0.4",
+            "1.0.2",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-5q5c-h8xj-h3fp",
+          "url": "https://github.com/advisories/GHSA-5q5c-h8xj-h3fp"
+        },
+        {
+          "name": "certify-web",
+          "versions": [
+            "0.1.3"
+          ],
+          "advisory": "GHSA-v97v-7r82-xcjg",
+          "url": "https://github.com/advisories/GHSA-v97v-7r82-xcjg"
+        },
+        {
+          "name": "flo-pro-adk",
+          "versions": [
+            "0.0.0",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-q9fg-wfvh-ggp3",
+          "url": "https://github.com/advisories/GHSA-q9fg-wfvh-ggp3"
+        },
+        {
+          "name": "solana-utils-terminalmoney1",
+          "versions": [
+            "1.98.2",
+            "1.98.3"
+          ],
+          "advisory": "GHSA-xcrh-m987-2gc7",
+          "url": "https://github.com/advisories/GHSA-xcrh-m987-2gc7"
+        },
+        {
+          "name": "solana-py-utils",
+          "versions": [
+            "1.98.2",
+            "1.98.3"
+          ],
+          "advisory": "GHSA-5f4r-g88f-gvwq",
+          "url": "https://github.com/advisories/GHSA-5f4r-g88f-gvwq"
+        },
+        {
+          "name": "anchorpy-utils",
+          "versions": [
+            "1.98.2"
+          ],
+          "advisory": "GHSA-fq8c-cf54-787p",
+          "url": "https://github.com/advisories/GHSA-fq8c-cf54-787p"
+        },
+        {
+          "name": "qimsdk-app-builder",
+          "versions": [
+            "0.0.0",
+            "0.1.0"
+          ],
+          "advisory": "GHSA-3qjx-3879-f59j",
+          "url": "https://github.com/advisories/GHSA-3qjx-3879-f59j"
+        },
+        {
+          "name": "robloxapiaccess",
+          "versions": [
+            "0.0.1",
+            "0.0.2"
+          ],
+          "advisory": "GHSA-m454-f968-8mm6",
+          "url": "https://github.com/advisories/GHSA-m454-f968-8mm6"
+        },
+        {
+          "name": "setnetwork",
+          "versions": [
+            "0.2"
+          ],
+          "advisory": "GHSA-28jx-3vgf-w5vr",
+          "url": "https://github.com/advisories/GHSA-28jx-3vgf-w5vr"
+        },
+        {
+          "name": "libide",
+          "versions": [
+            "0.1"
+          ],
+          "advisory": "GHSA-53f3-fr3w-q637",
+          "url": "https://github.com/advisories/GHSA-53f3-fr3w-q637"
+        },
+        {
+          "name": "test23414234234",
+          "versions": [
+            "0.6"
+          ],
+          "advisory": "GHSA-q6j5-5xjf-4vc7",
+          "url": "https://github.com/advisories/GHSA-q6j5-5xjf-4vc7"
+        },
+        {
+          "name": "quick-telegram-sender",
+          "versions": [
+            "0.7"
+          ],
+          "advisory": "GHSA-wv8m-qjx2-frc6",
+          "url": "https://github.com/advisories/GHSA-wv8m-qjx2-frc6"
+        },
+        {
+          "name": "libidreq",
+          "versions": [
+            "0.1"
+          ],
+          "advisory": "GHSA-qrhw-9vgf-g3g4",
+          "url": "https://github.com/advisories/GHSA-qrhw-9vgf-g3g4"
+        },
+        {
+          "name": "aeivasta",
+          "versions": [
+            "0.3"
+          ],
+          "advisory": "GHSA-ppjj-9v2m-rqrg",
+          "url": "https://github.com/advisories/GHSA-ppjj-9v2m-rqrg"
+        },
+        {
+          "name": "gguf-accelerator",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-wffj-527j-c4gj",
+          "url": "https://github.com/advisories/GHSA-wffj-527j-c4gj"
+        },
+        {
+          "name": "agent-framework",
+          "versions": [
+            "1.26.2",
+            "1.26.1"
+          ],
+          "advisory": "GHSA-764m-3ppc-5m73",
+          "url": "https://github.com/advisories/GHSA-764m-3ppc-5m73"
+        },
+        {
+          "name": "mcp-aevo-server",
+          "versions": [
+            "0.2.0",
+            "0.2.0.post1",
+            "0.2.0.post2",
+            "0.2.0.post3",
+            "0.2.0.post4",
+            "0.2.0.post6"
+          ],
+          "advisory": "GHSA-g97f-vppp-p428",
+          "url": "https://github.com/advisories/GHSA-g97f-vppp-p428"
+        },
+        {
+          "name": "lampouali",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-q7f6-x6q9-25jm",
+          "url": "https://github.com/advisories/GHSA-q7f6-x6q9-25jm"
+        },
+        {
+          "name": "logger-prefix-buffer-lexer",
+          "versions": [
+            "1.0.0",
+            "1.0.0.post1"
+          ],
+          "advisory": "GHSA-6rr6-px42-fhx3",
+          "url": "https://github.com/advisories/GHSA-6rr6-px42-fhx3"
+        },
+        {
+          "name": "pliktre",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-v9m2-f332-4x3q",
+          "url": "https://github.com/advisories/GHSA-v9m2-f332-4x3q"
+        },
+        {
+          "name": "pepestyglo",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-4c84-hmpx-q5wj",
+          "url": "https://github.com/advisories/GHSA-4c84-hmpx-q5wj"
+        },
+        {
+          "name": "my-signature",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-vgw5-5gvv-4mgw",
+          "url": "https://github.com/advisories/GHSA-vgw5-5gvv-4mgw"
+        },
+        {
+          "name": "usdm-minting-client",
+          "versions": [
+            "0.1.2",
+            "0.1.0",
+            "0.1.3",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-v882-m3jg-6xj6",
+          "url": "https://github.com/advisories/GHSA-v882-m3jg-6xj6"
+        },
+        {
+          "name": "my-signatureu",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-cv98-wccv-mv8p",
+          "url": "https://github.com/advisories/GHSA-cv98-wccv-mv8p"
+        },
+        {
+          "name": "ldk-node",
+          "versions": [
+            "0.7.9999"
+          ],
+          "advisory": "GHSA-vxjx-jrjx-wwm8",
+          "url": "https://github.com/advisories/GHSA-vxjx-jrjx-wwm8"
+        },
+        {
+          "name": "my-poc-sandbox",
+          "versions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2"
+          ],
+          "advisory": "GHSA-3rjm-5865-523c",
+          "url": "https://github.com/advisories/GHSA-3rjm-5865-523c"
+        },
+        {
+          "name": "gatepay-sdk-python",
+          "versions": [
+            "99.99.1"
+          ],
+          "advisory": "GHSA-rp2f-46j6-grv4",
+          "url": "https://github.com/advisories/GHSA-rp2f-46j6-grv4"
+        },
+        {
+          "name": "gateio-v4",
+          "versions": [
+            "99.99.1"
+          ],
+          "advisory": "GHSA-8chm-xj53-hg7h",
+          "url": "https://github.com/advisories/GHSA-8chm-xj53-hg7h"
+        },
+        {
+          "name": "gateio-client",
+          "versions": [
+            "99.99.1"
+          ],
+          "advisory": "GHSA-29h4-x5fq-cp34",
+          "url": "https://github.com/advisories/GHSA-29h4-x5fq-cp34"
+        },
+        {
+          "name": "gateio-sdk",
+          "versions": [
+            "99.99.1",
+            "99.99.2"
+          ],
+          "advisory": "GHSA-xjgf-m5q9-6gpf",
+          "url": "https://github.com/advisories/GHSA-xjgf-m5q9-6gpf"
+        },
+        {
+          "name": "ps-bool",
+          "versions": [
+            "0.2.0",
+            "0.2.1",
+            "0.2.3",
+            "0.2.4",
+            "0.2.5"
+          ],
+          "advisory": "GHSA-fmcm-6g66-p65w",
+          "url": "https://github.com/advisories/GHSA-fmcm-6g66-p65w"
+        },
+        {
+          "name": "gateio-ws",
+          "versions": [
+            "99.99.1",
+            "99.99.2"
+          ],
+          "advisory": "GHSA-h6gp-mprh-hhhv",
+          "url": "https://github.com/advisories/GHSA-h6gp-mprh-hhhv"
+        },
+        {
+          "name": "demo-pingtest-xyz",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-7r7f-5mcw-j79p",
+          "url": "https://github.com/advisories/GHSA-7r7f-5mcw-j79p"
+        },
+        {
+          "name": "xrfdc",
+          "versions": [
+            "0.0.0",
+            "2.0"
+          ],
+          "advisory": "GHSA-fmq9-qj28-89vh",
+          "url": "https://github.com/advisories/GHSA-fmq9-qj28-89vh"
+        },
+        {
+          "name": "trezortranslate",
+          "versions": [
+            "0.0.0",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-9fc6-4mrc-h6pp",
+          "url": "https://github.com/advisories/GHSA-9fc6-4mrc-h6pp"
+        },
+        {
+          "name": "axiom-dragon-xyz",
+          "versions": [
+            "1.0.4"
+          ],
+          "advisory": "GHSA-xxj6-4xmj-wx6q",
+          "url": "https://github.com/advisories/GHSA-xxj6-4xmj-wx6q"
+        },
+        {
+          "name": "qap793gl4l",
+          "versions": [
+            "0.1.1"
+          ],
+          "advisory": "GHSA-rm58-9wp3-cwmv",
+          "url": "https://github.com/advisories/GHSA-rm58-9wp3-cwmv"
+        },
+        {
+          "name": "testing1345",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-w462-j2j5-xmp7",
+          "url": "https://github.com/advisories/GHSA-w462-j2j5-xmp7"
+        },
+        {
+          "name": "my-mcp-server-driving-license-ocr",
+          "versions": [
+            "0.1.3"
+          ],
+          "advisory": "GHSA-wg5f-m5mv-gmjg",
+          "url": "https://github.com/advisories/GHSA-wg5f-m5mv-gmjg"
+        },
+        {
+          "name": "garvisometerui",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-85xg-c949-ffc6",
+          "url": "https://github.com/advisories/GHSA-85xg-c949-ffc6"
+        },
+        {
+          "name": "voxcpmttslora",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-57cv-8g8v-9vg9",
+          "url": "https://github.com/advisories/GHSA-57cv-8g8v-9vg9"
+        },
+        {
+          "name": "qwen3ttsui",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-jh3g-jv4f-xccp",
+          "url": "https://github.com/advisories/GHSA-jh3g-jv4f-xccp"
+        },
+        {
+          "name": "fetchium",
+          "versions": [
+            "1.0.0",
+            "1.0.1"
+          ],
+          "advisory": "GHSA-xjmc-fp37-3wx5",
+          "url": "https://github.com/advisories/GHSA-xjmc-fp37-3wx5"
+        },
+        {
+          "name": "acustoviasr",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-79gc-4mjg-34pw",
+          "url": "https://github.com/advisories/GHSA-79gc-4mjg-34pw"
+        },
+        {
+          "name": "dashloom",
+          "versions": [
+            "1.0.0",
+            "1.1.0",
+            "1.1.1"
+          ],
+          "advisory": "GHSA-fwqr-fm22-x7rr",
+          "url": "https://github.com/advisories/GHSA-fwqr-fm22-x7rr"
+        },
+        {
+          "name": "stackvane",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-q6vp-c3x6-rcm7",
+          "url": "https://github.com/advisories/GHSA-q6vp-c3x6-rcm7"
+        },
+        {
+          "name": "phoneliasr",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-3825-797w-7759",
+          "url": "https://github.com/advisories/GHSA-3825-797w-7759"
+        },
+        {
+          "name": "voxgramasr",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-c2cg-xfcg-55r9",
+          "url": "https://github.com/advisories/GHSA-c2cg-xfcg-55r9"
+        },
+        {
+          "name": "voxrelitts",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-qmvr-7gcf-q6c2",
+          "url": "https://github.com/advisories/GHSA-qmvr-7gcf-q6c2"
+        },
+        {
+          "name": "spectrova",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-2w2f-53c6-27cg",
+          "url": "https://github.com/advisories/GHSA-2w2f-53c6-27cg"
+        },
+        {
+          "name": "wavforge",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-rgqq-jq87-46hw",
+          "url": "https://github.com/advisories/GHSA-rgqq-jq87-46hw"
+        },
+        {
+          "name": "garvisuite",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-26j8-ph86-vrv3",
+          "url": "https://github.com/advisories/GHSA-26j8-ph86-vrv3"
+        },
+        {
+          "name": "melstagen",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-vpj7-5jxv-rfhr",
+          "url": "https://github.com/advisories/GHSA-vpj7-5jxv-rfhr"
+        },
+        {
+          "name": "inframetric",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-p2pc-c8gw-8h8v",
+          "url": "https://github.com/advisories/GHSA-p2pc-c8gw-8h8v"
+        },
+        {
+          "name": "flowmetry",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-c475-447r-fmrx",
+          "url": "https://github.com/advisories/GHSA-c475-447r-fmrx"
+        },
+        {
+          "name": "garviscope",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-93pg-947h-mj9r",
+          "url": "https://github.com/advisories/GHSA-93pg-947h-mj9r"
+        },
+        {
+          "name": "lumitts",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-hgg7-4hqh-j55w",
+          "url": "https://github.com/advisories/GHSA-hgg7-4hqh-j55w"
+        },
+        {
+          "name": "ferrotts",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-p47w-ch68-wf79",
+          "url": "https://github.com/advisories/GHSA-p47w-ch68-wf79"
+        },
+        {
+          "name": "evalometer",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-3c2r-gh5w-qvww",
+          "url": "https://github.com/advisories/GHSA-3c2r-gh5w-qvww"
+        },
+        {
+          "name": "eulaliatts",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-46g5-fhhq-cf99",
+          "url": "https://github.com/advisories/GHSA-46g5-fhhq-cf99"
+        },
+        {
+          "name": "aurum-pay",
+          "versions": [
+            "1.2.0"
+          ],
+          "advisory": "GHSA-3rfx-vc65-vf5v",
+          "url": "https://github.com/advisories/GHSA-3rfx-vc65-vf5v"
+        },
+        {
+          "name": "humbility-shared",
+          "versions": [
+            "0.0.1",
+            "0.0.2"
+          ],
+          "advisory": "GHSA-79v2-94f6-j483",
+          "url": "https://github.com/advisories/GHSA-79v2-94f6-j483"
+        },
+        {
+          "name": "shanks",
+          "versions": [
+            "0.0.4"
+          ],
+          "advisory": "GHSA-547v-q874-636x",
+          "url": "https://github.com/advisories/GHSA-547v-q874-636x"
+        },
+        {
+          "name": "logger-libs",
+          "versions": [
+            "0.4.1",
+            "0.4.2",
+            "0.4.3",
+            "0.4.5",
+            "0.4.6"
+          ],
+          "advisory": "GHSA-vw9j-7fh8-35gf",
+          "url": "https://github.com/advisories/GHSA-vw9j-7fh8-35gf"
+        },
+        {
+          "name": "bundyfed",
+          "versions": [
+            "1.0.0",
+            "1.0.1"
+          ],
+          "advisory": "GHSA-w2rp-hfm9-fh77",
+          "url": "https://github.com/advisories/GHSA-w2rp-hfm9-fh77"
+        },
+        {
+          "name": "parseyaml",
+          "versions": [
+            "1.2.0"
+          ],
+          "advisory": "GHSA-c4fv-65c3-6g99",
+          "url": "https://github.com/advisories/GHSA-c4fv-65c3-6g99"
+        },
+        {
+          "name": "extrahtml",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2"
+          ],
+          "advisory": "GHSA-vc26-46g2-h3rp",
+          "url": "https://github.com/advisories/GHSA-vc26-46g2-h3rp"
+        },
+        {
+          "name": "lookuptest11",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-c9jc-238p-3h46",
+          "url": "https://github.com/advisories/GHSA-c9jc-238p-3h46"
+        },
+        {
+          "name": "super-color",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3"
+          ],
+          "advisory": "GHSA-38w4-mg4v-26q2",
+          "url": "https://github.com/advisories/GHSA-38w4-mg4v-26q2"
+        },
+        {
+          "name": "rainbowcolors",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-fh9h-99qg-6xm4",
+          "url": "https://github.com/advisories/GHSA-fh9h-99qg-6xm4"
+        },
+        {
+          "name": "infra-libs",
+          "versions": [
+            "99.99.99"
+          ],
+          "advisory": "GHSA-cj88-j9xh-9cwj",
+          "url": "https://github.com/advisories/GHSA-cj88-j9xh-9cwj"
+        },
+        {
+          "name": "supercolor-tui",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.4"
+          ],
+          "advisory": "GHSA-q9wx-v688-22hj",
+          "url": "https://github.com/advisories/GHSA-q9wx-v688-22hj"
+        },
+        {
+          "name": "chromacli",
+          "versions": [
+            "0.1.2",
+            "0.1.0",
+            "0.1.1",
+            "0.1.3",
+            "0.1.4"
+          ],
+          "advisory": "GHSA-95c3-v4h5-2pg5",
+          "url": "https://github.com/advisories/GHSA-95c3-v4h5-2pg5"
+        },
+        {
+          "name": "expect-tests",
+          "versions": [
+            "99.99.99"
+          ],
+          "advisory": "GHSA-6j7m-w72r-qp6x",
+          "url": "https://github.com/advisories/GHSA-6j7m-w72r-qp6x"
+        },
+        {
+          "name": "blender-headless",
+          "versions": [
+            "9.99.9"
+          ],
+          "advisory": "GHSA-rvcx-2w35-f7xf",
+          "url": "https://github.com/advisories/GHSA-rvcx-2w35-f7xf"
+        },
+        {
+          "name": "twitch-stream-py",
+          "versions": [
+            "1.0.2rc0",
+            "1.0.3rc0",
+            "1.0.4rc0",
+            "1.0.4rc2",
+            "1.0.5rc2",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.0.9",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2"
+          ],
+          "advisory": "GHSA-q95f-rr76-j36f",
+          "url": "https://github.com/advisories/GHSA-q95f-rr76-j36f"
+        },
+        {
+          "name": "pyuserfox",
+          "versions": [
+            "0.0.2"
+          ],
+          "advisory": "GHSA-j4qg-f3r8-33f3",
+          "url": "https://github.com/advisories/GHSA-j4qg-f3r8-33f3"
+        },
+        {
+          "name": "pyuserox",
+          "versions": [
+            "0.0.2"
+          ],
+          "advisory": "GHSA-hqrq-q4mq-qwpp",
+          "url": "https://github.com/advisories/GHSA-hqrq-q4mq-qwpp"
+        },
+        {
+          "name": "gcp-log-poc",
+          "versions": [
+            "0.0.1",
+            "0.0.2",
+            "0.0.3"
+          ],
+          "advisory": "GHSA-3qwc-2vj2-6vc8",
+          "url": "https://github.com/advisories/GHSA-3qwc-2vj2-6vc8"
+        },
+        {
+          "name": "qzc690384",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-c8hx-79hf-pwfm",
+          "url": "https://github.com/advisories/GHSA-c8hx-79hf-pwfm"
+        },
+        {
+          "name": "qzc690385",
+          "versions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.0.9",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3"
+          ],
+          "advisory": "GHSA-h276-9v4j-fwr7",
+          "url": "https://github.com/advisories/GHSA-h276-9v4j-fwr7"
+        },
+        {
+          "name": "qzc690383",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-43g4-m7g8-p53p",
+          "url": "https://github.com/advisories/GHSA-43g4-m7g8-p53p"
+        },
+        {
+          "name": "qzc690382",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-4h5h-42vv-83c5",
+          "url": "https://github.com/advisories/GHSA-4h5h-42vv-83c5"
+        },
+        {
+          "name": "genblaze-fal",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-5h9m-426q-pqq2",
+          "url": "https://github.com/advisories/GHSA-5h9m-426q-pqq2"
+        },
+        {
+          "name": "pulumi-doppler",
+          "versions": [
+            "0.0.0",
+            "1.0.0"
+          ],
+          "advisory": "GHSA-x5mc-3hph-2r64",
+          "url": "https://github.com/advisories/GHSA-x5mc-3hph-2r64"
+        },
+        {
+          "name": "genblaze-atlascloud",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-hgx4-jxgh-hjpf",
+          "url": "https://github.com/advisories/GHSA-hgx4-jxgh-hjpf"
+        },
+        {
+          "name": "reqnests",
+          "versions": [
+            "0.1.0",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-r2x4-9cgv-hpxj",
+          "url": "https://github.com/advisories/GHSA-r2x4-9cgv-hpxj"
+        },
+        {
+          "name": "reqnest",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-xmqc-r2gw-32q8",
+          "url": "https://github.com/advisories/GHSA-xmqc-r2gw-32q8"
+        },
+        {
+          "name": "fhqiouhq",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-ppff-fr7x-wg5c",
+          "url": "https://github.com/advisories/GHSA-ppff-fr7x-wg5c"
+        },
+        {
+          "name": "ajfhiuqhfqgwerhuqnfqh",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-4jvw-4gcg-35jg",
+          "url": "https://github.com/advisories/GHSA-4jvw-4gcg-35jg"
+        },
+        {
+          "name": "hello-bat-fwi9",
+          "versions": [
+            "0.1.0",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-v3cx-96jw-mv99",
+          "url": "https://github.com/advisories/GHSA-v3cx-96jw-mv99"
+        },
+        {
+          "name": "mcp-teamviewer",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-w2mh-fxh2-j425",
+          "url": "https://github.com/advisories/GHSA-w2mh-fxh2-j425"
+        },
+        {
+          "name": "teamviewer-mcp-server",
+          "versions": [
+            "0.0.1"
+          ],
+          "advisory": "GHSA-v98v-h2h9-7j3h",
+          "url": "https://github.com/advisories/GHSA-v98v-h2h9-7j3h"
+        },
+        {
+          "name": "dbt-adapter",
+          "versions": [
+            "0.0.0",
+            "0.1.0a2"
+          ],
+          "advisory": "GHSA-jcpx-v43r-522m",
+          "url": "https://github.com/advisories/GHSA-jcpx-v43r-522m"
+        },
+        {
+          "name": "rcp-ndcg",
+          "versions": [
+            "9999.0.0"
+          ],
+          "advisory": "GHSA-2f6v-p6wj-6gq4",
+          "url": "https://github.com/advisories/GHSA-2f6v-p6wj-6gq4"
+        },
+        {
+          "name": "strands-aidr",
+          "versions": [
+            "9999.0.0"
+          ],
+          "advisory": "GHSA-5rm4-gf65-6756",
+          "url": "https://github.com/advisories/GHSA-5rm4-gf65-6756"
+        },
+        {
+          "name": "extera-plugin-runtime",
+          "versions": [
+            "1.0.0",
+            "1.0.1"
+          ],
+          "advisory": "GHSA-qmc5-36rh-cwj4",
+          "url": "https://github.com/advisories/GHSA-qmc5-36rh-cwj4"
+        },
+        {
+          "name": "extera-runtime",
+          "versions": [
+            "1.1.0"
+          ],
+          "advisory": "GHSA-f44g-4vc7-5crw",
+          "url": "https://github.com/advisories/GHSA-f44g-4vc7-5crw"
+        },
+        {
+          "name": "msgpackrpc",
+          "versions": [
+            "0.0.0",
+            "0.1.0"
+          ],
+          "advisory": "GHSA-q7gh-hf5c-wm2g",
+          "url": "https://github.com/advisories/GHSA-q7gh-hf5c-wm2g"
+        },
+        {
+          "name": "zyto",
+          "versions": [
+            "0.2.0",
+            "0.2.1",
+            "0.2.2",
+            "0.2.3"
+          ],
+          "advisory": "GHSA-385c-v792-v6cc",
+          "url": "https://github.com/advisories/GHSA-385c-v792-v6cc"
+        },
+        {
+          "name": "ln9qw38745g",
+          "versions": [
+            "0.1.0",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-84q6-4jcj-8f37",
+          "url": "https://github.com/advisories/GHSA-84q6-4jcj-8f37"
+        },
+        {
+          "name": "protecteda",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-g7mf-6mcc-62hq",
+          "url": "https://github.com/advisories/GHSA-g7mf-6mcc-62hq"
+        },
+        {
+          "name": "hijuko-pilara",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-h764-w9gv-g9fr",
+          "url": "https://github.com/advisories/GHSA-h764-w9gv-g9fr"
+        },
+        {
+          "name": "filipt",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4",
+            "0.1.5"
+          ],
+          "advisory": "GHSA-687f-xhmq-5mwg",
+          "url": "https://github.com/advisories/GHSA-687f-xhmq-5mwg"
+        },
+        {
+          "name": "pyprig",
+          "versions": [
+            "1.2.0",
+            "1.2.1",
+            "1.2.2"
+          ],
+          "advisory": "GHSA-25jm-3g7h-jgf6",
+          "url": "https://github.com/advisories/GHSA-25jm-3g7h-jgf6"
+        },
+        {
+          "name": "wallet-tracking",
+          "versions": null,
+          "advisory": "GHSA-8wmf-9cp5-g5hq",
+          "url": "https://github.com/advisories/GHSA-8wmf-9cp5-g5hq"
+        },
+        {
+          "name": "privacypass-py",
+          "versions": [
+            "0.1.101",
+            "0.1.99",
+            "0.1.100"
+          ],
+          "advisory": "GHSA-45w4-c62g-5g5v",
+          "url": "https://github.com/advisories/GHSA-45w4-c62g-5g5v"
+        },
+        {
+          "name": "pystr-codec",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2"
+          ],
+          "advisory": "GHSA-f93h-mc69-274w",
+          "url": "https://github.com/advisories/GHSA-f93h-mc69-274w"
+        },
+        {
+          "name": "skills-analyzer",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2"
+          ],
+          "advisory": "GHSA-r92r-m9r8-78vj",
+          "url": "https://github.com/advisories/GHSA-r92r-m9r8-78vj"
+        },
+        {
+          "name": "md-to-slides",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3"
+          ],
+          "advisory": "GHSA-7p4v-mm6f-8g5c",
+          "url": "https://github.com/advisories/GHSA-7p4v-mm6f-8g5c"
+        },
+        {
+          "name": "doctreelstm",
+          "versions": [
+            "1.0.0",
+            "10.0.0"
+          ],
+          "advisory": "GHSA-5fxv-5qc2-53g8",
+          "url": "https://github.com/advisories/GHSA-5fxv-5qc2-53g8"
+        },
+        {
+          "name": "is-it-ai",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.3"
+          ],
+          "advisory": "GHSA-76h8-w3px-47hx",
+          "url": "https://github.com/advisories/GHSA-76h8-w3px-47hx"
+        },
+        {
+          "name": "multi-convert",
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4",
+            "0.1.5"
+          ],
+          "advisory": "GHSA-vh26-86vj-f72g",
+          "url": "https://github.com/advisories/GHSA-vh26-86vj-f72g"
+        },
+        {
+          "name": "log-utils-sdk",
+          "versions": [
+            "0.4.1"
+          ],
+          "advisory": "GHSA-gm8f-99q4-fpjh",
+          "url": "https://github.com/advisories/GHSA-gm8f-99q4-fpjh"
+        },
+        {
+          "name": "stdid-nyxprobe",
+          "versions": [
+            "0.0.1",
+            "0.0.2"
+          ],
+          "advisory": "GHSA-9g52-4q2j-2cg3",
+          "url": "https://github.com/advisories/GHSA-9g52-4q2j-2cg3"
+        },
+        {
+          "name": "test-01-rafamarrara-learning-dc",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-9wjc-g5vf-3m22",
+          "url": "https://github.com/advisories/GHSA-9wjc-g5vf-3m22"
+        },
+        {
+          "name": "twitter-request-diagnostics",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-w3jr-q4jr-xq95",
+          "url": "https://github.com/advisories/GHSA-w3jr-q4jr-xq95"
+        },
+        {
+          "name": "bq-helix-recon-6ade983e",
+          "versions": [
+            "0.1.0",
+            "0.1.2"
+          ],
+          "advisory": "GHSA-9r7r-h4fq-xj8p",
+          "url": "https://github.com/advisories/GHSA-9r7r-h4fq-xj8p"
+        },
+        {
+          "name": "bq-helix-build-hook-6ade983e",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-526r-6j5j-v9pv",
+          "url": "https://github.com/advisories/GHSA-526r-6j5j-v9pv"
+        },
+        {
+          "name": "poc-revshell",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-h7h9-fmhv-56wh",
+          "url": "https://github.com/advisories/GHSA-h7h9-fmhv-56wh"
+        },
+        {
+          "name": "trajmetrics",
+          "versions": [
+            "0.5.3"
+          ],
+          "advisory": "GHSA-rm9p-x4m7-hxmp",
+          "url": "https://github.com/advisories/GHSA-rm9p-x4m7-hxmp"
+        },
+        {
+          "name": "numprint",
+          "versions": [
+            "1.2.0"
+          ],
+          "advisory": "GHSA-g9fj-q87h-6h4c",
+          "url": "https://github.com/advisories/GHSA-g9fj-q87h-6h4c"
+        },
+        {
+          "name": "h13t0ry-hello-demo",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-5crq-52j9-fc74",
+          "url": "https://github.com/advisories/GHSA-5crq-52j9-fc74"
+        },
+        {
+          "name": "netweavex",
+          "versions": [
+            "1.1.0",
+            "1.1.1",
+            "1.1.2"
+          ],
+          "advisory": "GHSA-rr8h-gqmw-34rx",
+          "url": "https://github.com/advisories/GHSA-rr8h-gqmw-34rx"
+        },
+        {
+          "name": "zagents-framework",
+          "versions": [
+            "6.25.30.10b5",
+            "99.25.30.10b5"
+          ],
+          "advisory": "GHSA-vqh8-gjqw-v2r3",
+          "url": "https://github.com/advisories/GHSA-vqh8-gjqw-v2r3"
+        },
+        {
+          "name": "changes-lxc-wrapper",
+          "versions": [
+            "0.0.0",
+            "0.1.0"
+          ],
+          "advisory": "GHSA-3rm9-gfp2-hphh",
+          "url": "https://github.com/advisories/GHSA-3rm9-gfp2-hphh"
+        },
+        {
+          "name": "dictmerge-lite",
+          "versions": [
+            "1.0.0"
+          ],
+          "advisory": "GHSA-825m-m2h7-7cwc",
+          "url": "https://github.com/advisories/GHSA-825m-m2h7-7cwc"
+        },
+        {
+          "name": "claudeopusenifile",
+          "versions": [
+            "0.1.3"
+          ],
+          "advisory": "GHSA-8whx-wfhh-6vh5",
+          "url": "https://github.com/advisories/GHSA-8whx-wfhh-6vh5"
+        },
+        {
+          "name": "claudeopuseni",
+          "versions": [
+            "0.1.0",
+            "0.1.1"
+          ],
+          "advisory": "GHSA-6m96-8rw5-4rhw",
+          "url": "https://github.com/advisories/GHSA-6m96-8rw5-4rhw"
+        },
+        {
+          "name": "claudeopusfile",
+          "versions": [
+            "0.1.1",
+            "0.1.2"
+          ],
+          "advisory": "GHSA-jgm6-7jxr-97gx",
+          "url": "https://github.com/advisories/GHSA-jgm6-7jxr-97gx"
+        },
+        {
+          "name": "nebulallm",
+          "versions": [
+            "1.4.3"
+          ],
+          "advisory": "GHSA-mvgr-2gjf-h99c",
+          "url": "https://github.com/advisories/GHSA-mvgr-2gjf-h99c"
+        },
+        {
+          "name": "zagents-message-bus",
+          "versions": [
+            "1.0.5",
+            "1.0.10",
+            "99.99.99",
+            "99.99.100"
+          ],
+          "advisory": "GHSA-2hr3-wchh-6g2q",
+          "url": "https://github.com/advisories/GHSA-2hr3-wchh-6g2q"
+        },
+        {
+          "name": "fontus",
+          "versions": [
+            "0.0.1",
+            "0.0.2",
+            "0.0.3"
+          ],
+          "advisory": "GHSA-g5mh-f2v3-6p25",
+          "url": "https://github.com/advisories/GHSA-g5mh-f2v3-6p25"
+        },
+        {
+          "name": "taskquay",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-7q8j-w7hr-738m",
+          "url": "https://github.com/advisories/GHSA-7q8j-w7hr-738m"
+        },
+        {
+          "name": "workslip",
+          "versions": [
+            "0.1.0"
+          ],
+          "advisory": "GHSA-fh28-g9hg-7pvr",
+          "url": "https://github.com/advisories/GHSA-fh28-g9hg-7pvr"
+        }
+      ]
+    },
+    {
+      "ecosystem": "composer",
+      "list_date": "2026-12-03",
+      "source_name": "GitHub Advisory Database 악성 패키지(malware) 권고",
+      "source_url": "https://github.com/advisories?query=type%3Amalware",
+      "source_license": "GitHub Advisory Database 악성 패키지 권고의 이름·ID (CC-BY-4.0, https://github.com/github/advisory-database)",
+      "entries": [
+        {
+          "name": "intercom/intercom-php",
+          "versions": [
+            "5.0.2"
+          ],
+          "advisory": "GHSA-45gr-fjmv-r4rw",
+          "url": "https://github.com/advisories/GHSA-45gr-fjmv-r4rw"
+        }
+      ]
+    }
+  ]
+}

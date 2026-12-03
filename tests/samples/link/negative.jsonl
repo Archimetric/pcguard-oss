@@ -1,0 +1,46 @@
+{"id":"N-001","input":"https://www.google.com/","expect_verdict":"safe","author":"independent","note":"official brand root"}
+{"id":"N-002","input":"https://www.naver.com/","expect_verdict":"safe","author":"independent","note":"official brand root"}
+{"id":"N-003","input":"https://www.kakao.com/","expect_verdict":"safe","author":"independent","note":"official brand root"}
+{"id":"N-004","input":"https://www.microsoft.com/ko-kr/","expect_verdict":"safe","author":"independent","note":"official brand with locale path"}
+{"id":"N-005","input":"https://www.apple.com/kr/","expect_verdict":"safe","author":"independent","note":"official brand with locale path"}
+{"id":"N-006","input":"https://mail.google.com/mail/u/0/#inbox","expect_verdict":"safe","author":"independent","note":"official sub-domain with fragment"}
+{"id":"N-007","input":"https://accounts.google.com/signin/v2/identifier","expect_verdict":"safe","author":"independent","note":"login words on the official domain are fine"}
+{"id":"N-008","input":"https://nid.naver.com/nidlogin.login","expect_verdict":"safe","author":"independent","note":"official login page"}
+{"id":"N-009","input":"https://accounts.kakao.com/login","expect_verdict":"safe","author":"independent","note":"official login page"}
+{"id":"N-010","input":"https://learn.microsoft.com/ko-kr/windows/","expect_verdict":"safe","author":"independent","note":"official documentation"}
+{"id":"N-011","input":"https://support.apple.com/ko-kr/HT201994","expect_verdict":"safe","author":"independent","note":"official support page"}
+{"id":"N-012","input":"https://example.com/","expect_verdict":"safe","author":"independent","note":"reserved example domain"}
+{"id":"N-013","input":"https://www.example.com/path/to/page?id=123&lang=ko#top","expect_verdict":"safe","author":"independent","note":"ordinary query and fragment"}
+{"id":"N-014","input":"https://example.org/","expect_verdict":"safe","author":"independent","note":"reserved example domain"}
+{"id":"N-015","input":"https://example.net/about","expect_verdict":"safe","author":"independent","note":"reserved example domain"}
+{"id":"N-016","input":"https://www.example.test/","expect_verdict":"safe","author":"independent","note":"reserved test TLD"}
+{"id":"N-017","input":"https://portal.school.test/notice/12","expect_verdict":"safe","author":"independent","note":"reserved test TLD with path"}
+{"id":"N-018","input":"https://example.com:443/","expect_verdict":"safe","author":"independent","note":"explicit default https port"}
+{"id":"N-019","input":"https://www.google.com:443/search?q=hello","expect_verdict":"safe","author":"independent","note":"explicit default port on an official domain"}
+{"id":"N-020","input":"https://example.test:443/","expect_verdict":"safe","author":"independent","note":"explicit default port on a test TLD"}
+{"id":"N-021","input":"https://example.com/files/syllabus.pdf","expect_verdict":"safe","author":"independent","note":"pdf download"}
+{"id":"N-022","input":"https://example.com/files/data.csv","expect_verdict":"safe","author":"independent","note":"csv download"}
+{"id":"N-023","input":"https://example.com/img/photo.png","expect_verdict":"safe","author":"independent","note":"image file"}
+{"id":"N-024","input":"https://example.com/account/login","expect_verdict":"safe","author":"independent","note":"login words but no brand at all"}
+{"id":"N-025","input":"https://example.com/login?next={PCT}2Fdashboard","expect_verdict":"safe","author":"independent","note":"redirect parameter holds a relative path, not a URL"}
+{"id":"N-026","input":"https://www.google.com/url?url=https{PCT}3A{PCT}2F{PCT}2Fwww.naver.com{PCT}2F&sa=D","expect_verdict":"safe","author":"independent","note":"redirect to an official https URL"}
+{"id":"N-027","input":"https://example.com/go?redirect=https{PCT}3A{PCT}2F{PCT}2Fwww.google.com{PCT}2F","expect_verdict":"safe","author":"independent","note":"redirect to an official https URL"}
+{"id":"N-028","input":"https://example.com/out?r=https{PCT}3A{PCT}2F{PCT}2Fexample.org{PCT}2Fpage","expect_verdict":"safe","author":"independent","note":"redirect to a reserved https URL"}
+{"id":"N-029","input":"https://ko.wikipedia.org/wiki/{PCT}ED{PCT}95{PCT}9C{PCT}EA{PCT}B8{PCT}80","expect_verdict":"safe","author":"independent","note":"single percent-encoding in the path"}
+{"id":"N-030","input":"https://docs.python.org/3/library/os.html","expect_verdict":"safe","author":"independent","note":"well known documentation site"}
+{"id":"N-031","input":"https://github.com/python/cpython/issues/1","expect_verdict":"safe","author":"independent","note":"well known code host"}
+{"id":"N-032","input":"https://www.example.com/search?q={U+D55C}{U+AE00}{PCT}20test","expect_verdict":"safe","author":"independent","note":"Korean text and an encoded space in the query"}
+{"id":"N-033","input":"https://example.com/{U+D55C}{U+AE00}/page","expect_verdict":"safe","author":"independent","note":"Korean text in the path, host is plain ASCII"}
+{"id":"N-034","input":"https://a.b.c.d.e.example.com/","expect_verdict":"safe","author":"independent","note":"five labels left of the registrable domain is the allowed maximum"}
+{"id":"N-035","input":"https://www.example.com/search?q=the+quick+brown+fox+jumps+over+the+lazy+dog+the+quick+brown+fox+jumps+over+the+lazy+dog+the+quick+brown+fox+jumps+over+the+lazy+dog","expect_verdict":"safe","author":"independent","note":"long query under 200 characters"}
+{"id":"N-036","input":"https://www.rfc-editor.org/rfc/rfc3986","expect_verdict":"safe","author":"independent","note":"standards site"}
+{"id":"N-037","input":"https://my-class.example.com/week-1/","expect_verdict":"safe","author":"independent","note":"hyphens in labels"}
+{"id":"N-038","input":"HTTPS://WWW.GOOGLE.COM/Search","expect_verdict":"safe","author":"independent","note":"upper case scheme and host"}
+{"id":"N-039","input":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","expect_verdict":"safe","author":"independent","note":"video page"}
+{"id":"N-040","input":"https://map.naver.com/p/search/{U+CE74}{U+D398}","expect_verdict":"safe","author":"independent","note":"official map search with Korean path"}
+{"id":"N-041","input":"https://shop.example.com/cart?item=42&qty=2","expect_verdict":"safe","author":"independent","note":"ordinary shop query"}
+{"id":"N-042","input":"https://www.example.com/blog/2026/11/hello-world/","expect_verdict":"safe","author":"independent","note":"blog style path"}
+{"id":"N-043","input":"https://example.com/?next=2","expect_verdict":"safe","author":"independent","note":"redirect-like parameter name holding a number"}
+{"id":"N-044","input":"https://www.mozilla.org/en-US/firefox/new/","expect_verdict":"safe","author":"independent","note":"well known software site"}
+{"id":"N-045","input":"https://www.example.com/a/b/c/d/e/f/g/h/i/j?k=v","expect_verdict":"safe","author":"independent","note":"deep path"}
+{"id":"N-046","input":"https://developers.kakao.com/docs/latest/ko/kakaologin/common","expect_verdict":"safe","author":"independent","note":"official developer docs about login"}

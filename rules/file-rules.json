@@ -1,0 +1,520 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "rule_id": "F-MOTW-01",
+      "severity": "info",
+      "title": { "ko": "인터넷 등에서 받은 파일이라는 출처 표시가 있음", "en": "File carries a mark showing it came from the internet" },
+      "why": { "ko": "Windows 는 인터넷에서 내려받은 파일에 출처 표시(Mark of the Web, Zone.Identifier)라는 숨은 꼬리표를 붙입니다. 이 표시가 있으면 Windows 와 오피스가 실행 전에 경고를 띄우거나 매크로를 막아 주므로, 표시를 지우지 말고 어디서 받았는지 주소를 확인하세요.", "en": "Windows puts a hidden tag called the Mark of the Web (Zone.Identifier) on files downloaded from the internet. With this mark, Windows and Office show a warning before running the file or block its macros, so do not remove the mark, and check the address the file came from." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Zone.Identifier 스트림 이름 (MS-FSCC)", "en": "Microsoft Learn - Zone.Identifier stream name (MS-FSCC)" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/6e3f7352-d11c-4d76-8c39-2516a9df36e8" },
+        { "label": { "ko": "MITRE ATT&CK T1553.005 출처 표시(Mark-of-the-Web) 우회", "en": "MITRE ATT&CK T1553.005 Subvert Trust Controls: Mark-of-the-Web Bypass" }, "url": "https://attack.mitre.org/techniques/T1553/005/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-MOTW-02",
+      "severity": "info",
+      "title": { "ko": "다운로드 폴더에 있는데 출처 표시가 없음", "en": "In a watched folder such as Downloads, but without a download mark" },
+      "why": { "ko": "다운로드 폴더처럼 감시하는 폴더에 바로 들어 있는데 출처 표시(Mark of the Web)가 없습니다. 압축을 풀거나 디스크 이미지·동기화 프로그램을 거치면 이 표시가 빠질 수 있고, 그러면 Windows 의 실행 전 경고도 함께 사라집니다. 직접 만든 파일이 아니라면 받은 곳을 다시 확인하세요.", "en": "The file sits directly in a watched folder such as Downloads, but it has no Mark of the Web. Unzipping, opening through a disk image, or going through a sync program can drop this mark, and then the warning Windows shows before running the file disappears with it. Unless you made the file yourself, check again where it came from." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1553.005 출처 표시(Mark-of-the-Web) 우회", "en": "MITRE ATT&CK T1553.005 Subvert Trust Controls: Mark-of-the-Web Bypass" }, "url": "https://attack.mitre.org/techniques/T1553/005/" },
+        { "label": { "ko": "Microsoft Learn - Zone.Identifier 스트림 이름 (MS-FSCC)", "en": "Microsoft Learn - Zone.Identifier stream name (MS-FSCC)" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/6e3f7352-d11c-4d76-8c39-2516a9df36e8" }
+      ],
+      "attack_ref": "T1553.005",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SIG-01",
+      "severity": "danger",
+      "title": { "ko": "실행 파일의 디지털 서명이 깨져 있음", "en": "The digital signature of the program is broken" },
+      "why": { "ko": "이 실행 파일에는 디지털 서명(Authenticode)이 붙어 있지만 검증에 실패했습니다. 서명 뒤에 파일 내용이 바뀌었거나 믿을 수 없는 인증서로 서명했다는 뜻이라, 정상 프로그램을 누군가 고쳐 놓은 경우일 수 있습니다. 실행하지 말고 공식 배포처에서 다시 받으세요.", "en": "This program has a digital signature (Authenticode), but checking it failed. That means the file was changed after it was signed, or it was signed with a certificate that cannot be trusted, so someone may have tampered with a normal program. Do not run it; download it again from the official source." },
+      "learn_more": [
+        { "label": "Microsoft Learn - Get-AuthenticodeSignature", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature" },
+        { "label": { "ko": "MITRE ATT&CK T1036.001 잘못된 코드 서명", "en": "MITRE ATT&CK T1036.001 Masquerading: Invalid Code Signature" }, "url": "https://attack.mitre.org/techniques/T1036/001/" }
+      ],
+      "attack_ref": "T1036.001",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SIG-02",
+      "severity": "caution",
+      "title": { "ko": "실행 파일에 디지털 서명이 없음", "en": "The program has no digital signature" },
+      "why": { "ko": "이 실행 파일에는 누가 만들었는지 확인해 주는 디지털 서명(Authenticode)이 없습니다. 서명이 없다고 모두 악성은 아니지만, 만든 사람을 확인할 방법이 없으니 믿을 수 있는 곳에서 받은 파일인지 먼저 확인하세요.", "en": "This program has no digital signature (Authenticode) that shows who made it. A missing signature does not make a file malicious, but there is no way to confirm the maker, so first make sure the file came from a place you can trust." },
+      "learn_more": [
+        { "label": "Microsoft Learn - Get-AuthenticodeSignature", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature" },
+        { "label": { "ko": "MITRE ATT&CK T1553.002 코드 서명", "en": "MITRE ATT&CK T1553.002 Subvert Trust Controls: Code Signing" }, "url": "https://attack.mitre.org/techniques/T1553/002/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 페이지 참조(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SIG-03",
+      "severity": "info",
+      "title": { "ko": "실행 파일에 올바른 디지털 서명이 있음", "en": "The program has a valid digital signature" },
+      "why": { "ko": "이 파일의 디지털 서명(Authenticode)은 검증에 성공했고, 서명자 이름을 근거에 적었습니다. 하지만 서명은 누가 만들었는지를 알려 줄 뿐 안전하다는 보증은 아닙니다(서명 ≠ 안전). 공격자가 훔친 인증서나 직접 산 인증서로 서명한 악성 프로그램도 있으니 서명자 이름이 기대한 회사인지 확인하세요.", "en": "The digital signature (Authenticode) of this file was verified, and the name of the signer is written in the evidence. But a signature only tells you who made the file; it is not a promise that the file is safe (signed does not mean safe). Some malware is signed with a stolen certificate or one the attacker bought, so check that the signer is the company you expect." },
+      "learn_more": [
+        { "label": "Microsoft Learn - Get-AuthenticodeSignature", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature" },
+        { "label": { "ko": "MITRE ATT&CK T1553.002 코드 서명", "en": "MITRE ATT&CK T1553.002 Subvert Trust Controls: Code Signing" }, "url": "https://attack.mitre.org/techniques/T1553/002/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 페이지 참조(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SIG-04",
+      "severity": "info",
+      "title": { "ko": "디지털 서명을 확인하지 못함", "en": "The digital signature could not be checked" },
+      "why": { "ko": "실행 파일의 디지털 서명(Authenticode) 확인이 제한 시간 안에 끝나지 않았거나 실패했습니다. 서명 상태를 모르면 이 파일을 믿어도 되는지 판단할 근거가 하나 빠지므로, 결과는 '판단 불가'로 남깁니다.", "en": "The check of the digital signature (Authenticode) of this program did not finish within the time limit or failed. Without the signature status, one piece of evidence for judging whether to trust this file is missing, so the result stays 'Cannot tell'." },
+      "learn_more": [
+        { "label": "Microsoft Learn - Get-AuthenticodeSignature", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-EXT-01",
+      "severity": "danger",
+      "title": { "ko": "확장자 위장 (이중 확장자)", "en": "Disguised extension (double extension)" },
+      "why": { "ko": "파일 이름이 '문서.pdf.exe' 처럼 문서나 사진 확장자 뒤에 실행 확장자가 붙은 모양입니다. Windows 는 기본 설정에서 마지막 확장자를 숨기기 때문에 사용자 눈에는 문서처럼 보이지만, 실제로 여는 순간 프로그램이 실행됩니다. 이런 확장자 위장(double extension)은 악성 첨부 파일의 대표적인 수법입니다.", "en": "The file name looks like 'document.pdf.exe': a runnable extension comes after a document or picture extension. By default Windows hides the last extension, so the file looks like a document to you, but the moment you open it a program runs. This disguise (double extension) is a classic trick of malicious attachments." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1036.007 이중 확장자", "en": "MITRE ATT&CK T1036.007 Masquerading: Double File Extension" }, "url": "https://attack.mitre.org/techniques/T1036/007/" },
+        { "label": { "ko": "Microsoft Learn - 파일 이름 규칙(Naming Files)", "en": "Microsoft Learn - Naming Files, Paths, and Namespaces" }, "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file" }
+      ],
+      "attack_ref": "T1036.007",
+      "patterns": [
+        "(?i)^\\.(pdf|docx?|xlsx?|pptx?|hwpx?|hwp|txt|rtf|csv|odt|ods|odp|md|jpe?g|png|gif|bmp|webp|tiff?|heic|svg|mp3|mp4|m4a|avi|mkv|mov|wav|wmv)$"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-EXT-02",
+      "severity": "danger",
+      "title": { "ko": "이름 속 숨은 방향 제어 문자·폭 없는 문자 (확장자 뒤집기·숨기기)", "en": "Hidden direction-control or zero-width characters in the name (flipping or hiding the extension)" },
+      "why": { "ko": "파일 이름에 글자 방향을 바꾸는 제어 문자(bidi control, 예: U+202E)나 화면에 보이지 않는 폭 없는 문자(zero-width, U+200B·U+200C·U+200D·U+2060·U+FEFF)가 들어 있습니다. 이런 문자를 쓰면 'exe' 로 끝나는 이름을 'txt' 나 'jpg' 로 끝나는 것처럼 뒤집어 보이게 하거나, 똑같아 보이는 다른 이름을 만들 수 있습니다. 이모지 일부에도 U+200D 가 쓰이지만 파일 이름에 넣을 이유는 거의 없으니, 출처를 확인하기 전에는 열지 마세요.", "en": "The file name contains control characters that change the direction of text (bidi control, for example U+202E) or invisible zero-width characters (U+200B, U+200C, U+200D, U+2060, U+FEFF). With them, a name that ends in 'exe' can be made to look as if it ends in 'txt' or 'jpg', or a different name can be made to look identical. Some emoji also use U+200D, but there is almost no reason to put it in a file name, so do not open this file before you have checked where it came from." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1036.002 오른쪽에서 왼쪽 덮어쓰기(RLO)", "en": "MITRE ATT&CK T1036.002 Masquerading: Right-to-Left Override" }, "url": "https://attack.mitre.org/techniques/T1036/002/" },
+        { "label": { "ko": "Unicode UAX #9 - 양방향 텍스트 알고리즘", "en": "Unicode UAX #9 - Unicode Bidirectional Algorithm" }, "url": "https://www.unicode.org/reports/tr9/" }
+      ],
+      "attack_ref": "T1036.002",
+      "patterns": null,
+      "source_license": "Unicode 표준 개념 참조(Unicode 이용 약관); MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-EXT-03",
+      "severity": "danger",
+      "title": { "ko": "확장자와 실제 형식이 다름 (형식 위장)", "en": "The extension and the real format differ (format disguise)" },
+      "why": { "ko": "확장자는 사진·문서·글자·음악·영상 파일인데, 파일 맨 앞의 형식 표시(매직 넘버, magic number)는 실행 파일·바로가기·압축 파일·디스크 이미지·오피스 옛 형식(OLE)처럼 전혀 다른 형식입니다. 확장자는 누구나 바꿀 수 있지만 내용은 그대로라, 이름만 사진이나 문서로 바꿔 프로그램이나 그것을 담은 묶음을 숨겼을 가능성이 큽니다. 열거나 압축을 풀지 말고 받은 곳을 확인하세요.", "en": "The extension says picture, document, text, music or video, but the format mark at the very start of the file (magic number) belongs to a completely different format such as a program, shortcut, archive, disk image or older Office format (OLE). Anyone can change an extension but the content stays the same, so it is very likely that a program, or a bundle that holds one, was hidden under the name of a picture or document. Do not open or extract it, and check where you got it." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1036.008 파일 형식 위장", "en": "MITRE ATT&CK T1036.008 Masquerading: Masquerade File Type" }, "url": "https://attack.mitre.org/techniques/T1036/008/" },
+        { "label": { "ko": "Microsoft Learn - PE 형식(PE Format)", "en": "Microsoft Learn - PE Format" }, "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" }
+      ],
+      "attack_ref": "T1036.008",
+      "patterns": [
+        "(?i)^\\.(png|jpe?g|gif|bmp|webp|tiff?|ico|heic|svg|pdf|txt|csv|log|md|rtf|json|xml|mp3|wav|m4a|aac|flac|ogg|mp4|mov|avi|mkv|wmv|webm)$",
+        "(?i)^\\.(docx?|xlsx?|pptx?|hwpx?|odt|ods|odp)$"
+      ],
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-EXT-04",
+      "severity": "caution",
+      "title": { "ko": "실행될 수 있는 확장자", "en": "Extension that can run" },
+      "why": { "ko": "이 확장자는 더블클릭하면 문서처럼 열리는 것이 아니라 프로그램·스크립트·바로가기·설치 파일·디스크 이미지처럼 무언가를 실행하거나 실행 파일을 숨길 수 있는 종류입니다. 직접 받으려고 했던 파일이 아니라면 실행하지 마세요.", "en": "This kind of extension does not simply open like a document when you double-click it. It runs something or can hide a program: a program, script, shortcut, installer or disk image. Do not run it unless it is a file you meant to download." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" },
+        { "label": { "ko": "Microsoft Learn - 파일 이름 규칙(Naming Files)", "en": "Microsoft Learn - Naming Files, Paths, and Namespaces" }, "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 확장자 목록은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-EXT-05",
+      "severity": "danger",
+      "title": { "ko": "확장자 앞의 긴 공백 (진짜 확장자 숨기기)", "en": "Long run of spaces before the extension (hiding the real extension)" },
+      "why": { "ko": "파일 이름에서 마지막 확장자 바로 앞에 공백(빈칸) 문자가 여러 개 이어져 있습니다. 이름이 길면 탐색기가 뒷부분을 잘라 보여 주기 때문에, 공백으로 진짜 확장자를 화면 밖으로 밀어내는 수법입니다. 이름 전체와 실제 확장자를 꼭 확인하세요.", "en": "The file name has several space (blank) characters in a row right before the last extension. When a name is long, File Explorer cuts off the end when showing it, so the spaces push the real extension out of view. Always check the full name and the real extension." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1036 위장(Masquerading)", "en": "MITRE ATT&CK T1036 Masquerading" }, "url": "https://attack.mitre.org/techniques/T1036/" },
+        { "label": { "ko": "Microsoft Learn - 파일 이름 규칙(Naming Files)", "en": "Microsoft Learn - Naming Files, Paths, and Namespaces" }, "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file" }
+      ],
+      "attack_ref": "T1036",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-01",
+      "severity": "caution",
+      "title": { "ko": "압축 파일 안에 실행될 수 있는 파일이 있음", "en": "The archive contains files that can run" },
+      "why": { "ko": "zip 압축 파일 안에 프로그램·스크립트·바로가기(.lnk) 같은 실행될 수 있는 파일이 들어 있습니다. 공격자는 메일 필터나 다운로드 경고를 피하려고 실행 파일을 압축해서 보냅니다. 압축을 풀더라도 안쪽 파일을 바로 실행하지 마세요.", "en": "The zip archive contains files that can run, such as programs, scripts or shortcuts (.lnk). Attackers compress programs to get past mail filters and download warnings. Even after you unzip it, do not run the files inside right away." },
+      "learn_more": [
+        { "label": { "ko": "PKWARE APPNOTE - ZIP 파일 형식 명세", "en": "PKWARE APPNOTE - ZIP file format specification" }, "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT" },
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": null,
+      "source_license": "PKWARE APPNOTE 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-02",
+      "severity": "danger",
+      "title": { "ko": "압축 파일 안 이름이 확장자를 위장함", "en": "A name inside the archive disguises its extension" },
+      "why": { "ko": "zip 압축 파일 안의 파일·폴더 이름에 이중 확장자(예: 사진.jpg.exe)나 글자 방향을 뒤집는 숨은 문자(bidi control), 화면에 보이지 않는 폭 없는 문자(zero-width, 예: U+200B)가 들어 있습니다. 압축을 풀면 문서나 사진처럼 보이지만 실제로는 실행 파일이거나 다른 이름이라, 의도적으로 속이려는 이름입니다.", "en": "A file or folder name inside the zip archive has a double extension (for example photo.jpg.exe), hidden characters that flip the text direction (bidi control), or invisible zero-width characters (for example U+200B). After unzipping, it looks like a document or picture but is really a program or has another name, so the name is meant to deceive." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1036.007 이중 확장자", "en": "MITRE ATT&CK T1036.007 Masquerading: Double File Extension" }, "url": "https://attack.mitre.org/techniques/T1036/007/" },
+        { "label": { "ko": "MITRE ATT&CK T1036.002 오른쪽에서 왼쪽 덮어쓰기(RLO)", "en": "MITRE ATT&CK T1036.002 Masquerading: Right-to-Left Override" }, "url": "https://attack.mitre.org/techniques/T1036/002/" }
+      ],
+      "attack_ref": "T1036.007",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-03",
+      "severity": "danger",
+      "title": { "ko": "압축 파일 안 경로가 폴더 밖을 가리키거나 Windows 특수 이름을 씀 (경로 조작)", "en": "A path inside the archive points outside the folder or uses a special Windows name (path manipulation)" },
+      "why": { "ko": "zip 압축 파일 안의 이름에 '../' 처럼 상위 폴더로 올라가는 표시나 'C:' 같은 절대 경로, 또는 Windows 특수 이름(장치 예약어 CON·PRN·AUX·NUL·COM1~9·LPT1~9 - 'aux.txt' 처럼 확장자가 붙어도 같음, 이름 속 ':' 로 숨은 데이터 칸을 만드는 대체 데이터 스트림, 끝이 점이나 공백인 이름)이 들어 있습니다. 압축 해제 프로그램에 따라 폴더 밖에 파일을 덮어쓰거나(경로 조작, path traversal), 탐색기에서 지울 수 없는 파일·보이지 않는 데이터를 만들 수 있어 악성 파일을 숨기는 데 쓰입니다.", "en": "A name inside the zip archive contains a sign that climbs to a parent folder like '../', an absolute path like 'C:', or a special Windows name (reserved device names CON, PRN, AUX, NUL, COM1 to COM9 and LPT1 to LPT9 - the same even with an extension such as 'aux.txt', a ':' in the name that creates a hidden data area called an alternate data stream, or a name that ends in a dot or a space). Depending on the unzip program, this can overwrite files outside the folder (path traversal) or create files that File Explorer cannot delete and data you cannot see, and it is used to hide malicious files." },
+      "learn_more": [
+        { "label": { "ko": "MITRE CWE-22 경로 조작(Path Traversal)", "en": "MITRE CWE-22 Path Traversal" }, "url": "https://cwe.mitre.org/data/definitions/22.html" },
+        { "label": { "ko": "PKWARE APPNOTE - ZIP 파일 형식 명세 (파일 이름 규칙)", "en": "PKWARE APPNOTE - ZIP file format specification (file name rules)" }, "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT" },
+        { "label": { "ko": "Microsoft Learn - 파일 이름 규칙(예약 이름·끝의 점과 공백)", "en": "Microsoft Learn - Naming Files (reserved names, trailing dots and spaces)" }, "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "MITRE CWE 항목 번호 인용(CWE 이용 약관); PKWARE APPNOTE 형식 사실 참조; Microsoft 공개 문서의 이름 규칙 사실 참조; 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-04",
+      "severity": "caution",
+      "title": { "ko": "암호가 걸렸거나 압축 비율이 비정상인 압축 파일", "en": "Password-protected archive or abnormal compression ratio" },
+      "why": { "ko": "zip 안에 암호로 잠긴 항목이 있거나, 풀었을 때 크기가 비정상적으로 불어나는 항목(압축 폭탄, compression bomb)이 있습니다. 이 도구는 항목 하나가 100배 이상 불어나면서 10MiB 이상이 되거나, 500배 이상 불어나면서 64KiB 이상이 되거나, 압축 파일 전체가 100배 이상 불어나면서 1GiB 이상이 되면 압축 폭탄으로 봅니다. 암호를 걸면 백신이 안을 들여다볼 수 없고, 압축 폭탄은 디스크와 메모리를 가득 채워 프로그램을 멈추게 하며, 이 도구도 안쪽 내용은 확인하지 못했습니다.", "en": "The zip has password-protected entries, or entries that grow abnormally large when extracted (compression bomb). This tool treats a zip as a compression bomb when one entry grows 100 times or more and reaches 10 MiB or more, grows 500 times or more and reaches 64 KiB or more, or when the whole archive grows 100 times or more and reaches 1 GiB or more. A password keeps antivirus from looking inside, a compression bomb fills the disk and memory and makes programs freeze, and this tool could not check the content inside either." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1027 난독화된 파일 또는 정보", "en": "MITRE ATT&CK T1027 Obfuscated Files or Information" }, "url": "https://attack.mitre.org/techniques/T1027/" },
+        { "label": { "ko": "MITRE CWE-409 고압축 데이터 처리 문제(압축 폭탄)", "en": "MITRE CWE-409 Improper Handling of Highly Compressed Data (decompression bomb)" }, "url": "https://cwe.mitre.org/data/definitions/409.html" }
+      ],
+      "attack_ref": "T1027",
+      "patterns": null,
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); MITRE CWE 항목 번호 인용(CWE 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-05",
+      "severity": "danger",
+      "title": { "ko": "디스크 이미지 안에 실행 파일·바로가기가 있음", "en": "The disk image contains a program or shortcut" },
+      "why": { "ko": "ISO 디스크 이미지(ISO 9660) 맨 위 폴더나 그 바로 아래 폴더에 프로그램·스크립트·바로가기 같은 실행될 수 있는 파일이 들어 있습니다. 디스크 이미지를 열면 그 안의 파일에는 출처 표시(Mark of the Web)가 붙지 않아 Windows 의 실행 전 경고가 사라지기 때문에, 공격자가 이 방법으로 경고를 피합니다.", "en": "The top folder of the ISO disk image (ISO 9660), or the folder directly below it, contains files that can run, such as programs, scripts or shortcuts. Files inside a disk image you open do not get the Mark of the Web, so the warning Windows shows before running them is gone, and attackers use this to avoid the warning." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1553.005 출처 표시(Mark-of-the-Web) 우회", "en": "MITRE ATT&CK T1553.005 Subvert Trust Controls: Mark-of-the-Web Bypass" }, "url": "https://attack.mitre.org/techniques/T1553/005/" },
+        { "label": { "ko": "ECMA-119 - ISO 9660 파일 시스템 표준", "en": "ECMA-119 - ISO 9660 file system standard" }, "url": "https://ecma-international.org/publications-and-standards/standards/ecma-119/" }
+      ],
+      "attack_ref": "T1553.005",
+      "patterns": null,
+      "source_license": "ECMA-119 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-ARC-06",
+      "severity": "info",
+      "title": { "ko": "안쪽을 확인하지 못한 압축·이미지 형식", "en": "Archive or image format whose inside could not be checked" },
+      "why": { "ko": "7z·rar 압축 파일이나 UDF 전용 디스크 이미지는 이 도구가 형식만 알아보고 안쪽 파일 목록은 읽지 않습니다. 안에 무엇이 들었는지 모르므로 결과는 '판단 불가'이며, 풀기 전에 Windows 보안(Windows Security)으로 검사하세요.", "en": "For 7z and rar archives and for UDF-only disk images, this tool only recognizes the format and does not read the list of files inside. Because it does not know what is inside, the result is 'Cannot tell'; scan it with Windows Security before you unpack it." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1027 난독화된 파일 또는 정보", "en": "MITRE ATT&CK T1027 Obfuscated Files or Information" }, "url": "https://attack.mitre.org/techniques/T1027/" },
+        { "label": { "ko": "ECMA-167 - UDF 기반 볼륨·파일 구조 표준", "en": "ECMA-167 - Volume and file structure standard (basis of UDF)" }, "url": "https://ecma-international.org/publications-and-standards/standards/ecma-167/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "ECMA-167 형식 사실 참조; MITRE ATT&CK 기법 페이지 참조(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-01",
+      "severity": "caution",
+      "title": { "ko": "오피스 문서에 매크로(VBA)가 들어 있음", "en": "The Office document contains a macro (VBA)" },
+      "why": { "ko": "이 오피스 문서에는 매크로(macro)를 담는 VBA 프로젝트가 들어 있습니다. 매크로는 문서를 여는 사람의 권한으로 프로그램을 내려받거나 실행할 수 있어 악성 문서의 가장 흔한 수단입니다. 노란 경고 막대의 '콘텐츠 사용'을 누르지 마세요.", "en": "This Office document contains a VBA project, which is where macros are stored. A macro can download or run programs with the permissions of the person who opens the document, which makes it the most common tool of malicious documents. Do not click 'Enable Content' in the yellow warning bar." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - 인터넷에서 받은 매크로 기본 차단", "en": "Microsoft Learn - Macros from the internet are blocked by default" }, "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked" },
+        { "label": { "ko": "Microsoft Learn - VBA 파일 형식 명세 (MS-OVBA)", "en": "Microsoft Learn - VBA file format specification (MS-OVBA)" }, "url": "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/575462ba-bf67-4190-9fac-c275523c75fc" },
+        { "label": "MITRE ATT&CK T1059.005 Visual Basic", "url": "https://attack.mitre.org/techniques/T1059/005/" }
+      ],
+      "attack_ref": "T1059.005",
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-02",
+      "severity": "caution",
+      "title": { "ko": "매크로 사용 오피스 확장자", "en": "Office extension that allows macros" },
+      "why": { "ko": "확장자가 .docm·.xlsm·.pptm 처럼 끝이 m 인 오피스 파일은 매크로(macro)를 담을 수 있는 형식입니다. 보통 문서는 .docx·.xlsx 로 주고받으므로, 매크로가 필요할 이유가 없다면 열지 말고 보낸 사람에게 확인하세요.", "en": "An Office file whose extension ends in m, such as .docm, .xlsm or .pptm, is a format that can hold macros. Documents are normally exchanged as .docx or .xlsx, so unless you have a reason to need macros, do not open it and ask the sender." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - 인터넷에서 받은 매크로 기본 차단", "en": "Microsoft Learn - Macros from the internet are blocked by default" }, "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked" },
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": [
+        "(?i)^\\.(docm|dotm|xlsm|xltm|xlam|pptm|potm|ppam|ppsm|sldm)$"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-03",
+      "severity": "danger",
+      "title": { "ko": "문서를 열면 자동 실행되는 매크로가 외부 실행 흔적을 가짐", "en": "An auto-running macro with signs of running something outside" },
+      "why": { "ko": "매크로(VBA) 안에 문서를 열거나 닫을 때 저절로 실행되는 이름(예: AutoOpen, Document_Open, Workbook_Open)과 프로그램 실행·파일 내려받기·글자 뒤섞기(난독화, obfuscation) 흔적이 함께 있습니다. 이 조합은 문서를 여는 순간 악성 프로그램을 내려받아 실행하는 전형적인 모양입니다.", "en": "The macro (VBA) has names that run by themselves when the document is opened or closed (for example AutoOpen, Document_Open, Workbook_Open) together with signs of running programs, downloading files or scrambling text (obfuscation). This combination is the classic shape of a document that downloads and runs a malicious program the moment it is opened." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - VBA 파일 형식 명세 (MS-OVBA)", "en": "Microsoft Learn - VBA file format specification (MS-OVBA)" }, "url": "https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/575462ba-bf67-4190-9fac-c275523c75fc" },
+        { "label": "MITRE ATT&CK T1059.005 Visual Basic", "url": "https://attack.mitre.org/techniques/T1059/005/" }
+      ],
+      "attack_ref": "T1059.005",
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-04",
+      "severity": "danger",
+      "title": { "ko": "문서가 인터넷의 외부 서식 파일을 불러옴 (템플릿 삽입)", "en": "The document loads an external template from the internet (template injection)" },
+      "why": { "ko": "이 워드 문서는 열릴 때 인터넷 주소(http/https)에 있는 서식 파일(template, attachedTemplate)을 불러오도록 되어 있습니다. 문서 자체에는 매크로가 없어도, 불러온 서식 파일에 매크로를 넣어 검사를 피하는 수법(템플릿 삽입, template injection)입니다.", "en": "When opened, this Word document is set to load a template file (template, attachedTemplate) from an internet address (http/https). Even if the document itself has no macro, this trick (template injection) puts the macro in the loaded template to avoid detection." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1221 템플릿 삽입", "en": "MITRE ATT&CK T1221 Template Injection" }, "url": "https://attack.mitre.org/techniques/T1221/" },
+        { "label": { "ko": "ECMA-376 - Office Open XML 표준", "en": "ECMA-376 - Office Open XML standard" }, "url": "https://ecma-international.org/publications-and-standards/standards/ecma-376/" }
+      ],
+      "attack_ref": "T1221",
+      "patterns": null,
+      "source_license": "ECMA-376 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-05",
+      "severity": "caution",
+      "title": { "ko": "오피스 문서 속에 다른 파일(내장 개체)이 들어 있음", "en": "The Office document holds another file (embedded object)" },
+      "why": { "ko": "이 문서 안에는 다른 파일을 통째로 담는 내장 개체(embedded object, OLE 개체 - 새 형식의 embeddings 폴더·oleObject 파일, 옛 형식의 ObjectPool·Ole10Native)가 들어 있습니다. 표나 차트처럼 정상 용도도 많지만, 공격자는 문서 속 아이콘 뒤에 프로그램이나 스크립트를 숨겨 두고 더블클릭을 유도합니다. 문서 안의 아이콘이나 첨부처럼 보이는 그림을 더블클릭하지 마세요.", "en": "This document holds an embedded object (OLE object - the embeddings folder and oleObject files in the new format, ObjectPool and Ole10Native in the older format) that contains a whole other file. There are many normal uses such as tables and charts, but attackers hide a program or script behind an icon in a document and get you to double-click it. Do not double-click an icon or a picture that looks like an attachment inside a document." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - OLE 데이터 구조 명세 (MS-OLEDS) OLENativeStream", "en": "Microsoft Learn - OLE data structures specification (MS-OLEDS) OLENativeStream" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oleds/cc825ec3-f0ed-4023-97f6-13c323ac1172" },
+        { "label": { "ko": "ECMA-376 - Office Open XML 표준", "en": "ECMA-376 - Office Open XML standard" }, "url": "https://ecma-international.org/publications-and-standards/standards/ecma-376/" },
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세(MS-OLEDS, MS-CFB)·ECMA-376 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-OFF-06",
+      "severity": "danger",
+      "title": { "ko": "오피스 문서 속 내장 개체가 실행 파일·스크립트·바로가기임", "en": "An embedded object in the Office document is a program, script or shortcut" },
+      "why": { "ko": "문서 속 내장 개체(embedded object)에 담긴 파일의 이름이 .exe·.js·.vbs·.lnk 처럼 실행되는 형식이거나, 내용이 실행 파일 표시(MZ)로 시작합니다. 문서 안 아이콘을 더블클릭하는 순간 그 프로그램이 실행되도록 숨겨 둔 전형적인 악성 문서 수법입니다. 문서를 닫고 열지 말고, 보낸 사람에게 다른 경로로 확인하세요.", "en": "The file inside an embedded object of the document has a name of a runnable type such as .exe, .js, .vbs or .lnk, or its content starts with the mark of a program (MZ). This is the classic malicious-document trick of hiding something that runs the moment you double-click an icon in the document. Close the document without opening it, and check with the sender through another channel." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - OLE 데이터 구조 명세 (MS-OLEDS) OLENativeStream", "en": "Microsoft Learn - OLE data structures specification (MS-OLEDS) OLENativeStream" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oleds/cc825ec3-f0ed-4023-97f6-13c323ac1172" },
+        { "label": { "ko": "MITRE ATT&CK T1027.009 내장 페이로드(Embedded Payloads)", "en": "MITRE ATT&CK T1027.009 Embedded Payloads" }, "url": "https://attack.mitre.org/techniques/T1027/009/" },
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1027.009",
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세(MS-OLEDS, MS-CFB)·ECMA-376 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SCR-01",
+      "severity": "danger",
+      "title": { "ko": "스크립트가 인터넷에서 받은 것을 바로 실행함", "en": "The script runs what it downloaded from the internet right away" },
+      "why": { "ko": "이 스크립트에는 인터넷에서 무언가를 내려받는 명령과 그것을 바로 실행하는 명령이 함께 있습니다(다운로드 후 실행, download and execute). 악성 스크립트가 진짜 악성 프로그램을 들여오는 가장 흔한 방법이니 실행하지 마세요.", "en": "This script has both a command that downloads something from the internet and a command that runs it right away (download and run). This is the most common way a malicious script brings in the real malicious program, so do not run it." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1105 도구 반입(Ingress Tool Transfer)", "en": "MITRE ATT&CK T1105 Ingress Tool Transfer" }, "url": "https://attack.mitre.org/techniques/T1105/" },
+        { "label": "MITRE ATT&CK T1059.001 PowerShell", "url": "https://attack.mitre.org/techniques/T1059/001/" }
+      ],
+      "attack_ref": "T1105",
+      "patterns": [
+        "(?is)(downloadstring|downloaddata|downloadfile|invoke-webrequest|invoke-restmethod|\\biwr\\b|\\birm\\b|start-bitstransfer|net\\.webclient|msxml2\\.xmlhttp|msxml2\\.serverxmlhttp|winhttp\\.winhttprequest|bitsadmin[^\\r\\n]{0,80}/transfer|certutil[^\\r\\n]{0,80}-urlcache)[\\s\\S]{0,800}?(\\biex\\b|invoke-expression|start-process|\\bsaps\\b|invoke-item|\\.shellexecute|\\.run\\s*\\(|\\.exec\\s*\\(|\\bstart\\s+\"\"|\\bcmd(\\.exe)?\\s+/[ck]\\b|rundll32|regsvr32|msiexec|&\\s*\\(?\\s*\\$)",
+        "(?i)\\b(iex|invoke-expression)\\b[^\\r\\n]{0,200}?(downloadstring|invoke-webrequest|invoke-restmethod|\\biwr\\b|\\birm\\b|net\\.webclient)",
+        "(?i)\\b(curl|wget)(\\.exe)?\\s[^\\r\\n|]{0,300}\\|\\s*(sh|bash|iex|invoke-expression|powershell|pwsh|cmd)\\b",
+        "(?i)\\bmshta(\\.exe)?\\s+[\"']?(https?|ftp)://"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 패턴은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SCR-02",
+      "severity": "danger",
+      "title": { "ko": "스크립트가 인코딩해서 숨긴 명령을 실행함", "en": "The script runs a command hidden by encoding" },
+      "why": { "ko": "이 스크립트는 명령을 base64 같은 인코딩(encoding)으로 바꿔 사람이 읽을 수 없게 숨긴 뒤 실행합니다. 정상 스크립트는 명령을 숨길 이유가 거의 없어서, 검사를 피하려는 악성 스크립트의 대표적인 특징입니다.", "en": "This script turns its commands into an encoding such as base64 so that people cannot read them, and then runs them. A normal script has almost no reason to hide its commands, so this is a typical sign of a malicious script that tries to avoid detection." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - powershell.exe 명령줄 (-EncodedCommand)", "en": "Microsoft Learn - powershell.exe command line (-EncodedCommand)" }, "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe" },
+        { "label": { "ko": "MITRE ATT&CK T1027.010 명령 난독화", "en": "MITRE ATT&CK T1027.010 Command Obfuscation" }, "url": "https://attack.mitre.org/techniques/T1027/010/" }
+      ],
+      "attack_ref": "T1027.010",
+      "patterns": [
+        "(?i)(powershell|pwsh)(\\.exe)?[^\\r\\n]{0,200}?\\s[-/](ec|e|en[a-z]{0,12})\\s+[\"']?[A-Za-z0-9+/]{40,}={0,2}",
+        "(?is)frombase64string[\\s\\S]{0,400}?(\\biex\\b|invoke-expression|scriptblock\\]::create|\\.invokescript|assembly\\]::load)",
+        "(?is)(\\biex\\b|invoke-expression|scriptblock\\]::create)[\\s\\S]{0,200}?frombase64string",
+        "(?i)\\b(execute|executeglobal|eval)\\s*\\(?\\s*(chrw?|strreverse|unescape|atob)\\s*\\("
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 패턴은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SCR-03",
+      "severity": "caution",
+      "title": { "ko": "스크립트가 실행 정책을 우회하거나 창을 숨김", "en": "The script bypasses the execution policy or hides its window" },
+      "why": { "ko": "이 스크립트는 PowerShell 실행 정책(execution policy)을 건너뛰게 하거나, 실행되는 창을 화면에 보이지 않게 숨기는 옵션(hidden window)을 씁니다. 개발 도구에서도 쓰이지만, 사용자가 눈치채지 못하게 무언가를 실행하려는 악성 스크립트도 자주 씁니다.", "en": "This script makes PowerShell skip its execution policy, or uses an option that hides the window it runs in (hidden window). Developer tools use these too, but malicious scripts often use them to run something without the user noticing." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - 실행 정책(about_Execution_Policies)", "en": "Microsoft Learn - Execution policies (about_Execution_Policies)" }, "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies" },
+        { "label": { "ko": "MITRE ATT&CK T1564.003 숨겨진 창", "en": "MITRE ATT&CK T1564.003 Hidden Window" }, "url": "https://attack.mitre.org/techniques/T1564/003/" }
+      ],
+      "attack_ref": "T1564.003",
+      "patterns": [
+        "(?i)(?<![\\w-])[-/](ep|ex|exe|exec|execu|execut|executi|executio|execution|executionp[a-z]*)\\s+[\"']?(bypass|unrestricted)\\b",
+        "(?i)\\bset-executionpolicy\\b[^\\r\\n]{0,60}\\b(bypass|unrestricted)\\b",
+        "(?i)(?<![\\w-])[-/]w(i(n(d(o(w(s(t(y(l(e)?)?)?)?)?)?)?)?)?)?\\s+[\"']?hidden\\b",
+        "(?im)\\.run\\b\\s*\\(?\\s*[^\\r\\n]{1,300}?,\\s*0\\s*(,|\\)|$)",
+        "(?i)windowstyle\\s*=\\s*['\"]?hidden|createnowindow\\s*=\\s*\\$?true"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 패턴은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SCR-04",
+      "severity": "caution",
+      "title": { "ko": "스크립트가 컴퓨터를 켤 때마다 자동 실행되도록 등록함", "en": "The script registers itself to run every time the computer starts" },
+      "why": { "ko": "이 스크립트는 레지스트리의 Run·RunOnce 키, 작업 스케줄러(scheduled task), 시작 프로그램 폴더, 서비스 등록처럼 컴퓨터를 켜거나 로그인할 때 저절로 실행되게 하는 자리(자동 실행 등록, persistence)를 건드립니다. 악성 프로그램이 컴퓨터에 계속 남아 있으려고 쓰는 방법입니다.", "en": "This script touches places that make something run by itself when the computer starts or you sign in: the Run and RunOnce registry keys, the Task Scheduler (scheduled task), the Startup folder, or a service registration (persistence). Malicious programs use this to stay on the computer." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Run 및 RunOnce 레지스트리 키", "en": "Microsoft Learn - Run and RunOnce registry keys" }, "url": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys" },
+        { "label": { "ko": "MITRE ATT&CK T1547.001 레지스트리 Run 키·시작 폴더", "en": "MITRE ATT&CK T1547.001 Registry Run Keys / Startup Folder" }, "url": "https://attack.mitre.org/techniques/T1547/001/" },
+        { "label": { "ko": "MITRE ATT&CK T1053.005 예약된 작업", "en": "MITRE ATT&CK T1053.005 Scheduled Task" }, "url": "https://attack.mitre.org/techniques/T1053/005/" }
+      ],
+      "attack_ref": "T1547.001",
+      "patterns": [
+        "(?i)\\\\currentversion\\\\(run|runonce|runservices|runservicesonce|policies\\\\explorer\\\\run)\\b",
+        "(?i)\\bschtasks(\\.exe)?\\b[^\\r\\n]{0,60}[-/]create\\b",
+        "(?i)\\b(register-scheduledtask|new-scheduledtaskaction)\\b",
+        "(?i)(\\\\start menu\\\\programs\\\\startup\\b|shell:(common )?startup\\b|specialfolders\\s*\\(\\s*[\"']startup[\"']|getfolderpath\\(\\s*['\"]?startup)",
+        "(?i)(^|[\\s&|;\"'(])sc(\\.exe)?\\s+create\\s|\\bnew-service\\b"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 패턴은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-SCR-05",
+      "severity": "caution",
+      "title": { "ko": "스크립트가 Windows 셸로 다른 프로그램을 실행함", "en": "The script runs another program through the Windows shell" },
+      "why": { "ko": "이 스크립트는 WScript.Shell 이나 Shell.Application 같은 스크립트 호스트(script host)의 셸 기능, 또는 mshta 로 다른 프로그램을 실행합니다. 설치 스크립트에서도 쓰이지만, 악성 스크립트가 실제 공격 프로그램을 띄우는 연결 고리로 자주 씁니다.", "en": "This script runs another program through the shell features of a script host such as WScript.Shell or Shell.Application, or through mshta. Installer scripts use these too, but malicious scripts often use them as the link that starts the real attack program." },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1059.005 Visual Basic", "url": "https://attack.mitre.org/techniques/T1059/005/" },
+        { "label": "MITRE ATT&CK T1218.005 Mshta", "url": "https://attack.mitre.org/techniques/T1218/005/" }
+      ],
+      "attack_ref": "T1059.005",
+      "patterns": [
+        "(?i)createobject\\s*\\(\\s*[\"'](wscript\\.shell|shell\\.application)[\"']",
+        "(?i)activexobject\\s*\\(\\s*[\"'](wscript\\.shell|shell\\.application)[\"']",
+        "(?i)\\.shellexecute\\b",
+        "(?i)new-object\\s+-com(object)?\\s+[\"']?(wscript\\.shell|shell\\.application)",
+        "(?i)\\bmshta(\\.exe)?\\b"
+      ],
+      "source_license": "MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 패턴은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-LNK-01",
+      "severity": "caution",
+      "title": { "ko": "바로가기(.lnk) 파일 - 실제로 실행되는 대상", "en": "Shortcut (.lnk) file - what it really runs" },
+      "why": { "ko": "바로가기(shortcut, .lnk)는 그 자체가 문서가 아니라 다른 프로그램을 실행하는 파일이고, 아이콘은 문서처럼 마음대로 바꿀 수 있습니다. 근거에 적은 실제 대상과 인자(arguments)를 보고, 내려받은 바로가기라면 열지 마세요.", "en": "A shortcut (.lnk) is not a document; it is a file that runs another program, and its icon can be changed freely to look like a document. Look at the real target and arguments in the evidence, and do not open a shortcut you downloaded." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Shell Link 바이너리 형식 (MS-SHLLINK)", "en": "Microsoft Learn - Shell Link binary file format (MS-SHLLINK)" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/16cb4ca1-9339-4d0c-a68d-bf1d6cc0f943" },
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": null,
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-LNK-02",
+      "severity": "danger",
+      "title": { "ko": "바로가기가 명령 해석기·스크립트 호스트를 실행함", "en": "The shortcut runs a command interpreter or script host" },
+      "why": { "ko": "이 바로가기(.lnk)의 대상이 cmd·powershell·mshta·wscript·rundll32 같은 명령 해석기(command interpreter)나 스크립트 호스트입니다. 문서인 척하는 바로가기가 이런 프로그램에 명령을 넘겨 악성 코드를 내려받고 실행하는 수법이 흔하니 절대 열지 마세요.", "en": "The target of this shortcut (.lnk) is a command interpreter or script host such as cmd, powershell, mshta, wscript or rundll32. Shortcuts that pretend to be documents often pass commands to these programs to download and run malicious code, so never open it." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Shell Link 바이너리 형식 (MS-SHLLINK)", "en": "Microsoft Learn - Shell Link binary file format (MS-SHLLINK)" }, "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/16cb4ca1-9339-4d0c-a68d-bf1d6cc0f943" },
+        { "label": { "ko": "MITRE ATT&CK T1059 명령·스크립트 해석기", "en": "MITRE ATT&CK T1059 Command and Scripting Interpreter" }, "url": "https://attack.mitre.org/techniques/T1059/" }
+      ],
+      "attack_ref": "T1059",
+      "patterns": [
+        "(?i)(^|[\\\\/\"])(cmd|powershell|powershell_ise|pwsh|mshta|wscript|cscript|rundll32|regsvr32|msiexec|conhost|forfiles|bitsadmin|certutil|schtasks|wmic|msbuild|installutil|regasm|regsvcs|hh|scriptrunner|curl)(\\.exe)?\"?$",
+        "(?i)%comspec%"
+      ],
+      "source_license": "Microsoft 공개 명세의 형식 사실 참조; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관); 프로그램 이름 목록은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-HASH-01",
+      "severity": "info",
+      "title": { "ko": "파일 지문 (SHA-256 해시)", "en": "File fingerprint (SHA-256 hash)" },
+      "why": { "ko": "SHA-256 해시(hash)는 파일 내용으로 계산한 지문 같은 값이라, 한 글자만 달라도 완전히 다른 값이 나옵니다. 함께 준 VirusTotal 검색 주소를 사용자가 직접 열면 같은 파일을 다른 사람들이 검사한 결과를 볼 수 있고, 이 도구는 파일도 해시도 어디에도 보내지 않습니다.", "en": "A SHA-256 hash is a fingerprint-like value calculated from the file content, and even a one-letter change gives a completely different value. If you open the VirusTotal search address that comes with it yourself, you can see the results other people got when they scanned the same file; this tool sends neither the file nor the hash anywhere." },
+      "learn_more": [
+        { "label": { "ko": "NIST FIPS 180-4 - 보안 해시 표준(SHA-256)", "en": "NIST FIPS 180-4 - Secure Hash Standard (SHA-256)" }, "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final" },
+        { "label": "Microsoft Learn - Get-FileHash", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "NIST 공개 표준 참조(미국 정부 저작물); 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-TEST-01",
+      "severity": "danger",
+      "title": { "ko": "백신 시험용 표준 문자열 (EICAR)", "en": "Standard antivirus test string (EICAR)" },
+      "why": { "ko": "이 파일은 EICAR 시험 문자열입니다. 실제 악성코드가 아니라 백신(antivirus)이 제대로 작동하는지 확인하려고 모든 백신이 '악성'으로 잡도록 약속한 표준 문자열이라서, 이 도구도 위험으로 표시합니다. 시험이 끝났으면 지우거나 백신에 맡기세요.", "en": "This file is the EICAR test string. It is not real malware: all antivirus programs have agreed to flag it as 'malicious' so that you can confirm the antivirus works, and this tool also shows it as dangerous. When the test is over, delete it or leave it to your antivirus." },
+      "learn_more": [
+        { "label": { "ko": "EICAR 공식 페이지 - 백신 시험 파일", "en": "EICAR official page - anti-malware test file" }, "url": "https://www.eicar.org/download-anti-malware-testfile/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "EICAR 공식 페이지의 형식 사실 참조; 시험 문자열은 저장소에 싣지 않음; 설명은 자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-GEN-01",
+      "severity": "info",
+      "title": { "ko": "파일을 읽지 못함", "en": "The file could not be read" },
+      "why": { "ko": "파일이 비어 있거나(0바이트), 다른 프로그램이 쓰고 있어 잠겨 있거나, 읽을 권한이 없어 내용을 검사하지 못했습니다. 내용을 보지 못했으니 결과는 '판단 불가'이며 안전하다는 뜻이 아닙니다. 파일을 연 프로그램을 닫고 다시 검사하거나 Windows 보안(Windows Security)으로 검사하세요.", "en": "The file is empty (0 bytes), is locked because another program is using it, or you do not have permission to read it, so its content could not be checked. Because the content was not seen, the result is 'Cannot tell' and does not mean the file is safe. Close the program that has the file open and check again, or scan it with Windows Security." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Windows 의 Microsoft Defender 바이러스 백신", "en": "Microsoft Learn - Microsoft Defender Antivirus in Windows" }, "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-windows" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "F-GEN-02",
+      "severity": "info",
+      "title": { "ko": "검사 상한에 걸려 일부만 확인함", "en": "Only part was checked because a check limit was reached" },
+      "why": { "ko": "파일이 너무 크거나(읽기 상한 256MB), 압축 파일 안 이름이 너무 많거나(2만 개), 검사 시간 상한(30초)을 넘어서 일부만 검사했습니다. 확인하지 못한 부분이 있으니 결과는 최소 '판단 불가'입니다.", "en": "Only part of the file was checked, because the file is too large (read limit 256 MB), the archive has too many names (20,000), or the time limit for the check (30 seconds) ran out. Some parts were not checked, so the result is at least 'Cannot tell'." },
+      "learn_more": [
+        { "label": { "ko": "Microsoft Learn - Windows 의 Microsoft Defender 바이러스 백신", "en": "Microsoft Learn - Microsoft Defender Antivirus in Windows" }, "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-windows" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    }
+  ]
+}

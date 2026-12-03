@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "block_prefix": "[pcguard-oss] This action was stopped for a moment.",
+  "warn_prefix": "[pcguard-oss] Warning (the action continues).",
+  "escape": "How to get out of this: in Claude Code, type /plugin disable pcguard-oss to turn this whole plugin off. Or open your settings file (%USERPROFILE%\\.pcguard\\config.json) and change \"{key}\" to \"warn\" (warn only, then continue) or \"off\" (turn the check off). Change settings yourself; do not leave it to Claude (turning protection off is your own decision).",
+  "more_suffix": " and {n} more",
+  "action_add": "git add (putting changed files into the staging area for a commit)",
+  "action_commit": "git commit (recording the staged changes for good)",
+  "action_push": "git push (uploading your commits to a remote repository)",
+  "h1_name": "This {action} includes files that often hold secrets: {files}. Why: files like environment-variable files, certificates, private keys and Claude local settings often contain passwords or keys, and once they are pushed to a remote they stay in the history even after you delete them (rule {rules}). What you can do: take them out of the staging area with git restore --staged <file>, or add their names to .gitignore (the list of files Git ignores).",
+  "h1_content": "Something shaped like a secret (a key or a token) was found in this {action}: {patterns}. The value is not shown, to keep it safe. Why: once a key is in a repository other people can use it, and it stays in the history even after you delete it (rule {rules}). What you can do: move the value out of the file into an environment-variable file (.env, never committed) and try again. If the key was already pushed, replace it with a new one (rotate it).",
+  "h1_limit": "The files were too large or too many to scan, so I could not finish checking whether they contain secret values (keys or tokens) (rule H1-02). What you can do: look through the files you are about to commit or push yourself, make sure there are no passwords or keys, and then continue.",
+  "h1_rules_error": "The secret-pattern rule file (key-patterns.json) could not be read, so this git command was stopped to be safe (rule HX-01). Reinstalling the plugin repairs it.",
+  "fatal_deny": "An unexpected error happened while checking, so this git command was stopped to be safe (rule HX-01). The error is recorded in the log.",
+  "fatal_warn": "An unexpected error happened while checking, so this command could not be checked (rule HX-01). The command continues.",
+  "off_reminder": "Reminder: these protections are turned off: {hooks}. To turn them back on, change the matching value in your settings file (%USERPROFILE%\\.pcguard\\config.json) to \"block\". This reminder appears once per session.",
+  "selftest": "The hook self-test marker (PCGUARD-SELFTEST) was received. The hook is working, so this command was blocked on purpose (SU-04). This block only confirms that protection is working, so it is normal - you do not need to change any setting."
+}

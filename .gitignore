@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+.env*
+*.key
+_quarantine/
+.claude/settings.local.json
+.claude/
+*.pem
+id_rsa*
+id_ed25519*
+*.pfx
+.pcguard/
+.pytest_cache/
+*.pyc
+*.quarantined
+.export-manifest.json

@@ -1,0 +1,36 @@
+#!/bin/sh
+# pcguard-oss pre-commit hook.
+#
+# Runs the leak checker in type-pattern mode (no values file) on the staged
+# blobs, the staged paths and the predicted author/committer identity.
+# The checker prints only pattern names, counts and locations (never the
+# matched text) on stderr; its JSON on stdout is discarded here.
+# Any result other than pass (fail, usage_error, checker missing or broken)
+# blocks the commit.
+
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$top" ]; then
+    echo "pre-commit: cannot find the repository top level - commit blocked" >&2
+    exit 1
+fi
+
+checker="$top/tools/release/leak_check.ps1"
+if [ ! -f "$checker" ]; then
+    hookdir=$(cd "$(dirname "$0")" 2>/dev/null && (pwd -W 2>/dev/null || pwd))
+    if [ -n "$hookdir" ]; then
+        checker="$hookdir/../tools/release/leak_check.ps1"
+    fi
+fi
+if [ ! -f "$checker" ]; then
+    echo "pre-commit: leak checker not found - commit blocked" >&2
+    exit 1
+fi
+
+unset PSModulePath
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$checker" -PatternsOnly -Staged -RepoPath "$top" >/dev/null
+code=$?
+if [ "$code" -ne 0 ]; then
+    echo "pre-commit: leak check did not pass (exit $code) - commit blocked" >&2
+    exit 1
+fi
+exit 0

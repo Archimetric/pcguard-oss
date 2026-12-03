@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "patterns": [
+    { "name": "anthropic_key", "regex": "(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,}" },
+    { "name": "openai_key", "regex": "(?<![A-Za-z0-9_-])sk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}" },
+    { "name": "github_token", "regex": "(?<![A-Za-z0-9_])gh[pousr]_[A-Za-z0-9]{36,255}" },
+    { "name": "github_pat", "regex": "(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{22,255}" },
+    { "name": "aws_access_key", "regex": "(?<![A-Z0-9])(?:AKIA|ASIA|ABIA|ACCA|A3T[A-Z0-9])[A-Z0-9]{16}(?![A-Z0-9])" },
+    { "name": "google_api_key", "regex": "(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9_-])" },
+    { "name": "slack_token", "regex": "(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}" },
+    { "name": "private_key_block", "regex": "-----BEGIN[ A-Z0-9]*PRIVATE KEY[ A-Z]*-----" },
+    { "name": "jwt", "regex": "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}" }
+  ]
+}

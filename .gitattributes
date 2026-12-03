@@ -1,0 +1,11 @@
+# Fix line endings so a checkout on Windows (core.autocrlf=true) does not break hooks or tests.
+* text=auto
+.githooks/* text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+NOTICE text eol=lf
+LICENSE text eol=lf

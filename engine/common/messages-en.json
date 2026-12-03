@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "messages": {
+    "verdict_label.safe": "Safe (no signs of a problem)",
+    "verdict_label.caution": "Caution",
+    "verdict_label.danger": "Danger",
+    "verdict_label.unknown": "Cannot tell",
+    "severity_label.info": "Note",
+    "severity_label.caution": "Caution",
+    "severity_label.danger": "Danger",
+    "error.clm": "This checking tool could not run, because PowerShell is in Constrained Language Mode and the features it needs are blocked. A security policy on this PC blocks some script features. The result is 'Cannot tell' and does not mean the file or link is safe. Do not open a suspicious file or link; scan it yourself with Windows Security instead, and if this PC is managed by a school or company, ask the administrator.",
+    "error.internal": "An unexpected internal error happened while checking, so no result could be made. The result is 'Cannot tell' and does not mean it is safe. Run the same check once more, and if the same error keeps happening, tell the maker of this kit.",
+    "error.usage_link": "Usage: check-link.ps1 -Url \"<link>\" or check-link.ps1 -InputFile \"<path of a text file that contains links>\"",
+    "error.usage_file": "Usage: check-file.ps1 -Path \"<path of the file or folder to check>\"",
+    "error.no_url_found": "No link to check was found in the input. Make sure it contains an address that starts with http:// or https:// or one that starts with www.",
+    "error.input_file_unreadable": "The input file could not be read. Check that the path is right and that it is a text file.",
+    "not_checked.clm": "The check engine could not run because of Constrained Language Mode, so nothing was checked.",
+    "not_checked.internal": "The check could not be finished because of an internal error.",
+    "notice.not_a_guarantee": "Safe (no signs of a problem) is not a guarantee of safety. It only means this tool found no sign it can recognize, so for an important file or link also run a Windows Security scan."
+  }
+}

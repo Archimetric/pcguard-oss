@@ -1,0 +1,14 @@
+{
+  "name": "pcguard-oss",
+  "owner": {
+    "name": "futurelabinvest"
+  },
+  "description": "Marketplace for pcguard-oss, a defensive Windows PC security plugin for users.",
+  "plugins": [
+    {
+      "name": "pcguard-oss",
+      "source": "./",
+      "description": "Defensive Windows file and link checks plus guard hooks that help users keep their PC safe and learn why."
+    }
+  ]
+}

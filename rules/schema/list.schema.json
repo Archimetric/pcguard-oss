@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pcguard-oss/rules/schema/list.schema.json",
+  "title": "pcguard-oss list file",
+  "description": "Shape of rules/lists/*.json (risky-extensions, confusables-mini, brands, public-suffix-mini). Item shape is defined per list by the engine that reads it. key-patterns.json has its own shape: { schema_version, patterns: [ { name, regex } ] }.",
+  "type": "object",
+  "required": ["schema_version", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1"]
+    },
+    "items": {
+      "type": "array"
+    }
+  }
+}

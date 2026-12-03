@@ -1,0 +1,533 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "rule_id": "R-AUTO-01",
+      "severity": "caution",
+      "title": { "ko": "npm 설치 때 자동으로 실행되는 스크립트가 있음", "en": "npm script that runs automatically on install" },
+      "why": {
+        "ko": "package.json 의 scripts 중 preinstall·install·postinstall·prepare·prepack 은 npm install 만 해도 사람이 확인하지 않은 채 자동으로 실행됩니다(설치 스크립트, install script). 정상 패키지도 쓰지만 악성 패키지가 코드를 몰래 돌리는 가장 흔한 통로이므로, 설치 전에 그 명령이 무엇을 하는지 읽어 보세요.",
+        "en": "Scripts named preinstall, install, postinstall, prepare or prepack in package.json run automatically during npm install, without anyone reviewing them (install scripts). Normal packages use them too, but they are the most common way a malicious package runs hidden code, so read what the command does before installing."
+      },
+      "learn_more": [
+        { "label": "npm Docs - scripts (life cycle scripts)", "url": "https://docs.npmjs.com/cli/v10/using-npm/scripts" },
+        { "label": "MITRE ATT&CK T1195.002 Compromise Software Supply Chain", "url": "https://attack.mitre.org/techniques/T1195/002/" }
+      ],
+      "attack_ref": "T1195.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-AUTO-02",
+      "severity": "caution",
+      "title": { "ko": "setup.py 가 설치 때 코드를 실행함", "en": "setup.py runs code at install time" },
+      "why": {
+        "ko": "setup.py 는 설치·빌드 때 파이썬 프로그램으로 그대로 실행되는 파일이라, 맨 바깥(최상위)에 적힌 코드나 cmdclass 로 바꿔 끼운 명령은 pip install 만으로 돌아갑니다. 여기서 프로세스 실행(subprocess)·네트워크·디코드 모듈을 쓰면 설치하는 순간 무엇이든 할 수 있으므로 내용을 먼저 확인하세요.",
+        "en": "setup.py is executed as a Python program during install or build, so top-level code or commands swapped in through cmdclass run just by running pip install. If it uses process (subprocess), network or decoding modules it can do anything the moment you install, so check its contents first."
+      },
+      "learn_more": [
+        { "label": "PEP 517 - A build-system independent format for source trees", "url": "https://peps.python.org/pep-0517/" },
+        { "label": "MITRE ATT&CK T1195.002 Compromise Software Supply Chain", "url": "https://attack.mitre.org/techniques/T1195/002/" }
+      ],
+      "attack_ref": "T1195.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-AUTO-03",
+      "severity": "caution",
+      "title": { "ko": "pyproject.toml 이 표준 밖 빌드 백엔드를 씀", "en": "pyproject.toml uses a non-standard build backend" },
+      "why": {
+        "ko": "pyproject.toml 의 [build-system] 은 설치할 때 어떤 빌드 백엔드(build backend) 코드를 실행할지 정합니다. 널리 쓰는 백엔드가 아니거나 backend-path 로 저장소 안의 파이썬 파일을 백엔드로 지정하면, 그 파일이 pip install 때 그대로 실행되므로 먼저 읽어 보세요.",
+        "en": "The [build-system] table in pyproject.toml decides which build backend code runs during install. If it is not a widely used backend, or backend-path points at a Python file inside the repository, that file runs as-is during pip install, so read it first."
+      },
+      "learn_more": [
+        { "label": "PEP 517 - build-backend and backend-path", "url": "https://peps.python.org/pep-0517/" },
+        { "label": "PEP 518 - Specifying minimum build system requirements", "url": "https://peps.python.org/pep-0518/" }
+      ],
+      "attack_ref": "T1195.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-AUTO-04",
+      "severity": "caution",
+      "title": { "ko": "Composer 설치·업데이트 때 자동 실행되는 스크립트나 플러그인이 있음", "en": "Composer script or plugin that runs automatically on install or update" },
+      "why": {
+        "ko": "composer.json 의 scripts 중 pre-install-cmd·post-install-cmd·pre-update-cmd·post-update-cmd·post-autoload-dump 는 composer install·update 때 자동으로 실행되고, type 이 composer-plugin 인 패키지는 Composer 안에서 코드로 돌아갑니다. 설치 전에 그 명령과 플러그인이 무엇을 하는지 확인하세요.",
+        "en": "Scripts named pre-install-cmd, post-install-cmd, pre-update-cmd, post-update-cmd or post-autoload-dump in composer.json run automatically during composer install or update, and a package of type composer-plugin runs as code inside Composer. Check what those commands and plugins do before installing."
+      },
+      "learn_more": [
+        { "label": "Composer - Scripts", "url": "https://getcomposer.org/doc/articles/scripts.md" },
+        { "label": "Composer - Setting up and using plugins", "url": "https://getcomposer.org/doc/articles/plugins.md" }
+      ],
+      "attack_ref": "T1195.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-AUTO-05",
+      "severity": "caution",
+      "title": { "ko": "git 훅 파일이 들어 있음", "en": "Git hook file present" },
+      "why": {
+        "ko": "git 훅(git hook)은 커밋·체크아웃 같은 git 명령을 할 때 자동으로 실행되는 스크립트입니다. git clone 으로 받으면 훅이 복사되지 않지만, 압축 파일이나 폴더째로 받은 저장소에는 .git/hooks 안에 실행 파일이 들어 있을 수 있으니 git 명령을 쓰기 전에 열어 보세요.",
+        "en": "A git hook is a script that runs automatically when you use git commands such as commit or checkout. git clone does not copy hooks, but a repository received as an archive or a copied folder can carry runnable files in .git/hooks, so open them before using git commands there."
+      },
+      "learn_more": [
+        { "label": "Git - githooks documentation", "url": "https://git-scm.com/docs/githooks" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-AUTO-06",
+      "severity": "info",
+      "title": { "ko": "설치 안내용 스크립트가 있음", "en": "Setup helper script present" },
+      "why": {
+        "ko": "저장소 맨 위나 scripts 폴더의 .sh·.bat·.cmd·.ps1·Makefile 은 보통 README 가 '이걸 실행하세요'라고 안내하는 설치 스크립트입니다. 자동으로 돌지는 않지만 사람이 직접 실행하게 되므로, 실행하기 전에 무엇을 내려받고 바꾸는지 읽어 보세요.",
+        "en": "A .sh, .bat, .cmd, .ps1 or Makefile at the repository root or in scripts/ is usually a setup script the README asks you to run. It does not run by itself, but you would run it by hand, so read what it downloads and changes before running it."
+      },
+      "learn_more": [
+        { "label": "Microsoft Learn - about_Execution_Policies", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-01",
+      "severity": "caution",
+      "title": { "ko": "인터넷에서 내려받아 바로 실행하는 명령", "en": "Command that downloads and runs code immediately" },
+      "why": {
+        "ko": "curl·wget 으로 받은 내용을 sh 에 바로 넘기거나, PowerShell 에서 내려받은 문자열을 Invoke-Expression(iex)으로 실행하거나, 인코딩된 명령(-EncodedCommand)을 쓰면 실제로 무엇이 실행되는지 화면에 드러나지 않습니다. 받는 쪽 서버가 내용을 언제든 바꿀 수 있으므로 내려받은 파일을 먼저 열어 확인해야 합니다.",
+        "en": "Piping what curl or wget downloads straight into sh, running a downloaded string with Invoke-Expression (iex) in PowerShell, or using an encoded command (-EncodedCommand) hides what actually runs. The server can change that content at any time, so the downloaded file has to be opened and checked first."
+      },
+      "learn_more": [
+        { "label": "Microsoft Learn - about_PowerShell_exe (-EncodedCommand)", "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe" },
+        { "label": "MITRE ATT&CK T1059 Command and Scripting Interpreter", "url": "https://attack.mitre.org/techniques/T1059/" }
+      ],
+      "attack_ref": "T1059",
+      "patterns": [
+        "\\b(curl|wget)\\b[^|\\r\\n]{0,400}\\|\\s*(sudo\\s+)?(ba|z|da|k)?sh\\b",
+        "\\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod|DownloadString)\\b[^\\r\\n]{0,400}?(\\|\\s*(iex|Invoke-Expression)\\b|\\b(iex|Invoke-Expression)\\s*[(\\$])",
+        "\\b(iex|Invoke-Expression)\\b[^\\r\\n]{0,200}?\\b(DownloadString|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\\b",
+        "\\b(powershell|pwsh)(\\.exe)?\\b[^\\r\\n]{0,200}?\\s[-/]e(c|n|nc|ncodedcommand)?\\s+['\"]?[A-Za-z0-9+/]{16,}={0,2}"
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-02",
+      "severity": "caution",
+      "title": { "ko": "자바스크립트가 숨긴 문자열을 풀어서 실행함", "en": "JavaScript decodes a hidden string and runs it" },
+      "why": {
+        "ko": "eval(atob(…))·eval(Buffer.from(…, 'base64'))·new Function(atob(…)) 은 base64 같은 인코딩(encoding)으로 감춘 문자열을 풀자마자 코드로 실행합니다. 정상 코드는 이렇게 쓸 이유가 거의 없고, 악성 코드는 사람이 읽지 못하게 하려고 이 방법을 자주 씁니다.",
+        "en": "eval(atob(...)), eval(Buffer.from(..., 'base64')) and new Function(atob(...)) decode a string hidden with an encoding such as base64 and run it as code right away. Normal code rarely needs this, while malicious code often uses it so people cannot read it."
+      },
+      "learn_more": [
+        { "label": "MDN - eval() (never use eval)", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval" },
+        { "label": "MITRE ATT&CK T1027 Obfuscated Files or Information", "url": "https://attack.mitre.org/techniques/T1027/" }
+      ],
+      "attack_ref": "T1059.007",
+      "patterns": [
+        "\\b(eval|Function)\\s*\\(\\s*(window\\.|globalThis\\.)?(atob|unescape|decodeURIComponent)\\s*\\(",
+        "\\b(eval|Function)\\s*\\(\\s*(new\\s+)?Buffer\\.from\\s*\\(",
+        "\\bvm\\.(runInThisContext|runInNewContext|runInContext)\\s*\\(\\s*(atob|Buffer\\.from)\\s*\\("
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-03",
+      "severity": "caution",
+      "title": { "ko": "파이썬이 숨긴 문자열을 풀어서 실행함", "en": "Python decodes a hidden string and runs it" },
+      "why": {
+        "ko": "exec(base64.b64decode(…))·exec(zlib.decompress(…))·exec(compile(…)) 는 감춰 둔 문자열을 풀거나 컴파일해서 곧바로 파이썬 코드로 실행합니다. 읽어서는 무엇을 하는지 알 수 없게 만든 것(난독화, obfuscation)이라 악성 패키지에서 자주 보입니다.",
+        "en": "exec(base64.b64decode(...)), exec(zlib.decompress(...)) and exec(compile(...)) decode or compile a hidden string and run it as Python code immediately. This makes the code impossible to understand by reading (obfuscation), which is common in malicious packages."
+      },
+      "learn_more": [
+        { "label": "Python docs - built-in exec()", "url": "https://docs.python.org/3/library/functions.html#exec" },
+        { "label": "MITRE ATT&CK T1059.006 Python", "url": "https://attack.mitre.org/techniques/T1059/006/" }
+      ],
+      "attack_ref": "T1059.006",
+      "patterns": [
+        "\\b(exec|eval)\\s*\\(\\s*(base64\\.(b64decode|b32decode|b16decode|b85decode|a85decode|urlsafe_b64decode|decodebytes)|zlib\\.decompress|bz2\\.decompress|lzma\\.decompress|gzip\\.decompress|codecs\\.decode|marshal\\.loads|compile)\\s*\\(",
+        "\\b(exec|eval)\\s*\\(\\s*__import__\\s*\\(\\s*['\"](base64|zlib|bz2|lzma|codecs|marshal)['\"]\\s*\\)",
+        "\\b(exec|eval)\\s*\\([^\\r\\n]{0,200}?\\b(b64decode|b32decode|b85decode|decompress|fromhex|unhexlify)\\s*\\("
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-04",
+      "severity": "caution",
+      "title": { "ko": "PHP 가 숨긴 문자열을 풀어서 실행함", "en": "PHP decodes a hidden string and runs it" },
+      "why": {
+        "ko": "eval·assert 에 base64_decode·gzinflate·str_rot13 같은 디코드(decode) 함수의 결과를 넘기면, 감춰 둔 문자열이 풀리자마자 PHP 코드로 실행됩니다. 웹셸(web shell)처럼 몰래 원격 조종 기능을 넣을 때 흔히 쓰는 모양입니다.",
+        "en": "Passing the result of a decode function such as base64_decode, gzinflate or str_rot13 to eval or assert runs the hidden string as PHP code as soon as it is decoded. This is a common shape for quietly adding remote-control features, as in a web shell."
+      },
+      "learn_more": [
+        { "label": "PHP Manual - eval", "url": "https://www.php.net/manual/en/function.eval.php" },
+        { "label": "MITRE ATT&CK T1027 Obfuscated Files or Information", "url": "https://attack.mitre.org/techniques/T1027/" }
+      ],
+      "attack_ref": "T1027",
+      "patterns": [
+        "\\b(eval|assert)\\s*\\([^\\r\\n]{0,200}?\\b(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|convert_uudecode|hex2bin)\\s*\\("
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-05",
+      "severity": "caution",
+      "title": { "ko": "코드 안에 아주 긴 인코딩 덩어리가 있음", "en": "Very long encoded blob inside code" },
+      "why": {
+        "ko": "소스 코드 안에 200자가 넘는 base64 또는 16진수(hex) 덩어리가 있으면 사람이 읽을 수 없는 데이터나 코드를 숨겨 둔 것일 수 있습니다. 아이콘·시험 데이터처럼 정상인 경우도 있지만, 실행 코드 근처에서 이 덩어리를 풀어 쓰는지 확인하세요.",
+        "en": "A base64 or hexadecimal (hex) blob longer than 200 characters inside source code may hide data or code people cannot read. Icons or test data can be normal reasons, but check whether code near it decodes and uses the blob."
+      },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1027 Obfuscated Files or Information", "url": "https://attack.mitre.org/techniques/T1027/" },
+        { "label": "Python docs - base64 (what base64 encoding is)", "url": "https://docs.python.org/3/library/base64.html" }
+      ],
+      "attack_ref": "T1027",
+      "patterns": [
+        "[A-Za-z0-9+/]{200,}={0,2}",
+        "[0-9a-fA-F]{200,}"
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-06",
+      "severity": "caution",
+      "title": { "ko": "비밀 키·브라우저 저장소·지갑 파일을 읽으려 함", "en": "Reads secret keys, browser storage or wallet files" },
+      "why": {
+        "ko": "코드가 .ssh(서버 접속 키)·.aws/credentials·.npmrc·.pypirc(배포 토큰) 같은 비밀 파일이나 브라우저의 Login Data·Local State, 암호화폐 지갑(wallet.dat·Exodus·MetaMask) 경로를 만들어 읽으려 합니다. 라이브러리가 이런 파일을 읽을 이유는 거의 없고, 정보 탈취형 악성 코드(infostealer)의 전형적인 동작입니다.",
+        "en": "The code builds and reads paths to secret files such as .ssh (server login keys), .aws/credentials, .npmrc or .pypirc (publish tokens), browser Login Data or Local State, or cryptocurrency wallets (wallet.dat, Exodus, MetaMask). A library almost never needs these files, and this is typical behaviour of information-stealing malware (infostealer)."
+      },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1552.001 Credentials In Files", "url": "https://attack.mitre.org/techniques/T1552/001/" },
+        { "label": "MITRE ATT&CK T1555.003 Credentials from Web Browsers", "url": "https://attack.mitre.org/techniques/T1555/003/" }
+      ],
+      "attack_ref": "T1552.001",
+      "patterns": [
+        "\\b(readFileSync|readFile|createReadStream|readdirSync|read_text|read_bytes|file_get_contents|fopen|open|ReadAllText|ReadAllBytes|ReadAllLines|copyfile|copy2|copyFileSync)\\s*\\([^\\r\\n]{0,200}?(\\.ssh\\b|\\.aws[/\\\\'\", ]{1,6}credentials\\b|\\.npmrc\\b|\\.pypirc\\b|\\bLogin Data\\b|\\bLocal State\\b|\\bwallet\\.dat\\b|\\bExodus\\b|\\bMetaMask\\b)",
+        "\\b(Get-Content|Copy-Item|Get-ChildItem|cat)\\s[^\\r\\n]{0,200}?(\\.ssh\\b|\\.aws[/\\\\'\", ]{1,6}credentials\\b|\\.npmrc\\b|\\.pypirc\\b|\\bLogin Data\\b|\\bLocal State\\b|\\bwallet\\.dat\\b|\\bExodus\\b|\\bMetaMask\\b)",
+        "\\b(os\\.path\\.join|path\\.join|path\\.resolve|Join-Path|Path\\.Combine|joinpath|expanduser|homedir|Path\\.home|GetFolderPath)\\b[^\\r\\n]{0,200}?(\\.ssh\\b|\\.aws[/\\\\'\", ]{1,6}credentials\\b|\\.npmrc\\b|\\.pypirc\\b|\\bLogin Data\\b|\\bLocal State\\b|\\bwallet\\.dat\\b|\\bExodus\\b|\\bMetaMask\\b)"
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-07",
+      "severity": "caution",
+      "title": { "ko": "밖으로 정보를 보내는 데 흔히 쓰는 주소가 있음", "en": "Address commonly used to send data out" },
+      "why": {
+        "ko": "디스코드 웹훅(webhook)·텔레그램 봇 API·paste 사이트 주소는 로그인 없이 누구나 글을 올릴 수 있어서, 훔친 정보를 공격자에게 보내는 통로(유출, exfiltration)로 자주 쓰입니다. 라이브러리 코드에 이런 주소가 박혀 있다면 무엇을 보내는지 반드시 확인하세요.",
+        "en": "Discord webhook, Telegram bot API and paste site addresses accept posts without a login, so they are often used as a channel to send stolen data to an attacker (exfiltration). If library code has such an address built in, check exactly what it sends."
+      },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1567 Exfiltration Over Web Service", "url": "https://attack.mitre.org/techniques/T1567/" }
+      ],
+      "attack_ref": "T1567",
+      "patterns": [
+        "\\bdiscord(app)?\\.com/api/webhooks/",
+        "\\bapi\\.telegram\\.org/bot",
+        "\\b(pastebin\\.com|paste\\.ee|hastebin\\.(com|skyra\\.pw)|ghostbin\\.(com|co)|rentry\\.(co|org))\\b"
+      ],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-CODE-08",
+      "severity": "danger",
+      "title": { "ko": "설치 때 자동으로 실행되는 곳에서 위험한 코드가 발견됨", "en": "Risky code found where it runs automatically on install" },
+      "why": {
+        "ko": "내려받아 실행·숨긴 코드 실행·비밀 파일 읽기·외부 전송 같은 위험 패턴이 설치 스크립트, 그 스크립트가 부르는 파일, setup.py·git 훅 같은 자동 실행 경로(auto-run path) 안에 있습니다. 설치 명령 한 번으로 사람이 확인하기 전에 실행되므로 이 저장소는 설치하지 마세요.",
+        "en": "A risky pattern such as download-and-run, running hidden code, reading secret files or sending data out sits inside an auto-run path: an install script, a file that script calls, setup.py or a git hook. It would run before anyone checks it with a single install command, so do not install this repository."
+      },
+      "learn_more": [
+        { "label": "npm Docs - scripts (life cycle scripts)", "url": "https://docs.npmjs.com/cli/v10/using-npm/scripts" },
+        { "label": "MITRE ATT&CK T1195.002 Compromise Software Supply Chain", "url": "https://attack.mitre.org/techniques/T1195/002/" }
+      ],
+      "attack_ref": "T1195.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-BIN-01",
+      "severity": "caution",
+      "title": { "ko": "소스 저장소 안에 실행 파일·컴파일된 파일이 있음", "en": "Executable or compiled file inside a source repository" },
+      "why": {
+        "ko": "소스 코드 저장소에는 보통 사람이 읽을 수 있는 코드만 들어 있어야 하는데, exe·dll·so·jar·pyc·phar·node 같은 실행물(binary)이나 미리 컴파일된 파일은 안을 읽어 확인할 수 없습니다. 코드에서 이 파일을 불러 쓰는지, 공식 빌드에서 나온 것인지 확인하세요.",
+        "en": "A source repository should normally hold human-readable code, but executables (binaries) and precompiled files such as exe, dll, so, jar, pyc, phar or node cannot be checked by reading them. Check whether the code loads this file and whether it came from an official build."
+      },
+      "learn_more": [
+        { "label": "Microsoft Learn - PE Format", "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" },
+        { "label": "MITRE ATT&CK T1195.002 Compromise Software Supply Chain", "url": "https://attack.mitre.org/techniques/T1195/002/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-BIN-02",
+      "severity": "danger",
+      "title": { "ko": "이름은 다른 파일인데 내용은 실행 파일임", "en": "File named as something else is actually an executable" },
+      "why": {
+        "ko": "확장자는 .png 같은 평범한 파일인데 첫 바이트(매직 넘버, magic number)는 실행 파일(PE·ELF·Mach-O)이거나, 파일 진단 결과가 위험인 파일입니다. 실행 파일을 그림 파일처럼 꾸며 숨기는 것은 정상 프로젝트에서 할 이유가 없는 위장(masquerading)입니다.",
+        "en": "The extension says an ordinary file such as .png, but the first bytes (magic number) are an executable (PE, ELF or Mach-O), or the file check judged it dangerous. Disguising an executable as an image is masquerading that a normal project has no reason to do."
+      },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1036.008 Masquerade File Type", "url": "https://attack.mitre.org/techniques/T1036/008/" },
+        { "label": "Microsoft Learn - PE Format (MS-DOS stub and signature)", "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" }
+      ],
+      "attack_ref": "T1036.008",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-BIN-03",
+      "severity": "caution",
+      "title": { "ko": "큰 압축 파일이 들어 있음", "en": "Large archive file present" },
+      "why": {
+        "ko": "1MB 가 넘는 압축 파일(zip·7z·rar·gz·tar 등)은 이 검사가 풀어 보지 않기 때문에 안에 무엇이 있는지 확인되지 않았습니다. 설치 과정에서 이 파일을 풀어 쓰는지 확인하고, 필요하면 압축 파일만 따로 check-file 로 검사하세요.",
+        "en": "An archive larger than 1 MB (zip, 7z, rar, gz, tar and so on) is not unpacked by this check, so its contents were not verified. Check whether the install process unpacks and uses it, and check the archive on its own with check-file if needed."
+      },
+      "learn_more": [
+        { "label": "MITRE ATT&CK T1027 Obfuscated Files or Information", "url": "https://attack.mitre.org/techniques/T1027/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-DEP-01",
+      "severity": "danger",
+      "title": { "ko": "알려진 악성 패키지", "en": "Known malicious package" },
+      "why": {
+        "ko": "이 패키지 이름은 공개 보안 권고(security advisory)에서 악성으로 보고된 이름입니다. 설치하는 순간 설치 스크립트로 정보를 훔치거나 다른 프로그램을 내려받을 수 있으므로 설치하지 마세요.",
+        "en": "This package name was reported as malicious in a public security advisory. Installing it can steal data or download other programs through its install script the moment you install it, so do not install it."
+      },
+      "learn_more": [
+        { "label": "OSV - Open Source Vulnerabilities database", "url": "https://osv.dev/" },
+        { "label": "MITRE ATT&CK T1195.001 Compromise Software Dependencies and Development Tools", "url": "https://attack.mitre.org/techniques/T1195/001/" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-DEP-02",
+      "severity": "caution",
+      "title": { "ko": "인기 패키지 이름을 흉내 낸 이름", "en": "Name imitating a popular package" },
+      "why": {
+        "ko": "이 이름은 많이 쓰는 패키지 이름과 한두 글자만 다르거나 하이픈·밑줄을 바꾼 모양입니다. 오타를 노린 가짜 패키지(타이포스쿼팅, typosquatting)일 수 있으니 공식 이름과 철자를 한 글자씩 비교하세요.",
+        "en": "This name differs from a widely used package name by only one or two characters, or swaps hyphens and underscores. It may be a fake package that counts on typos (typosquatting), so compare it letter by letter with the official name."
+      },
+      "learn_more": [
+        { "label": "npm Docs - Threats and mitigations", "url": "https://docs.npmjs.com/threats-and-mitigations" },
+        { "label": "PEP 503 - Simple Repository API (name normalization)", "url": "https://peps.python.org/pep-0503/" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-DEP-03",
+      "severity": "danger",
+      "title": { "ko": "패키지 이름에 영문이 아닌 닮은 글자가 섞여 있음", "en": "Package name mixes in non-ASCII look-alike characters" },
+      "why": {
+        "ko": "패키지 이름에 키릴 문자 а 처럼 영문자와 똑같이 보이는 다른 글자(동형 문자, homoglyph)가 섞여 있습니다. 눈으로는 진짜 이름과 구별할 수 없어 속이려는 목적 말고는 이렇게 지을 이유가 없습니다.",
+        "en": "The package name contains a character that looks exactly like a Latin letter but is not, such as Cyrillic a (a homoglyph). It cannot be told apart from the real name by eye, so there is no reason to name a package this way other than to deceive."
+      },
+      "learn_more": [
+        { "label": "Unicode Technical Standard #39 - Unicode Security Mechanisms", "url": "https://www.unicode.org/reports/tr39/" },
+        { "label": "MITRE ATT&CK T1195.001 Compromise Software Dependencies and Development Tools", "url": "https://attack.mitre.org/techniques/T1195/001/" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-DEP-04",
+      "severity": "danger",
+      "title": { "ko": "정상 패키지지만 이 버전이 악성으로 보고됨", "en": "Legitimate package, but this version was reported malicious" },
+      "why": {
+        "ko": "패키지 이름 자체는 정상이지만, 관리자 계정 탈취 등으로 이 버전에 악성 코드가 들어갔다고 공개 보안 권고(security advisory)에 보고되었습니다. 이 버전은 설치하지 말고 권고가 안내하는 안전한 버전으로 바꾸세요.",
+        "en": "The package itself is legitimate, but a public security advisory reports that this version contains malicious code, for example after a maintainer account was taken over. Do not install this version; switch to the safe version the advisory names."
+      },
+      "learn_more": [
+        { "label": "OSV - Open Source Vulnerabilities database", "url": "https://osv.dev/" },
+        { "label": "MITRE ATT&CK T1195.001 Compromise Software Dependencies and Development Tools", "url": "https://attack.mitre.org/techniques/T1195/001/" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-SRC-01",
+      "severity": "caution",
+      "title": { "ko": "공식 저장소가 아닌 곳에서 패키지를 내려받음", "en": "Package downloaded from outside the official registry" },
+      "why": {
+        "ko": "lockfile(설치할 정확한 버전과 내려받을 주소를 적어 둔 파일)에 공식 레지스트리(registry)가 아닌 서버 주소가 적혀 있습니다. 같은 이름이라도 그 서버가 주는 파일은 공식 패키지와 다를 수 있으니 주소가 믿을 만한 곳인지 확인하세요.",
+        "en": "The lockfile (the file that records the exact versions to install and where to download them) lists a server that is not the official registry. Even under the same name, files from that server can differ from the official package, so check that the address is trustworthy."
+      },
+      "learn_more": [
+        { "label": "npm Docs - package-lock.json (resolved)", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json" },
+        { "label": "Composer - Repositories", "url": "https://getcomposer.org/doc/05-repositories.md" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-SRC-02",
+      "severity": "caution",
+      "title": { "ko": "의존 패키지를 레지스트리가 아닌 주소에서 가져옴", "en": "Dependency fetched from a non-registry address" },
+      "why": {
+        "ko": "의존 패키지를 git+·git:·http:·file:·github: 같은 주소로 직접 가져옵니다. 이런 주소는 레지스트리의 버전 기록과 검사를 거치지 않고, 가리키는 저장소 내용이 바뀌면 설치되는 코드도 함께 바뀝니다.",
+        "en": "A dependency is fetched directly from an address such as git+, git:, http:, file: or github:. Such addresses skip the registry's version history and checks, and the installed code changes whenever the repository they point to changes."
+      },
+      "learn_more": [
+        { "label": "npm Docs - package.json (dependencies: URLs and git URLs)", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-json" },
+        { "label": "PEP 508 - Dependency specification (direct references)", "url": "https://peps.python.org/pep-0508/" }
+      ],
+      "attack_ref": "T1195.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용(ATT&CK 이용 약관)",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-SRC-03",
+      "severity": "info",
+      "title": { "ko": "공식 저장소 대신 다른 패키지 저장소를 쓰도록 설정됨", "en": "Configured to use a package registry other than the official one" },
+      "why": {
+        "ko": ".npmrc 의 registry=, pip 의 index-url·extra-index-url, Composer 의 repositories 같은 설정은 패키지를 공식 저장소 대신 다른 서버(사설 레지스트리, private registry)에서 받게 합니다. 회사·학교 서버라면 정상이지만, 모르는 주소라면 그 서버가 주는 패키지를 믿을 수 있는지 확인하세요.",
+        "en": "Settings such as registry= in .npmrc, index-url or extra-index-url for pip, and repositories in Composer make packages come from another server (a private registry) instead of the official one. That is normal for a company or school server, but for an unknown address check whether the packages it serves can be trusted."
+      },
+      "learn_more": [
+        { "label": "npm Docs - npmrc", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/npmrc" },
+        { "label": "pip documentation - Configuration", "url": "https://pip.pypa.io/en/stable/topics/configuration/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-LITE-01",
+      "severity": "info",
+      "title": { "ko": "Rust 빌드 때 실행되는 build.rs 가 있음", "en": "Rust build.rs runs at build time" },
+      "why": {
+        "ko": "Rust 의 build.rs(빌드 스크립트, build script)는 cargo build 를 할 때 컴파일보다 먼저 실행되는 프로그램이라 무엇이든 할 수 있습니다. 이 생태계는 표시만 하고 깊은 검사는 하지 않으므로, 빌드 전에 build.rs 를 직접 읽어 보세요.",
+        "en": "A Rust build.rs (build script) is a program that runs before compilation when you run cargo build, so it can do anything. This ecosystem is only flagged, not deeply checked, so read build.rs yourself before building."
+      },
+      "learn_more": [
+        { "label": "The Cargo Book - Build Scripts", "url": "https://doc.rust-lang.org/cargo/reference/build-scripts.html" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-LITE-02",
+      "severity": "info",
+      "title": { "ko": ".NET 빌드·설치 때 자동으로 들어가는 파일이 있음", "en": ".NET file that is pulled in automatically at build or install" },
+      "why": {
+        "ko": ".NET 의 *.props·*.targets 파일은 빌드할 때 MSBuild 가 자동으로 읽어 명령을 실행할 수 있고, 옛 NuGet 패키지의 tools/install.ps1 은 Visual Studio 에서 설치할 때 실행됩니다. 이 생태계는 표시만 하고 깊은 검사는 하지 않으므로, 빌드 전에 이 파일들을 직접 읽어 보세요.",
+        "en": ".NET *.props and *.targets files are read automatically by MSBuild during a build and can run commands, and tools/install.ps1 in older NuGet packages runs when installed in Visual Studio. This ecosystem is only flagged, not deeply checked, so read these files yourself before building."
+      },
+      "learn_more": [
+        { "label": "Microsoft Learn - Customize your build (MSBuild props and targets)", "url": "https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-your-build" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-LITE-03",
+      "severity": "info",
+      "title": { "ko": "Java 빌드 때 실행되는 빌드 스크립트·플러그인이 있음", "en": "Java build script or plugin that runs at build time" },
+      "why": {
+        "ko": "Gradle 의 build.gradle(.kts) 는 그 자체가 빌드 때 실행되는 프로그램이고, Maven pom.xml 의 플러그인(plugin)·exec-maven-plugin 은 빌드 중에 다른 프로그램을 실행할 수 있습니다. 이 생태계는 표시만 하고 깊은 검사는 하지 않으므로, 빌드 전에 직접 읽어 보세요.",
+        "en": "A Gradle build.gradle(.kts) is itself a program that runs during the build, and plugins in a Maven pom.xml, including exec-maven-plugin, can run other programs during the build. This ecosystem is only flagged, not deeply checked, so read them yourself before building."
+      },
+      "learn_more": [
+        { "label": "Gradle User Manual - Build Lifecycle", "url": "https://docs.gradle.org/current/userguide/build_lifecycle.html" },
+        { "label": "Apache Maven - Introduction to Plugins", "url": "https://maven.apache.org/guides/introduction/introduction-to-plugins.html" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-LITE-04",
+      "severity": "info",
+      "title": { "ko": "Ruby gem 설치 때 실행되는 확장 빌드 파일이 있음", "en": "Ruby gem extension build file that runs on install" },
+      "why": {
+        "ko": "Ruby 의 extconf.rb 와 gemspec 의 extensions 는 gem install 때 네이티브 확장(native extension)을 만들려고 자동으로 실행되는 루비 코드입니다. 이 생태계는 표시만 하고 깊은 검사는 하지 않으므로, 설치 전에 직접 읽어 보세요.",
+        "en": "Ruby extconf.rb and the extensions entry of a gemspec are Ruby code that runs automatically during gem install to build a native extension. This ecosystem is only flagged, not deeply checked, so read them yourself before installing."
+      },
+      "learn_more": [
+        { "label": "RubyGems Guides - Gems with Extensions", "url": "https://guides.rubygems.org/gems-with-extensions/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-LITE-05",
+      "severity": "info",
+      "title": { "ko": "Go 코드에 명령을 실행하는 go:generate 지시가 있음", "en": "Go code has a go:generate directive that runs a command" },
+      "why": {
+        "ko": "Go 소스의 //go:generate 줄은 go generate 를 실행하면 적힌 명령을 그대로 실행하는 지시(directive)입니다. 일반 빌드에서는 자동으로 돌지 않지만 안내대로 go generate 를 돌리면 실행되며, 이 생태계는 표시만 하고 깊은 검사는 하지 않으므로 그 명령을 먼저 읽어 보세요.",
+        "en": "A //go:generate line in Go source is a directive whose command runs as written when you run go generate. It does not run in a normal build, but it does run if you follow instructions to run go generate; this ecosystem is only flagged, not deeply checked, so read the command first."
+      },
+      "learn_more": [
+        { "label": "Go command documentation - Generate Go files by processing source", "url": "https://pkg.go.dev/cmd/go#hdr-Generate_Go_files_by_processing_source" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    },
+    {
+      "rule_id": "R-OSV-01",
+      "severity": "caution",
+      "title": { "ko": "이 버전에 공개된 보안 취약점이 있음", "en": "This version has a published security vulnerability" },
+      "why": {
+        "ko": "온라인 조회(OSV 데이터베이스)에서 이 패키지의 이 버전에 공개된 보안 취약점(vulnerability) 권고가 있습니다. 악성 코드는 아니지만 공격에 쓰일 수 있는 결함이므로, 권고에서 고쳐진 버전을 확인해 올리세요.",
+        "en": "The online lookup (OSV database) found a published security vulnerability advisory for this version of the package. It is not malicious code, but it is a flaw that can be exploited, so check the advisory for the fixed version and upgrade."
+      },
+      "learn_more": [
+        { "label": "OSV - Open Source Vulnerabilities database", "url": "https://osv.dev/" },
+        { "label": "OSV Schema", "url": "https://ossf.github.io/osv-schema/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.1.0"
+    }
+  ]
+}

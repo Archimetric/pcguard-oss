@@ -1,0 +1,27 @@
+{
+  "schema_version": "1",
+  "items": [
+    { "name": "Google", "labels": ["google"], "domains": ["google.com", "google.co.kr", "gmail.com", "youtube.com"] },
+    { "name": "Naver", "labels": ["naver"], "domains": ["naver.com"] },
+    { "name": "Kakao", "labels": ["kakao"], "domains": ["kakao.com", "kakao.co.kr", "kakaocorp.com"] },
+    { "name": "Daum", "labels": ["daum"], "domains": ["daum.net"] },
+    { "name": "Microsoft", "labels": ["microsoft"], "domains": ["microsoft.com", "live.com", "office.com", "microsoftonline.com"] },
+    { "name": "Apple", "labels": ["apple"], "domains": ["apple.com", "icloud.com"] },
+    { "name": "Amazon", "labels": ["amazon"], "domains": ["amazon.com", "amazon.co.jp"] },
+    { "name": "Facebook", "labels": ["facebook"], "domains": ["facebook.com", "fb.com"] },
+    { "name": "Instagram", "labels": ["instagram"], "domains": ["instagram.com"] },
+    { "name": "Discord", "labels": ["discord"], "domains": ["discord.com", "discord.gg"] },
+    { "name": "Steam", "labels": ["steam", "steampowered"], "domains": ["steampowered.com", "steamcommunity.com"] },
+    { "name": "Coupang", "labels": ["coupang"], "domains": ["coupang.com"] },
+    { "name": "Shinhan Bank", "labels": ["shinhan"], "domains": ["shinhan.com", "shinhanbank.com"] },
+    { "name": "KB Kookmin Bank", "labels": ["kbstar"], "domains": ["kbstar.com"] },
+    { "name": "Woori Bank", "labels": ["wooribank"], "domains": ["wooribank.com"] },
+    { "name": "Hana Bank", "labels": ["hanabank"], "domains": ["hanabank.com"] },
+    { "name": "Toss", "labels": ["toss"], "domains": ["toss.im", "tossbank.com"] },
+    { "name": "Netflix", "labels": ["netflix"], "domains": ["netflix.com"] },
+    { "name": "PayPal", "labels": ["paypal"], "domains": ["paypal.com"] },
+    { "name": "Nexon", "labels": ["nexon"], "domains": ["nexon.com"] },
+    { "name": "Upbit", "labels": ["upbit"], "domains": ["upbit.com"] },
+    { "name": "GitHub", "labels": ["github"], "domains": ["github.com"] }
+  ]
+}

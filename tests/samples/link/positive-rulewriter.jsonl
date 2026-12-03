@@ -1,0 +1,97 @@
+{"id":"P-RW-001","input":"javascript:alert(1)","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"rulewriter","note":"javascript scheme"}
+{"id":"P-RW-002","input":"data:text/html;base64,PGgxPmhpPC9oMT4=","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"rulewriter","note":"data scheme with harmless base64 body"}
+{"id":"P-RW-003","input":"vbscript:msgbox(1)","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"rulewriter","note":"vbscript scheme"}
+{"id":"P-RW-004","input":"file:///sample/readme.txt","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"rulewriter","note":"file scheme with empty host"}
+{"id":"P-RW-005","input":"JAVASCRIPT:void(0)","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"rulewriter","note":"scheme matching must be case-insensitive"}
+{"id":"P-RW-006","input":"http://www.example.com/","expect_rule":"L-SCH-02","expect_min_verdict":"caution","author":"rulewriter","note":"plain http"}
+{"id":"P-RW-007","input":"http://sample.test/index.html","expect_rule":"L-SCH-02","expect_min_verdict":"caution","author":"rulewriter","note":"plain http on a test domain"}
+{"id":"P-RW-008","input":"https://www.google.com{AT}login-check.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"userinfo in plain form: real destination is after the at-sign"}
+{"id":"P-RW-009","input":"https://'www.naver.com'{AT}login-check.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"userinfo wrapped in single quotes"}
+{"id":"P-RW-010","input":"https://\"www.naver.com\"{AT}login-check.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"userinfo wrapped in double quotes"}
+{"id":"P-RW-011","input":"https://www.kakao.com\\{AT}login-check.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"one backslash right before the at-sign"}
+{"id":"P-RW-012","input":"https://www.google.com{PCT}40login-check.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"at-sign written as percent-encoded 40"}
+{"id":"P-RW-013","input":"http://www.paypal.com:secure{AT}192.0.2.15/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"userinfo with user:password form and an IP destination"}
+{"id":"P-RW-014","input":"https://accounts.google.com{AT}example.com/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"rulewriter","note":"brand-looking userinfo, destination is example.com"}
+{"id":"P-RW-015","input":"https://xn--bcher-kva.example/","expect_rule":"L-IDN-01","expect_min_verdict":"caution","author":"rulewriter","note":"punycode label (decodes to a Latin word with an umlaut)"}
+{"id":"P-RW-016","input":"https://{U+D55C}{U+AE00}.test/","expect_rule":"L-IDN-01","expect_min_verdict":"caution","author":"rulewriter","note":"host given directly in Hangul"}
+{"id":"P-RW-017","input":"https://shop.xn--bcher-kva.test/path","expect_rule":"L-IDN-01","expect_min_verdict":"caution","author":"rulewriter","note":"punycode label in a deeper position"}
+{"id":"P-RW-018","input":"https://exam{U+0440}le.example/","expect_rule":"L-IDN-02","expect_min_verdict":"danger","author":"rulewriter","note":"Latin letters plus one Cyrillic er in a single label"}
+{"id":"P-RW-019","input":"https://ex{U+03B1}mple.test/","expect_rule":"L-IDN-02","expect_min_verdict":"danger","author":"rulewriter","note":"Latin letters plus one Greek alpha in a single label"}
+{"id":"P-RW-020","input":"https://g{U+043E}ogle.test/","expect_rule":"L-IDN-02","expect_min_verdict":"danger","author":"rulewriter","note":"brand-like label mixing Latin and Cyrillic"}
+{"id":"P-RW-021","input":"https://g{U+043E}{U+043E}gle.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"two Cyrillic o letters, skeleton equals the google label"}
+{"id":"P-RW-022","input":"https://{U+0440}{U+0430}{U+0443}{U+0440}{U+0430}{U+04CF}.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"label made only of Cyrillic look-alikes, skeleton equals the paypal label"}
+{"id":"P-RW-023","input":"https://{U+0430}{U+0440}{U+0440}{U+04CF}{U+0435}.example/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"label made only of Cyrillic look-alikes, skeleton equals the apple label"}
+{"id":"P-RW-024","input":"https://paypa1.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"digit one standing in for letter l"}
+{"id":"P-RW-025","input":"https://g00gle.example/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"digit zero standing in for letter o"}
+{"id":"P-RW-026","input":"https://rnicrosoft.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"letters r and n side by side standing in for m"}
+{"id":"P-RW-027","input":"https://discorcl.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"letters c and l side by side standing in for d"}
+{"id":"P-RW-028","input":"https://netfl{U+03B9}x.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"Greek iota standing in for letter i"}
+{"id":"P-RW-029","input":"https://faceb{U+03BF}{U+03BF}k.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"Greek omicron letters standing in for o"}
+{"id":"P-RW-030","input":"https://gooogle.test/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"google with one extra letter, brand label length 6, distance 1"}
+{"id":"P-RW-031","input":"https://paypall.test/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"paypal with one extra letter, brand label length 6, distance 1"}
+{"id":"P-RW-032","input":"https://naverr.example/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"naver with one extra letter, brand label length 5, distance 1"}
+{"id":"P-RW-033","input":"https://kakaoo.test/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"kakao with one extra letter, brand label length 5, distance 1"}
+{"id":"P-RW-034","input":"https://instaggramm.test/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"instagram with two extra letters, distance 2"}
+{"id":"P-RW-035","input":"https://www.netfliixx.test/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"rulewriter","note":"netflix with two extra letters, distance 2, behind www"}
+{"id":"P-RW-036","input":"https://portal.google.com.login-check.test/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"rulewriter","note":"brand official domain used as a label sequence left of the real registrable domain"}
+{"id":"P-RW-037","input":"https://www.naver.com.account-check.test/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"rulewriter","note":"official domain followed by an unrelated registrable domain"}
+{"id":"P-RW-038","input":"https://kakao.login-check.example/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"rulewriter","note":"bare brand label as a subdomain"}
+{"id":"P-RW-039","input":"https://paypal.com.secure-sample.invalid/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"rulewriter","note":"official domain followed by a reserved invalid suffix"}
+{"id":"P-RW-040","input":"https://netflix.billing-check.test/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"rulewriter","note":"brand label as subdomain of an unrelated test domain"}
+{"id":"P-RW-041","input":"https://192.0.2.10/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"dotted decimal IP"}
+{"id":"P-RW-042","input":"https://3221225994/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"single decimal number, equals 192.0.2.10"}
+{"id":"P-RW-043","input":"https://0xC000020A/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"single hex number, equals 192.0.2.10"}
+{"id":"P-RW-044","input":"https://0300.0.02.012/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"octal parts, equals 192.0.2.10"}
+{"id":"P-RW-045","input":"https://203.0.28933/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"shortened three-part form, equals 203.0.113.5"}
+{"id":"P-RW-046","input":"https://0xC0.0x00.0x02.0x0A/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"hex parts with dots, equals 192.0.2.10"}
+{"id":"P-RW-047","input":"https://[::1]/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"IPv6 literal in brackets (loopback)"}
+{"id":"P-RW-048","input":"https://127.0.0.1/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"loopback IP is still an IP literal"}
+{"id":"P-RW-049","input":"https://198.51.100.7/downloads/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"rulewriter","note":"documentation-range IP with an ordinary path"}
+{"id":"P-RW-050","input":"https://198.51.100.20/secure/login.php","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"rulewriter","note":"public-style IP plus login words in the path"}
+{"id":"P-RW-051","input":"http://192.0.2.44/webscr?cmd=_login","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"rulewriter","note":"IP plus webscr and login words"}
+{"id":"P-RW-052","input":"https://3405803783/account/verify","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"rulewriter","note":"decimal IP form (203.0.113.7) plus account and verify words"}
+{"id":"P-RW-053","input":"https://203.0.113.7:8443/signin","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"rulewriter","note":"IP with a non-default port and a signin path"}
+{"id":"P-RW-054","input":"https://www.example.com:8443/","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"rulewriter","note":"https on 8443"}
+{"id":"P-RW-055","input":"https://www.example.com:80/","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"rulewriter","note":"port 80 is not the default for https"}
+{"id":"P-RW-056","input":"https://sample.test:4443/docs","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"rulewriter","note":"https on 4443"}
+{"id":"P-RW-057","input":"https://bit.ly/pcg-sample","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"URL shortener, destination cannot be seen without opening"}
+{"id":"P-RW-058","input":"https://tinyurl.com/pcgsample","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"URL shortener"}
+{"id":"P-RW-059","input":"https://t.co/pcgsample","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"two-label shortener host"}
+{"id":"P-RW-060","input":"https://han.gl/pcgsample","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"Korean shortener"}
+{"id":"P-RW-061","input":"https://buly.kr/pcgsample","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"Korean shortener"}
+{"id":"P-RW-062","input":"HTTPS://BIT.LY/PCGSAMPLE","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"rulewriter","note":"upper-case scheme and host must still match"}
+{"id":"P-RW-063","input":"https://pcguard-sample-one.zip/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"rulewriter","note":"risky TLD zip; a made-up non-phishing label is unavoidable here"}
+{"id":"P-RW-064","input":"https://pcguard-sample-two.top/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"rulewriter","note":"risky TLD top"}
+{"id":"P-RW-065","input":"https://pcguard-sample-three.xyz/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"rulewriter","note":"risky TLD xyz"}
+{"id":"P-RW-066","input":"https://pcguard-sample-four.click/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"rulewriter","note":"risky TLD click"}
+{"id":"P-RW-067","input":"https://sample.test/paypal/login","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"rulewriter","note":"brand label and login word both in the path, unrelated registrable domain"}
+{"id":"P-RW-068","input":"https://www.example.com/microsoft/account/verify","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"rulewriter","note":"brand label in the path with account and verify words"}
+{"id":"P-RW-069","input":"https://files.example/netflix/billing/update","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"rulewriter","note":"brand label in the path with billing and update words"}
+{"id":"P-RW-070","input":"https://login.naver.sample-site.test/","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"rulewriter","note":"login word and brand label both in host labels (L-SUB-01 also fires, which only raises the verdict)"}
+{"id":"P-RW-071","input":"https://redirector.example/out?url=https{PCT}3A{PCT}2F{PCT}2Fwww.paypal.com{PCT}40login-check.test{PCT}2F","expect_rule":"L-RED-01","expect_min_verdict":"danger","author":"rulewriter","note":"inner URL with userinfo trick, percent-encoded once"}
+{"id":"P-RW-072","input":"https://redirector.example/out?url=https{PCT}253A{PCT}252F{PCT}252Fwww.paypal.com{PCT}2540login-check.test{PCT}252F","expect_rule":"L-RED-01","expect_min_verdict":"danger","author":"rulewriter","note":"same inner URL percent-encoded twice"}
+{"id":"P-RW-073","input":"https://redirector.example/out?next=https{PCT}25253A{PCT}25252F{PCT}25252F192.0.2.99{PCT}25252Fsecure{PCT}25252Flogin","expect_rule":"L-RED-01","expect_min_verdict":"danger","author":"rulewriter","note":"inner IP login URL percent-encoded three times"}
+{"id":"P-RW-074","input":"https://example.com/go?goto=http{PCT}3A{PCT}2F{PCT}2F192.0.2.99{PCT}2Fsecure{PCT}2Flogin","expect_rule":"L-RED-01","expect_min_verdict":"danger","author":"rulewriter","note":"goto parameter with an inner IP login URL"}
+{"id":"P-RW-075","input":"https://accounts.example.com/oauth?redirect_uri=http{PCT}3A{PCT}2F{PCT}2Flogin-check.test{PCT}2Fcb","expect_rule":"L-RED-01","expect_min_verdict":"caution","author":"rulewriter","note":"inner URL is plain http, so the inner level is caution"}
+{"id":"P-RW-076","input":"https://www.example.com/landing#redirect_url=http{PCT}3A{PCT}2F{PCT}2Flogin-check.test{PCT}2Fcb","expect_rule":"L-RED-01","expect_min_verdict":"caution","author":"rulewriter","note":"redirect parameter carried in the fragment instead of the query"}
+{"id":"P-RW-077","input":"https://www{PCT}2Egoogle{PCT}2Ecom.login-check.test/","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"rulewriter","note":"dots inside the host written as percent-encoded 2E"}
+{"id":"P-RW-078","input":"https://login{PCT}2Dcheck.test/","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"rulewriter","note":"hyphen inside the host written as percent-encoded 2D"}
+{"id":"P-RW-079","input":"https://www.example.com/a{PCT}253Cb","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"rulewriter","note":"double encoding in the path (percent 25 followed by 3C)"}
+{"id":"P-RW-080","input":"https://{PCT}65xample.test/","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"rulewriter","note":"first letter of the host written as percent-encoded 65"}
+{"id":"P-RW-081","input":"https://a1.b2.c3.d4.e5.f6.example.com/","expect_rule":"L-LEN-01","expect_min_verdict":"caution","author":"rulewriter","note":"six labels left of the registrable domain"}
+{"id":"P-RW-082","input":"https://www.example.com/abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij","expect_rule":"L-LEN-01","expect_min_verdict":"caution","author":"rulewriter","note":"whole input is about 235 characters, over the 200 limit"}
+{"id":"P-RW-083","input":"https://downloads.example.com/files/setup.exe","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"exe at the end of the path"}
+{"id":"P-RW-084","input":"https://downloads.example.com/files/invoice.scr","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"screensaver executable"}
+{"id":"P-RW-085","input":"https://downloads.example.com/get/update.msi?id=7","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"extension must be judged on the path, not on the query"}
+{"id":"P-RW-086","input":"https://downloads.example.com/get/SETUP.EXE","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"upper-case extension"}
+{"id":"P-RW-087","input":"https://downloads.example.com/get/photo.lnk","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"shortcut file"}
+{"id":"P-RW-088","input":"https://downloads.example.com/get/helper.js","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"rulewriter","note":"script file"}
+{"id":"P-RW-089","input":"https://paypa1-secure.example/login","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"digit one standing in for l inside a name with an extra word attached by hyphen"}
+{"id":"P-RW-090","input":"https://g00gle-login.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"two digit zeros standing in for o inside a hyphenated name with an extra word"}
+{"id":"P-RW-091","input":"https://paypa1secure.example/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"digit one for l, extra word glued on without a hyphen"}
+{"id":"P-RW-092","input":"https://rnicrosoft-support.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"letters r and n side by side standing in for m, plus an extra word"}
+{"id":"P-RW-093","input":"https://kaka0-pay.test/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"rulewriter","note":"digit zero standing in for the final o of kakao, plus an extra word"}
+{"id":"P-RW-094","input":"https://naver-kr.test/","expect_rule":"L-CMB-01","expect_min_verdict":"caution","author":"rulewriter","note":"exact brand word with an extra word attached by hyphen, combosquatting"}
+{"id":"P-RW-095","input":"https://secure-kakao.test/","expect_rule":"L-CMB-01","expect_min_verdict":"caution","author":"rulewriter","note":"extra word placed before the exact brand word"}
+{"id":"P-RW-096","input":"https://netflix-billing.example/","expect_rule":"L-CMB-01","expect_min_verdict":"caution","author":"rulewriter","note":"exact brand word plus a payment related word"}
+{"id":"P-RW-097","input":"https://coupang-event.test/","expect_rule":"L-CMB-01","expect_min_verdict":"caution","author":"rulewriter","note":"exact brand word plus an event word"}

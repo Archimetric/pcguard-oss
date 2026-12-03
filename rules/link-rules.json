@@ -1,0 +1,272 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {
+      "rule_id": "L-SCH-01",
+      "severity": "danger",
+      "title": { "ko": "위험한 링크 종류 (javascript:, data: 등)", "en": "Dangerous link type (javascript:, data: and so on)" },
+      "why": { "ko": "이 링크는 웹 페이지 주소가 아니라 코드나 파일을 직접 담거나 가리키는 특수한 형식(스킴, scheme)입니다. 공격자는 이런 링크로 클릭만 해도 스크립트를 실행하게 하거나 가짜 화면을 띄웁니다. 출처를 모르면 누르지 말고 보낸 사람에게 원래 웹 주소를 달라고 하세요.", "en": "This link is not the address of a web page; it is a special format (scheme) that holds code or a file directly or points to it. Attackers use such links to run a script with just a click or to show a fake screen. If you do not know where it came from, do not click it, and ask the sender for the original web address." },
+      "learn_more": [
+        { "label": { "ko": "RFC 3986 - URI 구조와 스킴", "en": "RFC 3986 - URI structure and schemes" }, "url": "https://www.rfc-editor.org/rfc/rfc3986" },
+        { "label": { "ko": "MITRE ATT&CK T1204.001 악성 링크 실행 유도", "en": "MITRE ATT&CK T1204.001 User Execution: Malicious Link" }, "url": "https://attack.mitre.org/techniques/T1204/001/" }
+      ],
+      "attack_ref": "T1204.001",
+      "patterns": ["javascript", "data", "vbscript", "file"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-SCH-02",
+      "severity": "caution",
+      "title": { "ko": "암호화되지 않은 http 링크", "en": "Link that is not encrypted (http)" },
+      "why": { "ko": "이 링크는 주소가 http:// 로 시작해서 주고받는 내용이 암호화(encryption)되지 않습니다. 같은 와이파이를 쓰는 사람이 내용을 훔쳐보거나 바꿀 수 있어, 로그인이나 결제 화면이라면 특히 위험합니다. https:// 로 열리는지 확인하고, 그렇지 않으면 비밀번호를 입력하지 마세요.", "en": "This link starts with http://, so what is sent back and forth is not encrypted. Someone on the same Wi-Fi can read or change it, which is especially risky on a sign-in or payment screen. Check whether it also opens with https://, and if it does not, do not type a password." },
+      "learn_more": [
+        { "label": { "ko": "RFC 9110 - HTTP 의미 규약 (http 와 https URI)", "en": "RFC 9110 - HTTP Semantics (http and https URIs)" }, "url": "https://www.rfc-editor.org/rfc/rfc9110" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-USR-01",
+      "severity": "danger",
+      "title": { "ko": "주소 중간의 @ 기호 (실제 목적지 숨김)", "en": "An @ sign in the middle of the address (hides the real destination)" },
+      "why": { "ko": "웹 주소에서 @ 앞부분은 접속 정보(사용자 정보, userinfo)일 뿐이고, 실제로 접속하는 곳은 @ 뒤쪽입니다. 공격자는 @ 앞에 믿을 만한 사이트 이름을 써서 눈속임을 합니다. 따옴표, 백슬래시, 퍼센트 인코딩으로 @ 를 가린 모양도 같은 수법이니 반드시 @ 뒤의 주소를 확인하세요.", "en": "In a web address, the part before the @ is only connection information (userinfo), and the place you really connect to is the part after the @. Attackers write the name of a site you trust before the @ to fool you. A form that hides the @ with quotation marks, a backslash or percent-encoding is the same trick, so always check the address after the @." },
+      "learn_more": [
+        { "label": { "ko": "RFC 3986 - 사용자 정보(userinfo)와 보안 고려사항", "en": "RFC 3986 - userinfo and security considerations" }, "url": "https://www.rfc-editor.org/rfc/rfc3986" },
+        { "label": { "ko": "WHATWG URL 표준", "en": "WHATWG URL Standard" }, "url": "https://url.spec.whatwg.org/" },
+        { "label": { "ko": "MITRE ATT&CK T1566.002 피싱 링크", "en": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1566/002/" }
+      ],
+      "attack_ref": "T1566.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-IDN-01",
+      "severity": "caution",
+      "title": { "ko": "국제화 도메인 (xn-- 또는 유니코드 주소)", "en": "Internationalized domain (xn-- or Unicode address)" },
+      "why": { "ko": "주소에 xn-- 로 시작하는 퓨니코드(punycode) 조각이나 한글, 키릴 문자 같은 영어가 아닌 글자가 들어 있습니다. 퓨니코드는 영어가 아닌 글자를 영문자와 숫자로 바꿔 적는 방식이라, 진짜와 똑같이 보이는 가짜 주소를 만드는 데 악용될 수 있습니다. 정상적인 한글 도메인일 수도 있으니 영문자 표기(ASCII)와 나란히 비교해서 아는 주소가 맞는지 확인하세요.", "en": "The address contains a punycode piece that starts with xn--, or letters that are not English such as Korean or Cyrillic. Punycode writes non-English letters with plain letters and digits, and it can be abused to make a fake address that looks identical to the real one. It may be a normal non-English domain, so compare it side by side with the plain ASCII form and check that it is an address you know." },
+      "learn_more": [
+        { "label": { "ko": "RFC 3492 - 퓨니코드", "en": "RFC 3492 - Punycode" }, "url": "https://www.rfc-editor.org/rfc/rfc3492" },
+        { "label": { "ko": "Unicode UTS #46 - IDNA 호환 처리", "en": "Unicode UTS #46 - IDNA Compatibility Processing" }, "url": "https://www.unicode.org/reports/tr46/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성; Unicode UTS #46 개념 참조 (Unicode Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-IDN-02",
+      "severity": "danger",
+      "title": { "ko": "한 단어 안에 섞인 문자 체계", "en": "Mixed writing systems inside one word" },
+      "why": { "ko": "주소의 한 부분에 서로 다른 문자 체계(script, 예를 들어 라틴 알파벳과 키릴 문자)가 섞여 있습니다. 모양이 같은 글자를 섞으면 눈으로는 진짜 주소처럼 보이지만 실제로는 전혀 다른 주소가 되는, 호모그래프(homograph) 공격입니다. 이 링크는 열지 말고, 공식 앱이나 직접 입력한 주소로 접속하세요.", "en": "One part of the address mixes different writing systems (scripts, for example the Latin alphabet and Cyrillic). Mixing letters that look the same makes an address that looks real to the eye but is a completely different address; this is a homograph attack. Do not open this link; go there with the official app or an address you typed yourself." },
+      "learn_more": [
+        { "label": { "ko": "Unicode UTS #39 - 보안 메커니즘 (혼합 문자 체계 탐지)", "en": "Unicode UTS #39 - Security Mechanisms (mixed-script detection)" }, "url": "https://www.unicode.org/reports/tr39/" },
+        { "label": { "ko": "MITRE ATT&CK T1583.001 도메인 확보", "en": "MITRE ATT&CK T1583.001 Acquire Infrastructure: Domains" }, "url": "https://attack.mitre.org/techniques/T1583/001/" }
+      ],
+      "attack_ref": "T1583.001",
+      "patterns": null,
+      "source_license": "자체 작성; Unicode UTS #39 개념 참조 (Unicode Terms of Use); MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-IDN-03",
+      "severity": "danger",
+      "title": { "ko": "유명 서비스를 흉내 낸 비슷한 모양 글자 주소", "en": "Look-alike letters imitating a well-known service" },
+      "why": { "ko": "주소의 글자를 모양이 비슷한 글자(동형 문자, confusable)로 바꿔 읽었더니 유명 서비스 이름과 똑같아지는데, 실제 도메인은 그 서비스의 공식 주소가 아닙니다. 영어 o 대신 숫자 0, l 대신 숫자 1, 또는 키릴 문자를 쓰고, paypa1-secure 처럼 다른 단어가 붙은 이름 안에 섞기도 해서 공식 사이트처럼 보이게 만들어 로그인 정보를 노립니다. 공식 앱이나 북마크로 접속하고, 이 링크에는 아무것도 입력하지 마세요.", "en": "Reading the letters of the address as look-alike characters (confusables) gives exactly the name of a well-known service, but the real domain is not that service's official address. Attackers use the digit 0 in place of o, the digit 1 in place of l, or Cyrillic letters, and sometimes mix them into a name with other words attached, like paypa1-secure, to look like the official site and go after your sign-in details. Go there with the official app or a bookmark, and do not type anything on this link." },
+      "learn_more": [
+        { "label": { "ko": "Unicode UTS #39 - 혼동 가능 문자와 스켈레톤", "en": "Unicode UTS #39 - Confusable characters and skeletons" }, "url": "https://www.unicode.org/reports/tr39/" },
+        { "label": { "ko": "MITRE ATT&CK T1583.001 도메인 확보", "en": "MITRE ATT&CK T1583.001 Acquire Infrastructure: Domains" }, "url": "https://attack.mitre.org/techniques/T1583/001/" }
+      ],
+      "attack_ref": "T1583.001",
+      "patterns": null,
+      "source_license": "자체 작성; Unicode UTS #39 개념 참조 (Unicode Terms of Use); MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-TYP-01",
+      "severity": "caution",
+      "title": { "ko": "유명 서비스와 한두 글자 다른 주소 (오타 도메인)", "en": "Address that differs from a well-known service by one or two letters (typo domain)" },
+      "why": { "ko": "주소의 핵심 이름이 유명 서비스 이름과 한두 글자만 다릅니다(오타 도메인, typosquatting). 주소를 잘못 입력한 사람을 낚거나, 꼼꼼히 읽지 않으면 알아채기 어렵게 만들려는 수법입니다. 철자를 한 글자씩 비교해 보고, 공식 사이트는 검색 결과 대신 북마크나 공식 앱으로 여세요.", "en": "The core name of the address differs from the name of a well-known service by only one or two letters (typosquatting). It is meant to catch people who mistype an address, or to be hard to notice unless you read carefully. Compare the spelling letter by letter, and open an official site with a bookmark or the official app instead of a search result." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1583.001 도메인 확보", "en": "MITRE ATT&CK T1583.001 Acquire Infrastructure: Domains" }, "url": "https://attack.mitre.org/techniques/T1583/001/" },
+        { "label": { "ko": "KISA 보호나라", "en": "KISA Boho Nara (Korea Internet & Security Agency security portal)" }, "url": "https://www.boho.or.kr/" }
+      ],
+      "attack_ref": "T1583.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-CMB-01",
+      "severity": "caution",
+      "title": { "ko": "유명 서비스 이름에 단어를 덧붙인 주소 (콤보 스쿼팅)", "en": "Address that adds words to a well-known service name (combosquatting)" },
+      "why": { "ko": "주소의 핵심 이름에 유명 서비스 이름이 한 단어로 들어 있고 secure, kr 같은 다른 단어가 하이픈(-)으로 붙어 있지만, 실제 도메인은 그 서비스의 공식 주소가 아닙니다(콤보 스쿼팅, combosquatting). 공격자는 공식 이름에 그럴듯한 단어를 덧붙인 도메인을 싸게 등록해 진짜 서비스의 주소로 착각하게 만듭니다. 주소를 오른쪽 끝부터 읽어서 마지막 이름이 공식 서비스가 맞는지 직접 확인하고, 공식 앱이나 북마크로 접속하세요.", "en": "The core name of the address contains the name of a well-known service as one word, with other words such as secure or kr joined by a hyphen (-), but the real domain is not that service's official address (combosquatting). Attackers register cheap domains made of the official name plus a believable word to make you mistake them for the real service. Read the address from the right end, check that the last name really is the official service, and go there with the official app or a bookmark." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1583.001 도메인 확보", "en": "MITRE ATT&CK T1583.001 Acquire Infrastructure: Domains" }, "url": "https://attack.mitre.org/techniques/T1583/001/" },
+        { "label": { "ko": "KISA 보호나라", "en": "KISA Boho Nara (Korea Internet & Security Agency security portal)" }, "url": "https://www.boho.or.kr/" }
+      ],
+      "attack_ref": "T1583.001",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-SUB-01",
+      "severity": "danger",
+      "title": { "ko": "공식 이름을 앞에 끼워 넣은 가짜 하위 주소", "en": "Fake sub-address with the official name put in front" },
+      "why": { "ko": "주소 앞쪽에 유명 서비스 이름이나 공식 주소를 써 넣었지만, 진짜 주인인 등록 도메인(registrable domain)은 그 뒤에 붙은 다른 이름입니다. 도메인은 오른쪽에서 왼쪽으로 읽어야 하는데, 공격자는 왼쪽에 공식 이름을 두어 속입니다. 주소를 오른쪽 끝부터 읽어서 마지막 이름이 공식 서비스가 맞는지 확인하세요.", "en": "The front of the address has the name of a well-known service or its official address written in, but the real owner, the registrable domain, is a different name that comes after it. A domain has to be read from right to left, and attackers put the official name on the left to fool you. Read the address from the right end and check that the last name really is the official service." },
+      "learn_more": [
+        { "label": { "ko": "RFC 1034 - 도메인 이름의 계층 구조", "en": "RFC 1034 - Domain name hierarchy" }, "url": "https://www.rfc-editor.org/rfc/rfc1034" },
+        { "label": { "ko": "Public Suffix List - 등록 도메인 판단 기준", "en": "Public Suffix List - how registrable domains are determined" }, "url": "https://publicsuffix.org/" },
+        { "label": { "ko": "MITRE ATT&CK T1566.002 피싱 링크", "en": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1566/002/" }
+      ],
+      "attack_ref": "T1566.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-IP-01",
+      "severity": "caution",
+      "title": { "ko": "숫자로 된 IP 주소 링크", "en": "Link made of a numeric IP address" },
+      "why": { "ko": "도메인 이름 대신 숫자로 된 IP 주소(IP address)로 연결되는 링크입니다. 정상 서비스는 보통 이름이 있는 주소를 쓰고, 공격자는 도메인 등록 기록을 남기지 않으려고 IP 를 그대로 쓰기도 합니다. 16진수, 8진수, 줄인 표기로 숫자임을 감추기도 하니 출처를 모르면 열지 마세요.", "en": "This link connects to a numeric IP address instead of a domain name. Normal services usually use an address with a name, and attackers sometimes use a bare IP so that no domain registration record is left. Hexadecimal, octal and shortened forms can also hide that it is a number, so do not open it if you do not know where it came from." },
+      "learn_more": [
+        { "label": { "ko": "RFC 3986 - URI 호스트 부분(IP 리터럴)", "en": "RFC 3986 - URI host part (IP literals)" }, "url": "https://www.rfc-editor.org/rfc/rfc3986" },
+        { "label": { "ko": "WHATWG URL 표준 - IPv4 주소 해석", "en": "WHATWG URL Standard - IPv4 address parsing" }, "url": "https://url.spec.whatwg.org/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-IP-02",
+      "severity": "danger",
+      "title": { "ko": "IP 주소로 된 로그인 페이지", "en": "Login page on an IP address" },
+      "why": { "ko": "공개된 IP 주소(public IP)로 연결되면서 주소에 로그인, 인증 같은 단어가 들어 있습니다. 서버 한 대를 급히 빌려 가짜 로그인 화면을 만들 때 흔히 쓰는 모양이며, 비밀번호를 입력하면 그대로 공격자에게 넘어갑니다. 이런 화면에는 아이디와 비밀번호를 절대 입력하지 마세요.", "en": "It connects to a public IP address and the address contains words such as login or auth. This is a common shape when someone quickly rents a server to build a fake sign-in screen, and a password typed there goes straight to the attacker. Never type an ID or password on such a screen." },
+      "learn_more": [
+        { "label": { "ko": "RFC 5737 - 문서용 IPv4 주소 대역", "en": "RFC 5737 - IPv4 Address Blocks Reserved for Documentation" }, "url": "https://www.rfc-editor.org/rfc/rfc5737" },
+        { "label": { "ko": "MITRE ATT&CK T1566.002 피싱 링크", "en": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1566/002/" }
+      ],
+      "attack_ref": "T1566.002",
+      "patterns": null,
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-PORT-01",
+      "severity": "caution",
+      "title": { "ko": "표준이 아닌 포트 번호", "en": "Non-standard port number" },
+      "why": { "ko": "주소에 http(80)나 https(443)의 기본값이 아닌 포트(port) 번호가 붙어 있습니다. 일반 웹사이트는 기본 포트를 쓰기 때문에, 임시 서버나 개인 서버로 이끄는 신호일 수 있습니다. 개발 중인 서버처럼 직접 아는 주소가 아니라면 열지 마세요.", "en": "The address has a port number that is not the default of http (80) or https (443). Ordinary websites use the default ports, so this can be a sign that you are being led to a temporary or personal server. Do not open it unless it is an address you know yourself, such as a server you are developing." },
+      "learn_more": [
+        { "label": { "ko": "RFC 9110 - http 와 https 의 기본 포트", "en": "RFC 9110 - default ports of http and https" }, "url": "https://www.rfc-editor.org/rfc/rfc9110" },
+        { "label": { "ko": "IANA 서비스 이름과 포트 번호 등록부", "en": "IANA Service Name and Transport Protocol Port Number Registry" }, "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-SHT-01",
+      "severity": "info",
+      "title": { "ko": "단축 URL (목적지를 알 수 없음)", "en": "Shortened URL (destination unknown)" },
+      "why": { "ko": "bit.ly 같은 단축 URL(URL shortener)은 실제 목적지를 숨깁니다. 이 도구는 링크를 열지 않기 때문에 어디로 가는지 알 수 없어서 판정을 '판단 불가'로 표시합니다. 목적지는 보낸 사람에게 원래 주소를 물어보거나, 링크를 열지 않고 펼쳐 주는 미리보기 기능으로 확인하세요.", "en": "A URL shortener such as bit.ly hides the real destination. This tool does not open links, so it cannot know where it goes and marks the result 'Cannot tell'. Check the destination by asking the sender for the original address, or with a preview feature that expands the link without opening it." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1566.002 피싱 링크", "en": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1566/002/" },
+        { "label": { "ko": "KISA 보호나라", "en": "KISA Boho Nara (Korea Internet & Security Agency security portal)" }, "url": "https://www.boho.or.kr/" }
+      ],
+      "attack_ref": "T1566.002",
+      "patterns": ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at", "han.gl", "me2.do", "url.kr", "vo.la", "naver.me", "buly.kr", "t.ly", "rb.gy", "lnkd.in", "tiny.cc"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-TLD-01",
+      "severity": "caution",
+      "title": { "ko": "자주 악용되는 최상위 도메인", "en": "Top-level domain that is often abused" },
+      "why": { "ko": "주소 맨 끝의 이름(최상위 도메인, TLD)이 피싱에 자주 쓰이는 종류입니다. 값이 싸거나 무료여서 공격자가 대량으로 등록하기 때문이며, 이것만으로 악성이라는 뜻은 아닙니다. 다른 의심 신호와 함께 나오면 더 조심하고, .zip 이나 .mov 처럼 파일 이름과 헷갈리는 주소는 특히 주의하세요.", "en": "The name at the very end of the address (top-level domain, TLD) is a kind that is often used in phishing. Attackers register them in bulk because they are cheap or free, and this alone does not mean the link is malicious. Be more careful when it comes with other warning signs, and take special care with addresses that can be confused with file names such as .zip or .mov." },
+      "learn_more": [
+        { "label": { "ko": "IANA 루트 영역 데이터베이스 (최상위 도메인 목록)", "en": "IANA Root Zone Database (list of top-level domains)" }, "url": "https://www.iana.org/domains/root/db" },
+        { "label": { "ko": "MITRE ATT&CK T1583.001 도메인 확보", "en": "MITRE ATT&CK T1583.001 Acquire Infrastructure: Domains" }, "url": "https://attack.mitre.org/techniques/T1583/001/" }
+      ],
+      "attack_ref": "T1583.001",
+      "patterns": ["zip", "mov", "top", "xyz", "click", "link", "work", "tk", "ml", "ga", "cf", "gq", "country", "kim", "loan", "men", "review", "stream", "download", "racing", "win", "bid", "rest", "cam"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-PATH-01",
+      "severity": "caution",
+      "title": { "ko": "로그인 흉내 단어와 유명 서비스 이름", "en": "Login-imitating word together with a well-known service name" },
+      "why": { "ko": "주소에 login, verify 같은 단어와 유명 서비스 이름이 함께 있지만, 실제 도메인은 그 서비스의 공식 주소가 아닙니다. 가짜 로그인 페이지(피싱 페이지, phishing page)가 흔히 쓰는 모양입니다. 메일이나 문자의 링크 대신 공식 앱이나 직접 입력한 주소로 로그인하세요.", "en": "The address has a word such as login or verify together with the name of a well-known service, but the real domain is not that service's official address. This is a common shape of a fake sign-in page (phishing page). Sign in with the official app or an address you typed yourself instead of a link in an email or text message." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1598.003 링크를 이용한 정보 탈취 유도", "en": "MITRE ATT&CK T1598.003 Phishing for Information: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1598/003/" },
+        { "label": { "ko": "KISA 보호나라", "en": "KISA Boho Nara (Korea Internet & Security Agency security portal)" }, "url": "https://www.boho.or.kr/" }
+      ],
+      "attack_ref": "T1598.003",
+      "patterns": ["login", "signin", "sign-in", "logon", "log-in", "verify", "verification", "account", "update", "secure", "security", "password", "wallet", "auth", "confirm", "unlock", "billing", "webscr"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-RED-01",
+      "severity": "info",
+      "title": { "ko": "링크 안에 담긴 또 다른 링크 (리다이렉트)", "en": "Another link inside the link (redirect)" },
+      "why": { "ko": "주소의 url=, redirect= 같은 값 안에 또 다른 주소가 들어 있습니다. 바깥 주소가 믿을 만해 보여도 클릭하면 안쪽 주소로 넘어가는 리다이렉트(redirect)일 수 있어서, 이 도구는 안쪽 주소도 풀어서 함께 판정합니다. 최종 판정은 바깥 주소와 안쪽 주소 중 더 위험한 쪽을 따릅니다.", "en": "A value such as url= or redirect= in the address holds another address. Even if the outer address looks trustworthy, it can be a redirect that sends you to the inner address when you click, so this tool also unpacks the inner address and judges it together. The final verdict follows whichever is more dangerous, the outer or the inner address." },
+      "learn_more": [
+        { "label": { "ko": "CWE-601 신뢰할 수 없는 사이트로의 열린 리다이렉트", "en": "CWE-601 URL Redirection to Untrusted Site ('Open Redirect')" }, "url": "https://cwe.mitre.org/data/definitions/601.html" },
+        { "label": { "ko": "OWASP 검증되지 않은 리다이렉트 방지 지침", "en": "OWASP Unvalidated Redirects and Forwards Cheat Sheet" }, "url": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" },
+        { "label": { "ko": "MITRE ATT&CK T1566.002 피싱 링크", "en": "MITRE ATT&CK T1566.002 Phishing: Spearphishing Link" }, "url": "https://attack.mitre.org/techniques/T1566/002/" }
+      ],
+      "attack_ref": "T1566.002",
+      "patterns": ["url", "u", "redirect", "redirect_uri", "redirect_url", "redir", "next", "return", "returnurl", "return_to", "continue", "dest", "destination", "target", "goto", "link", "out", "r", "to"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use); CWE 번호 인용 (CWE Terms of Use)",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-ENC-01",
+      "severity": "danger",
+      "title": { "ko": "주소에 숨겨진 퍼센트 인코딩", "en": "Percent-encoding hidden in the address" },
+      "why": { "ko": "도메인 이름 부분에 퍼센트 인코딩(percent-encoding)이 있거나, 같은 글자를 두 번 인코딩한 흔적이 있습니다. 정상 주소는 이름 부분을 인코딩할 이유가 거의 없고, 공격자는 보안 필터와 사람의 눈을 피하려고 이런 모양을 씁니다. 열지 말고 보낸 사람에게 원래 주소를 확인하세요.", "en": "The domain name part has percent-encoding, or there are signs that the same characters were encoded twice. A normal address has almost no reason to encode the name part, and attackers use this form to get past security filters and the human eye. Do not open it, and check the original address with the sender." },
+      "learn_more": [
+        { "label": { "ko": "RFC 3986 - 퍼센트 인코딩", "en": "RFC 3986 - Percent-encoding" }, "url": "https://www.rfc-editor.org/rfc/rfc3986" },
+        { "label": { "ko": "WHATWG URL 표준 - 퍼센트 인코딩과 호스트 해석", "en": "WHATWG URL Standard - percent-encoding and host parsing" }, "url": "https://url.spec.whatwg.org/" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-LEN-01",
+      "severity": "caution",
+      "title": { "ko": "비정상적으로 긴 주소", "en": "Unusually long address" },
+      "why": { "ko": "주소 전체가 200자를 넘거나 도메인 앞에 이름 조각이 5개보다 많이 붙어 있습니다. 긴 주소는 진짜 도메인이 있는 부분을 화면 밖으로 밀어내거나 눈에 띄지 않게 가리는 데 쓰입니다. 주소창에서 도메인 부분이 어디까지인지 직접 확인하세요.", "en": "The whole address is longer than 200 characters, or more than 5 name pieces are attached in front of the domain. A long address is used to push the part with the real domain out of view or to hide it. Check for yourself where the domain part ends in the address bar." },
+      "learn_more": [
+        { "label": { "ko": "RFC 1034 - 도메인 이름 구조", "en": "RFC 1034 - Domain name structure" }, "url": "https://www.rfc-editor.org/rfc/rfc1034" },
+        { "label": { "ko": "RFC 3986 - URI 구성 요소", "en": "RFC 3986 - URI components" }, "url": "https://www.rfc-editor.org/rfc/rfc3986" }
+      ],
+      "attack_ref": null,
+      "patterns": null,
+      "source_license": "자체 작성",
+      "since": "1.0.0"
+    },
+    {
+      "rule_id": "L-FILE-01",
+      "severity": "caution",
+      "title": { "ko": "실행 파일을 내려받게 하는 링크", "en": "Link that makes you download a program" },
+      "why": { "ko": "주소 끝이 .exe, .scr, .js 같은 실행 가능한 파일 확장자(file extension)입니다. 이런 파일은 열면 PC 에서 바로 프로그램이 실행될 수 있어 악성코드(malware) 설치에 자주 쓰입니다. 출처를 모르면 내려받지 말고, 받았다면 열기 전에 check-file 로 먼저 점검하세요.", "en": "The address ends in a runnable file extension such as .exe, .scr or .js. Opening such a file can run a program on the PC right away, and they are often used to install malware. If you do not know where it came from, do not download it, and if you already did, first check it with check-file before opening it." },
+      "learn_more": [
+        { "label": { "ko": "MITRE ATT&CK T1204.002 악성 파일 실행 유도", "en": "MITRE ATT&CK T1204.002 User Execution: Malicious File" }, "url": "https://attack.mitre.org/techniques/T1204/002/" }
+      ],
+      "attack_ref": "T1204.002",
+      "patterns": [".exe", ".scr", ".msi", ".bat", ".cmd", ".com", ".pif", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".hta", ".ps1", ".jar", ".lnk", ".iso", ".img", ".apk", ".dll", ".cpl"],
+      "source_license": "자체 작성; MITRE ATT&CK 기법 번호 인용 (ATT&CK Terms of Use)",
+      "since": "1.0.0"
+    }
+  ]
+}

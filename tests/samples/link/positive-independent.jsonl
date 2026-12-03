@@ -1,0 +1,55 @@
+{"id":"P-IN-001","input":"javascript:alert(document.domain)","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"independent","note":"javascript scheme"}
+{"id":"P-IN-002","input":"data:text/html,<h1>hello</h1>","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"independent","note":"data scheme"}
+{"id":"P-IN-003","input":"vbscript:msgbox(1)","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"independent","note":"vbscript scheme"}
+{"id":"P-IN-004","input":"file://localhost/share/readme.txt","expect_rule":"L-SCH-01","expect_min_verdict":"danger","author":"independent","note":"file scheme"}
+{"id":"P-IN-005","input":"http://example.com/","expect_rule":"L-SCH-02","expect_min_verdict":"caution","author":"independent","note":"plain http"}
+{"id":"P-IN-006","input":"HTTP://WWW.EXAMPLE.COM/Index","expect_rule":"L-SCH-02","expect_min_verdict":"caution","author":"independent","note":"http in upper case"}
+{"id":"P-IN-007","input":"https://www.google.com{AT}example.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"independent","note":"brand name before the at sign is decoration"}
+{"id":"P-IN-008","input":"https://www.naver.com{PCT}40example.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"independent","note":"percent-encoded at sign"}
+{"id":"P-IN-009","input":"https://www.google.com{U+005C}{AT}example.test/","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"independent","note":"backslash before the at sign"}
+{"id":"P-IN-010","input":"https://xn--bcher-kva.example.com/","expect_rule":"L-IDN-01","expect_min_verdict":"caution","author":"independent","note":"punycode label"}
+{"id":"P-IN-011","input":"https://b{U+00FC}cher.example.com/","expect_rule":"L-IDN-01","expect_min_verdict":"caution","author":"independent","note":"host given in Unicode"}
+{"id":"P-IN-012","input":"https://exam{U+0440}le.com/","expect_rule":"L-IDN-02","expect_min_verdict":"danger","author":"independent","note":"Latin plus Cyrillic in one label"}
+{"id":"P-IN-013","input":"https://shop{U+03B1}.example.com/","expect_rule":"L-IDN-02","expect_min_verdict":"danger","author":"independent","note":"Latin plus Greek in one label"}
+{"id":"P-IN-014","input":"https://g{U+043E}{U+043E}gle.com/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"independent","note":"Cyrillic o look-alikes inside a brand label"}
+{"id":"P-IN-015","input":"https://n{U+0430}ver.com/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"independent","note":"Cyrillic a inside a brand label"}
+{"id":"P-IN-016","input":"https://g00gle.com/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"independent","note":"digit zero for letter o"}
+{"id":"P-IN-017","input":"https://rnicrosoft.com/","expect_rule":"L-IDN-03","expect_min_verdict":"danger","author":"independent","note":"r n looks like m"}
+{"id":"P-IN-018","input":"https://gooogle.com/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"independent","note":"one extra letter"}
+{"id":"P-IN-019","input":"https://microsooft.com/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"independent","note":"one extra letter in a long brand"}
+{"id":"P-IN-020","input":"https://mircosoft.com/","expect_rule":"L-TYP-01","expect_min_verdict":"caution","author":"independent","note":"two letters swapped"}
+{"id":"P-IN-021","input":"https://www.google.com.example.test/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"independent","note":"brand domain as sub-domain labels"}
+{"id":"P-IN-022","input":"https://kakao.example.com/","expect_rule":"L-SUB-01","expect_min_verdict":"danger","author":"independent","note":"brand label as sub-domain"}
+{"id":"P-IN-023","input":"https://192.0.2.10/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"dotted IP"}
+{"id":"P-IN-024","input":"https://3221225994/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"decimal IP"}
+{"id":"P-IN-025","input":"https://0xC000020A/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"hex IP"}
+{"id":"P-IN-026","input":"https://0300.0.02.012/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"octal IP"}
+{"id":"P-IN-027","input":"https://[2001:db8::1]/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"IPv6 literal"}
+{"id":"P-IN-028","input":"https://192.0.522/","expect_rule":"L-IP-01","expect_min_verdict":"caution","author":"independent","note":"shortened IP"}
+{"id":"P-IN-029","input":"https://203.0.113.7/account/login","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"independent","note":"public IP with login path"}
+{"id":"P-IN-030","input":"http://198.51.100.20/verify/password","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"independent","note":"public IP with verify and password words"}
+{"id":"P-IN-031","input":"https://3405803783/signin","expect_rule":"L-IP-02","expect_min_verdict":"danger","author":"independent","note":"decimal public IP with login word"}
+{"id":"P-IN-032","input":"https://example.com:8443/","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"independent","note":"non default https port"}
+{"id":"P-IN-033","input":"http://example.test:8080/","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"independent","note":"non default http port"}
+{"id":"P-IN-034","input":"https://example.com:80/","expect_rule":"L-PORT-01","expect_min_verdict":"caution","author":"independent","note":"port 80 is not the https default"}
+{"id":"P-IN-035","input":"https://bit.ly/3abcDEF","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"independent","note":"shortener"}
+{"id":"P-IN-036","input":"https://t.co/AbCdEf12","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"independent","note":"shortener"}
+{"id":"P-IN-037","input":"https://naver.me/Fabc123","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"independent","note":"Korean shortener"}
+{"id":"P-IN-038","input":"https://tinyurl.com/y8abcd","expect_rule":"L-SHT-01","expect_min_verdict":"unknown","author":"independent","note":"shortener"}
+{"id":"P-IN-039","input":"https://example.zip/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"independent","note":"zip TLD"}
+{"id":"P-IN-040","input":"https://school.xyz/notice","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"independent","note":"xyz TLD"}
+{"id":"P-IN-041","input":"https://example.tk/","expect_rule":"L-TLD-01","expect_min_verdict":"caution","author":"independent","note":"tk TLD"}
+{"id":"P-IN-042","input":"https://example.com/google/login","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"independent","note":"brand and login word in the path of a foreign domain"}
+{"id":"P-IN-043","input":"https://account.example.test/apple/signin","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"independent","note":"login word in host and brand in path"}
+{"id":"P-IN-044","input":"https://www.example.com/naver/password/update","expect_rule":"L-PATH-01","expect_min_verdict":"caution","author":"independent","note":"two login words with a brand"}
+{"id":"P-IN-045","input":"https://example.com/go?url=http{PCT}3A{PCT}2F{PCT}2Fexample.test{PCT}2F","expect_rule":"L-RED-01","expect_min_verdict":"caution","author":"independent","note":"redirect param with an http inner URL"}
+{"id":"P-IN-046","input":"https://example.com/out?next=https{PCT}3A{PCT}2F{PCT}2Fwww.google.com{PCT}40example.test{PCT}2F","expect_rule":"L-USR-01","expect_min_verdict":"danger","author":"independent","note":"inner URL carries the at sign trick"}
+{"id":"P-IN-047","input":"https://example.com/a?u=https://example.test/b?next=http://example.org/","expect_rule":"L-SCH-02","expect_min_verdict":"caution","author":"independent","note":"depth 2 inner http URL"}
+{"id":"P-IN-048","input":"https://example.com/r?url=https{PCT}253A{PCT}252F{PCT}252Fexample.test{PCT}252F","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"independent","note":"double percent-encoding"}
+{"id":"P-IN-049","input":"https://exa{PCT}6Dple.com/","expect_rule":"L-ENC-01","expect_min_verdict":"danger","author":"independent","note":"percent-encoding inside the host"}
+{"id":"P-IN-050","input":"https://a.b.c.d.e.f.example.com/","expect_rule":"L-LEN-01","expect_min_verdict":"caution","author":"independent","note":"six labels left of the registrable domain"}
+{"id":"P-IN-051","input":"https://example.com/search?q=abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij","expect_rule":"L-LEN-01","expect_min_verdict":"caution","author":"independent","note":"input longer than 200 characters"}
+{"id":"P-IN-052","input":"https://example.com/files/setup.exe","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"independent","note":"exe download"}
+{"id":"P-IN-053","input":"https://example.test/get/installer.msi?token=abc123","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"independent","note":"msi with a query after it"}
+{"id":"P-IN-054","input":"https://example.com/tools/fix.ps1","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"independent","note":"PowerShell script download"}
+{"id":"P-IN-055","input":"https://example.com/docs/report.pdf.scr","expect_rule":"L-FILE-01","expect_min_verdict":"caution","author":"independent","note":"double extension ending in scr"}
