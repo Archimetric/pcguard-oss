@@ -1,10 +1,10 @@
 {
   "name": "pcguard-oss",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Defensive Windows file and link checks plus guard hooks that help users keep their PC safe and learn why.",
   "author": {
-    "name": "futurelabinvest"
+    "name": "junsu0505-art"
   },
-  "repository": "https://github.com/futurelabinvest/pcguard-oss",
+  "repository": "https://github.com/junsu0505-art/pcguard-oss",
   "keywords": ["security", "windows", "defensive"]
 }

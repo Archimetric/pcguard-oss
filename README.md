@@ -34,12 +34,14 @@ Results use four verdicts:
 Type these in the Claude Code input box:
 
 ```
-/plugin marketplace add futurelabinvest/pcguard-oss#v1.1.0
+/plugin marketplace add junsu0505-art/pcguard-oss#v1.1.1
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
 
 `setup` checks your PC, can create the settings file and runs a self-test that proves the hook really works.
+
+> **Install it as a plugin. Copying only the `skills` folder does not work.** The skills call the plugin's own scripts and rules, and the hook only exists in a plugin install, so copied skills fail or run without protection. If you copied them earlier, remove the copies and install with the commands above.
 
 To update, read the change list of the new version first, then:
 

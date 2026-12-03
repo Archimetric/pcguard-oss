@@ -34,12 +34,14 @@
 Claude Code 입력창에 차례로 입력합니다.
 
 ```
-/plugin marketplace add futurelabinvest/pcguard-oss#v1.1.0
+/plugin marketplace add junsu0505-art/pcguard-oss#v1.1.1
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
 
 `setup`은 내 PC 상태를 확인하고, 설정 파일을 만들 수 있으며, 훅이 정말 동작하는지 자가 시험을 합니다.
+
+> **반드시 플러그인으로 설치하세요. `skills` 폴더만 복사하면 동작하지 않습니다.** 스킬은 플러그인 안의 스크립트와 규칙을 불러 쓰고, 훅은 플러그인으로 설치해야만 생깁니다. 그래서 복사한 스킬은 오류가 나거나 보호 없이 돌아갑니다. 예전에 복사해 두었다면 그 사본을 치우고 위 명령으로 설치하세요.
 
 업데이트할 때는 새 버전의 변경 내역을 먼저 읽은 뒤 아래를 입력하세요.
 
