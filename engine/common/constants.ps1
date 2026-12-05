@@ -18,6 +18,7 @@ $PcgEventKinds = @(
     'selftest',
     'quarantine',
     'restore',
+    'delete',
     'feedback',
     'mode_change',
     'check_repo',

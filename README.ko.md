@@ -34,7 +34,7 @@
 Claude Code 입력창에 차례로 입력합니다.
 
 ```
-/plugin marketplace add junsu0505-art/pcguard-oss#v1.1.1
+/plugin marketplace add junsu0505-art/pcguard-oss#v1.2.0
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
@@ -60,7 +60,7 @@ Claude Code 입력창에 차례로 입력합니다.
 | `/pcguard-oss:check-link` | 링크 하나, 또는 문단 속 링크 전부(최대 50개)를 접속 없이 글자만 분석합니다. |
 | `/pcguard-oss:check-repo` | 내려받은 저장소 폴더를 설치·실행하기 전에 검사합니다. 자동 실행되는 곳, 위험한 코드 패턴, 숨은 실행 파일, 수상한 패키지 이름, 공식 저장소 밖 주소를 봅니다. |
 | `/pcguard-oss:check-package` | npm, PyPI, Composer 패키지 이름(과 버전)을 내장 목록과 비교합니다. 알려진 악성 패키지, 닮은 이름, 여러 문자 체계가 섞인 이름을 봅니다. 패키지를 내려받지는 않습니다. |
-| `/pcguard-oss:quarantine` | 의심 파일을 격리함으로 **옮깁니다**(이름 끝에 `.quarantined`를 붙이고 기록을 남김). 복원도 할 수 있으며, 파일을 지우지는 않습니다. |
+| `/pcguard-oss:quarantine` | 의심 파일을 격리함으로 **옮깁니다**(이름 끝에 `.quarantined`를 붙이고 기록을 남김). 복원도 할 수 있습니다. 예외는 하나입니다. 그 자리에서 **위험** 판정을 받은 파일은 격리 대신 삭제를 권하고, 사용자가 승낙했을 때만 지웁니다. |
 | `/pcguard-oss:setup` | 환경을 점검하고, 승인 하에 설정 파일을 만들고, 훅을 자가 시험합니다. 설치 직후 한 번 실행하세요. |
 | `/pcguard-oss:explain` | 결과에 나온 규칙 ID(예: `F-EXT-01`, `L-USR-01`)의 뜻, 어떤 상황에서 보이는지, 출처, 안전하게 직접 확인하는 법을 알려 줍니다. |
 | `/pcguard-oss:stats` | 내 사용 기록을 숫자로 요약하고, "오탐", "미탐", "도움됨" 피드백을 남깁니다. |
@@ -76,9 +76,12 @@ Claude Code 입력창에 차례로 입력합니다.
 | 패키지 이름 검사 | `check-package` | Native | 2026-12-03 |
 | 온라인 취약점 조회 (기본 꺼짐) | `check-repo`, `check-package`, 설정 `online_lookup` | Adapter | 2026-12-03 |
 | 격리와 복원 | `quarantine` | Native | 2026-12-03 |
-| 환경 점검, 설정 파일, 훅 자가 시험 | `setup` | Native | 2026-11-12 |
+| 환경 점검, 설정 파일, 훅 자가 시험 | `setup` | Native | 2026-12-04 |
 | 사용 숫자와 피드백 | `stats` | Native | 2026-12-03 |
-| 커밋 보호(H1)와 자가 시험 표지 | PreToolUse 훅 | Native | 2026-12-03 |
+| 커밋 보호(H1)와 자가 시험 표지 | PreToolUse 훅 | Native | 2026-12-04 |
+| 삭제 보호(H3) | PreToolUse 훅 | Native | 2026-12-04 |
+| 실행 보호와 설치 명령 가로채기(H4) | PreToolUse 훅 | Native | 2026-12-04 |
+| 자기 보호(HX-03) | PreToolUse 훅 | Native | 2026-12-04 |
 | 규칙 설명 | `explain` | Instruction-only | 2026-12-03 |
 | 결과를 쉬운 말로 풀어 주기 | 모든 스킬 | Instruction-only | 2026-12-03 |
 
@@ -97,9 +100,15 @@ Claude Code 입력창에 차례로 입력합니다.
 지금 켜져 있는 것:
 
 - **커밋 보호(H1)**: `git add`, `git commit`, `git push` 직전에 검사합니다. `.claude/settings.local.json`, `.env` 계열 파일, 인증서·키 파일(`*.pem`, `*.key`, `id_rsa*`), 비밀값(API 키, 토큰, 개인 키) 모양이 든 변경을 차단합니다. 패턴 이름, 개수, 파일 이름만 알려 주고 값 자체는 보여 주지 않습니다.
+- **삭제 보호(H3, `delete_guard`)**: 삭제 명령(`rm`, `del`, `rmdir`, `Remove-Item`, `git clean` 등) 직전에 검사합니다. 다시 만들 수 있는 것은 통과합니다: 임시 폴더 아래의 것, 그리고 프로젝트 폴더 바로 안의 캐시·빌드 폴더(`node_modules`, `__pycache__`, `.pytest_cache`, `.venv`, `dist`, `build`, `.next` 등). 그 밖에 git 저장소나 프로젝트 폴더(`.git`, `package.json`, `pyproject.toml` 등이 있는 폴더) 안이면 위치와 상관없이 **먼저 묻고**, 되돌릴 수 있게 옮기는 `quarantine`을 안내합니다. 프로젝트 밖(문서, 바탕화면, 다운로드 등)이면 차단하고 `quarantine`을 안내합니다. 격리함 안의 파일과, 그 자리에서 파일 검사로 **위험** 판정을 받은 파일(이름을 직접 적은 몇 개)은 지울 수 있습니다. 악성 파일을 남겨 둘 이유는 없기 때문입니다. 명령이 어느 경로를 지우려는지 알아낼 수 없으면 차단합니다.
+- **실행 보호(H4, `exec_guard`)**: 감시 폴더(기본: 다운로드 폴더) 바로 안에 있는 파일, 또는 격리함 안의 파일을 실행하거나 여는 명령은 차단합니다. 감시 폴더 아래 프로젝트 폴더에서 `python`이나 `node`를 실행할 때, 그리고 실행 대상이 훅이 알아낼 수 없는 변수일 때도 **먼저 묻습니다.** `Unblock-File`, 또는 `Zone.Identifier` 스트림을 지우는 명령은 차단하며, 안내문이 출처 표시(Mark of the Web)의 뜻을 설명합니다. 출처 표시는 인터넷에서 받은 파일에 Windows가 붙이는 꼬리표이고, Windows는 이것을 보고 파일을 열기 전에 경고합니다.
+- **설치 명령 가로채기(역시 `exec_guard`)**: `npm install` / `npm i` / `npm add`, `pnpm add`, `yarn add`, `npx`, `pip` / `pip3 install`, `python -m pip install`, `py -m pip install`, `composer require` 직전에 검사합니다. 패키지 이름마다 `check-package`와 같은 내장 목록으로 판정합니다. 알려진 악성 이름은 **차단**, 닮은 이름·오타이거나 목록으로 판단할 수 없는 이름은 **먼저 묻고**, 정상 이름은 통과합니다. 훅은 온라인 조회를 하지 않습니다. 이름이 없는 설치(`npm install`, `npm ci`, `pip install -r`, `pip install .`, `composer install` 등)는 먼저 묻고, 그 폴더에 `check-repo`를 먼저 돌려 보라고 안내합니다. 로컬 파일, URL, git 주소로 설치할 때도 레지스트리 밖 출처이므로 먼저 묻습니다. 사용 기록에는 판정과 개수만 남고 패키지 이름, 버전, 경로는 남지 않습니다. 아직 보지 않는 명령: `npm update`, `uv pip`, `pipx`, `poetry add`, `bun add`, `conda install`. 이 경우는 `check-package`로 직접 확인하세요.
+- **자기 보호(HX, `selfprotect_guard`)**: Claude가 셸 명령으로 `%USERPROFILE%\.pcguard\config.json` 또는 `state.json`을 쓰거나 지우려 할 때, 또는 `claude plugin disable`이나 `claude plugin uninstall`을 실행하려 할 때 **먼저 묻습니다.** 기본값 `block`이어도 이 보호는 멈추는 대신 묻습니다. 내가 직접 파일을 고치는 것은 막지 않으므로 빠져나갈 길은 그대로 열려 있습니다.
 - **자가 시험 표지**: `setup`이 훅을 시험할 때 `PCGUARD-SELFTEST` 표지가 든 명령을 보내고, 훅이 일부러 차단합니다. 이 차단은 정상이며 보호가 동작한다는 확인입니다.
 
-외부 송신 보호(H2), 삭제 보호(H3), 내려받은 파일 실행 보호(H4)는 이후 버전에서 제공합니다. 지금은 켜지지 않습니다.
+외부 송신 보호(H2, `egress_guard`)는 아직 구현되지 않았고 이후 버전에서 제공합니다. 지금은 켜지지 않으며, 값을 바꿔도 달라지는 것이 없습니다.
+
+"먼저 묻는다"는 Claude Code가 허락을 묻는 창을 띄우고, 내가 승인해야만 명령이 실행된다는 뜻입니다. 훅은 셸 명령(Bash, PowerShell)만 지켜봅니다.
 
 ## 막지 못하는 것
 
@@ -111,9 +120,9 @@ Claude Code 입력창에 차례로 입력합니다.
 4. **끝없는 난독화 변형**: 같은 내용을 감추는 방법은 끝이 없어서, 도구가 아는 형태만 잡습니다.
 5. **실행해야 드러나는 동작**: 이 도구는 정적 검사입니다. 실행해야 나쁜 짓을 하는 파일은 "안전(이상 징후 없음)"으로 나올 수 있습니다.
 6. **훅이 아예 뜨지 못하는 경우**: 파일이 없거나 시간이 초과된 경우는 아래 "막혔을 때 벗어나는 법"의 장치로 차단되지만, 그룹 정책으로 PowerShell 자체가 막히면 보호가 동작하지 않을 수 있습니다. `setup`의 자가 시험이 실패하면 "보호 중이 아님"이라고 크게 알려 줍니다.
-7. **파일 편집 도구로 설정 파일을 고치는 경로**: 훅은 셸 명령(Bash, PowerShell)만 지켜봅니다. Claude가 편집 도구로 `config.json`의 모드를 `off`로 바꾸면 그 순간에는 막지 못하고, 다음 명령에서 기록하고 알려 주는 데 그칩니다.
+7. **파일 편집 도구로 설정 파일을 고치는 경로**: 훅은 셸 명령(Bash, PowerShell)만 지켜봅니다. 자기 보호는 셸 명령이 `config.json`이나 `state.json`을 쓰거나 지우기 전에 묻지만, Claude가 편집 도구(Write, Edit)로 `config.json`의 모드를 `off`로 바꾸면 그 순간에는 막지 못하고, 다음 명령에서 기록하고 알려 주는 데 그칩니다.
 
-또한 **설치 명령(`npm install` 등)을 가로채는 기능은 다음 버전에서 제공할 예정입니다.** 지금은 설치 전에 `check-package`와 `check-repo`를 직접 실행해야 도움이 됩니다.
+또한 **설치 명령 가로채기는 명령 글자만 봅니다.** 패키지 이름을 내장 목록(`check-package`가 쓰는 것과 같은 목록)으로 판정하고 온라인 조회는 하지 않으므로, 목록에 없는 악성 패키지나 정상처럼 보이는 이름 뒤의 해로운 설치 스크립트는 통과할 수 있습니다. 삭제 보호와 실행 보호도 마찬가지로, 내가 실행을 허락한 스크립트가 하는 일은 명령줄에 나타나지 않을 수 있습니다. 설치 전에 `check-repo`를 직접 실행하거나, `online_lookup`을 켜고 `check-package`를 쓰면 더 멀리 확인할 수 있습니다.
 
 "안전(이상 징후 없음)" 판정과 "차단 없음"은 안전 보장이 아닙니다. 의심스러우면 파일을 열지 말고 격리하세요.
 
@@ -121,7 +130,7 @@ Claude Code 입력창에 차례로 입력합니다.
 
 항상 빠져나갈 길이 있습니다.
 
-1. **훅이 명령을 차단하고 안내문을 보여 준 경우**: 안내문대로 하세요. 커밋 보호라면 `config.json`의 `commit_guard`를 `"warn"`(경고만) 또는 `"off"`(끔)로 바꿉니다. 다음 명령부터 반영됩니다. 값이 정말 비밀이 아닌지 먼저 확인하세요. 이 변경은 Claude에게 맡기지 말고 직접 하세요. 보호를 끄는 결정은 본인이 합니다.
+1. **훅이 명령을 차단하고 안내문을 보여 준 경우**: 안내문대로 하세요. `config.json`에서 해당 모드를 `"warn"`(경고만) 또는 `"off"`(끔)로 바꿉니다. 커밋 보호는 `commit_guard`, 삭제 보호는 `delete_guard`, 실행 보호와 설치 명령 가로채기는 `exec_guard`입니다. 다음 명령부터 반영됩니다. 먼저 정말 안전한지 확인하세요. 값이 비밀이 아닌지, 지우려는 파일이 정말 지워도 되는 것인지, 실행하려는 패키지나 파일이 내가 의도한 것인지 봅니다. 이 변경은 Claude에게 맡기지 말고 직접 하세요. 보호를 끄는 결정은 본인이 합니다. 훅이 **먼저 묻기만** 한 경우에는 아무것도 바꿀 필요 없이 승인하거나 거절하면 됩니다. 내가 내 터미널에 직접 입력한 명령은 훅을 거치지 않습니다.
 2. **모든 명령이 `failed; blocking because onFailure is "block"` 또는 `timed out; blocking because onFailure is "block"` 문구로 막히는 경우**: 훅 프로그램 자체가 아예 뜨지 못하는 상태입니다(백신이 훅 파일을 격리했거나 파일이 손상된 경우). 안내문을 띄울 수조차 없어서 이 문구만 보입니다. 오류문에 `${CLAUDE_PLUGIN_ROOT}` 가 그대로 보일 수 있는데, 이는 훅이 고장 났다는 표시일 뿐 경로를 고쳐야 한다는 뜻이 아닙니다. Claude가 해결책을 모를 수 있으니 **직접** Claude Code 입력창에 아래를 입력하세요. 슬래시 명령은 훅을 거치지 않으므로 이 상태에서도 동작합니다.
 
    ```
@@ -141,12 +150,14 @@ Claude Code 입력창에 차례로 입력합니다.
 
 | 키 | 뜻 |
 |---|---|
-| `protected_emails` | 지켜야 할 내 이메일 주소 목록 |
-| `allow_hosts` | 데이터를 보내도 되는 호스트(정확히 일치하거나 `*.`로 시작하는 하위 도메인) |
-| `watch_dirs` | 내려받은 파일을 감시할 폴더(기본: 다운로드 폴더) |
-| `commit_guard` | 커밋 보호 모드: `block`(기본), `warn`, `off`. 지금 실제로 쓰이는 모드 키입니다. |
-| `egress_guard`, `delete_guard`, `exec_guard` | 이후 보호(H2~H4)의 모드. 지금은 바꿔도 달라지는 것이 없습니다. |
-| `selfprotect_guard` | 자기 보호 모드 |
+| `protected_emails` | 지켜야 할 내 이메일 주소 목록. 다음 버전의 외부 송신 보호(H2)가 쓰는 값이라 **지금은 효과가 없습니다** |
+| `allow_hosts` | 데이터를 보내도 되는 호스트(정확히 일치하거나 `*.`로 시작하는 하위 도메인). 역시 H2용이라 **지금은 효과가 없습니다** |
+| `watch_dirs` | 내려받은 파일을 감시할 폴더(기본: 다운로드 폴더). 삭제 보호와 실행 보호가 씁니다. |
+| `commit_guard` | 커밋 보호(H1) 모드: `block`(기본), `warn`, `off` |
+| `delete_guard` | 삭제 보호(H3) 모드, 값은 같습니다(기본 `block`) |
+| `exec_guard` | 실행 보호와 설치 명령 가로채기(H4) 모드, 값은 같습니다(기본 `block`) |
+| `selfprotect_guard` | 자기 보호(HX) 모드, 값은 같습니다. `block`이면 명령을 멈추는 대신 먼저 묻습니다. |
+| `egress_guard` | 외부 송신 보호(H2) 모드. **아직 구현되지 않아서 바꿔도 달라지는 것이 없습니다.** |
 | `online_lookup` | `true`로 두면 "개인정보"에 적은 OSV 조회를 켭니다(기본 꺼짐) |
 | `lang` | 출력 언어, `en` 또는 `ko`("언어" 참고) |
 
@@ -154,7 +165,7 @@ Claude Code 입력창에 차례로 입력합니다.
 
 ## 격리함
 
-`%USERPROFILE%\.pcguard\quarantine\`. `quarantine`은 파일을 날짜 폴더로 옮기고 이름 끝에 `.quarantined`를 붙여서 더블클릭해도 실행되지 않게 합니다. 가능하면 출처 표시(Mark of the Web)도 보존합니다. 같은 폴더의 `ledger.jsonl`에 옮긴 기록이 남아 원래 자리로 되돌릴 수 있습니다. 원래 자리에 같은 이름의 파일이 있으면 덮어쓰지 않습니다.
+`%USERPROFILE%\.pcguard\quarantine\`. `quarantine`은 파일을 날짜 폴더로 옮기고 이름 끝에 `.quarantined`를 붙여서 더블클릭해도 실행되지 않게 합니다. 가능하면 출처 표시(Mark of the Web)도 보존합니다. 같은 폴더의 `ledger.jsonl`에 옮긴 기록이 남아 원래 자리로 되돌릴 수 있습니다. 원래 자리에 같은 이름의 파일이 있으면 덮어쓰지 않습니다. 격리한 파일이 나중에 위험 판정을 받으면 `quarantine delete`로 승낙 뒤 영구 삭제할 수 있고, ledger 기록은 삭제 표시와 함께 남습니다.
 
 ## 제거와 정리
 

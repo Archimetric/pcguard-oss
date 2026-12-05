@@ -34,7 +34,7 @@ Results use four verdicts:
 Type these in the Claude Code input box:
 
 ```
-/plugin marketplace add junsu0505-art/pcguard-oss#v1.1.1
+/plugin marketplace add junsu0505-art/pcguard-oss#v1.2.0
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
@@ -60,7 +60,7 @@ Keeping automatic updates off and installing a pinned version tag (as above) is 
 | `/pcguard-oss:check-link` | Analyses a link, or every link in a paragraph (up to 50), as text only, with no connection. |
 | `/pcguard-oss:check-repo` | Checks a downloaded repository folder before you install or run anything: auto-run spots, risky code patterns, hidden executables, suspicious package names, addresses outside the official registries. |
 | `/pcguard-oss:check-package` | Checks an npm, PyPI or Composer package name (and version) against built-in lists: known malicious packages, look-alike names, mixed-alphabet names. It never downloads the package. |
-| `/pcguard-oss:quarantine` | **Moves** a suspicious file into a quarantine folder (adds `.quarantined`, keeps a ledger) and can restore it. It never deletes. |
+| `/pcguard-oss:quarantine` | **Moves** a suspicious file into a quarantine folder (adds `.quarantined`, keeps a ledger) and can restore it. The one exception: a file that is judged **dangerous** right then is offered for deletion instead, and it is deleted only after you say yes. |
 | `/pcguard-oss:setup` | Checks your environment, creates the settings file with your approval and self-tests the hook. Run it once after installing. |
 | `/pcguard-oss:explain` | Explains a rule ID from a result (for example `F-EXT-01`, `L-USR-01`): meaning, kind of situation, sources and how to check it safely yourself. |
 | `/pcguard-oss:stats` | Summarises your own usage as numbers and records "false alarm", "missed" or "helpful" feedback. |
@@ -76,9 +76,12 @@ Keeping automatic updates off and installing a pinned version tag (as above) is 
 | Package-name check | `check-package` | Native | 2026-12-03 |
 | Online advisory lookup (off by default) | `check-repo`, `check-package`, config `online_lookup` | Adapter | 2026-12-03 |
 | Quarantine and restore | `quarantine` | Native | 2026-12-03 |
-| Environment check, settings file, hook self-test | `setup` | Native | 2026-11-12 |
+| Environment check, settings file, hook self-test | `setup` | Native | 2026-12-04 |
 | Usage numbers and feedback | `stats` | Native | 2026-12-03 |
-| Commit protection (H1) and self-test marker | PreToolUse hook | Native | 2026-12-03 |
+| Commit protection (H1) and self-test marker | PreToolUse hook | Native | 2026-12-04 |
+| Delete protection (H3) | PreToolUse hook | Native | 2026-12-04 |
+| Run protection and install-command interception (H4) | PreToolUse hook | Native | 2026-12-04 |
+| Self-protection (HX-03) | PreToolUse hook | Native | 2026-12-04 |
 | Rule explanations | `explain` | Instruction-only | 2026-12-03 |
 | Plain-language explanation of results | every skill | Instruction-only | 2026-12-03 |
 
@@ -97,9 +100,15 @@ A hook looks at a command just before Claude Code runs it. If it is risky it sto
 On now:
 
 - **Commit protection (H1)** before `git add`, `git commit` and `git push`: it blocks files such as `.claude/settings.local.json`, `.env` files, certificates and keys (`*.pem`, `*.key`, `id_rsa*`), and changes that contain something shaped like a secret (API key, token, private key). It reports only the pattern name, a count and file names, never the value.
+- **Delete protection (H3, `delete_guard`)**: before a delete command (`rm`, `del`, `rmdir`, `Remove-Item`, `git clean` and similar). Regenerable things pass: anything under the temp folder, and cache or build folders (`node_modules`, `__pycache__`, `.pytest_cache`, `.venv`, `dist`, `build`, `.next` and similar) that sit directly inside a project folder. Anything else inside a git repository or project folder (one with `.git`, `package.json`, `pyproject.toml` and similar), wherever it is, **asks** you first and suggests `quarantine`, which moves a file so it can be put back. Outside projects (Documents, Desktop, Downloads, ...) it is blocked and you are pointed to `quarantine`. Files in the quarantine folder, and a few named files that the file engine judges **dangerous** right then, may be deleted: there is no reason to keep malware. If the tool cannot work out which path a command would delete, it blocks.
+- **Run protection (H4, `exec_guard`)**: running or opening a file that sits directly in a watch folder (default: Downloads), or a file in the quarantine folder, is blocked. Running `python` or `node` inside a project folder under a watch folder **asks** you, and so does a run command whose target is a variable the hook cannot resolve. `Unblock-File`, or removing the `Zone.Identifier` stream, is blocked, and the message explains the download-origin mark (Mark of the Web): the label Windows puts on files that came from the internet, which is what lets Windows warn you before you open them.
+- **Install-command interception (also `exec_guard`)**: before `npm install` / `npm i` / `npm add`, `pnpm add`, `yarn add`, `npx`, `pip` / `pip3 install`, `python -m pip install`, `py -m pip install` and `composer require`. Each package name is judged with the same built-in lists as `check-package`: a known malicious name is **blocked**, a look-alike or typo name, or a name the lists cannot judge, **asks**, and a normal name passes. The hook never looks anything up online. An install with no name (`npm install`, `npm ci`, `pip install -r`, `pip install .`, `composer install`, ...) asks and suggests running `check-repo` on the folder first. An install from a local file, a URL or a git address asks too, because the source is outside the registry. The usage log gets only the verdict and a count, never package names, versions or paths. Not watched yet: `npm update`, `uv pip`, `pipx`, `poetry add`, `bun add` and `conda install`; check those packages with `check-package` yourself.
+- **Self-protection (HX, `selfprotect_guard`)**: if Claude tries, through a shell command, to write or delete `%USERPROFILE%\.pcguard\config.json` or `state.json`, or to run `claude plugin disable` or `claude plugin uninstall`, it **asks** you first. With the default `block`, this guard asks rather than stopping. It never blocks you from changing the file yourself, so the way out stays open.
 - **Self-test marker**: when `setup` tests the hook it sends a command containing the marker `PCGUARD-SELFTEST` and the hook blocks it on purpose. That block is normal and proves protection works.
 
-Guards for outbound data (H2), deleting (H3) and running downloaded files (H4) come in a later version. They are not active now.
+The guard for outbound data (H2, `egress_guard`) is not implemented yet and comes in a later version. It is not active now, and changing its value has no effect yet.
+
+"Asks" means Claude Code shows a permission prompt and the command runs only if you approve it. The hook watches shell commands only (Bash and PowerShell).
 
 ## What it cannot stop
 
@@ -111,9 +120,9 @@ This tool does **not replace Windows Security (Microsoft Defender)**. Use both. 
 4. **Endless obfuscation variants.** There are unlimited ways to hide the same thing; the tool catches only the shapes it knows.
 5. **Behaviour that only appears when something runs.** This is static inspection. A file that is harmful only when executed can come out as "Safe (no signs of a problem)".
 6. **A hook that cannot start at all.** Missing file or time-out is blocked by the escape wiring described below, but if a group policy blocks PowerShell itself the protection may not run. The self-test in `setup` shows "not protected" loudly when it fails.
-7. **Editing the settings file with a file-edit tool.** The hook watches shell commands only (Bash, PowerShell). If Claude switches a mode to `off` in `config.json` with an edit tool, nothing blocks it at that moment; it is recorded and reported at the next command.
+7. **Editing the settings file with a file-edit tool.** The hook watches shell commands only (Bash, PowerShell). Self-protection asks before a shell command writes or deletes `config.json` or `state.json`, but if Claude switches a mode to `off` in `config.json` with an edit tool (Write or Edit), nothing blocks it at that moment; it is recorded and reported at the next command.
 
-Also: **intercepting install commands (`npm install` and similar) is planned for the next version.** For now `check-package` and `check-repo` help only if you run them yourself before installing.
+Also: **install-command interception sees only the command text.** It judges each package name against the built-in lists (the same ones `check-package` uses) and never does an online lookup, so a malicious package that is not on the lists can pass, and so can a harmful install script behind a normal-looking name. The same is true of delete and run protection: a script you let run can do things its command line does not show. Running `check-repo` yourself before installing, or `check-package` with `online_lookup` switched on, goes further.
 
 "Safe (no signs of a problem)" and "not blocked" are never a guarantee. If in doubt, do not open the file; quarantine it.
 
@@ -121,7 +130,7 @@ Also: **intercepting install commands (`npm install` and similar) is planned for
 
 There is always a way out.
 
-1. **The hook blocked a command and showed a message**: follow it. For commit protection, set `commit_guard` in `config.json` to `"warn"` (warn only) or `"off"`; it applies from the next command. First make sure the value really is not a secret. Make this change yourself rather than asking Claude: turning protection off is your decision.
+1. **The hook blocked a command and showed a message**: follow it. Set the matching mode in `config.json` to `"warn"` (warn only) or `"off"`: `commit_guard` for commit protection, `delete_guard` for delete protection, `exec_guard` for run protection and install-command interception. It applies from the next command. First make sure the thing really is safe: that the value is not a secret, that the file is really one you want deleted, that the package or file really is what you meant to run. Make this change yourself rather than asking Claude: turning protection off is your decision. When the hook only **asks**, you do not need to change anything: approve or refuse the prompt. A command you type yourself in your own terminal does not go through the hook.
 2. **Every command is blocked with `failed; blocking because onFailure is "block"` or `timed out; blocking because onFailure is "block"`**: the hook program cannot start at all (an antivirus may have quarantined the hook file, or it is damaged). It cannot even show a message, so you only see that sentence. The error text may show `${CLAUDE_PLUGIN_ROOT}` unexpanded; that is just a sign the hook is broken, not a path to fix. Claude may not know the fix, so **type this yourself** in the Claude Code input box. Slash commands do not go through the hook, so it works even now:
 
    ```
@@ -141,12 +150,14 @@ Location: `%USERPROFILE%\.pcguard\config.json` (created by `setup`, not part of 
 
 | Key | Meaning |
 |---|---|
-| `protected_emails` | Your e-mail addresses to protect |
-| `allow_hosts` | Hosts that may receive data (exact name or a `*.` sub-domain) |
-| `watch_dirs` | Folders to watch for downloaded files (default: Downloads) |
-| `commit_guard` | Commit protection mode: `block` (default), `warn` or `off`. The mode key in use today. |
-| `egress_guard`, `delete_guard`, `exec_guard` | Modes for the later guards (H2 to H4); changing them has no effect yet |
-| `selfprotect_guard` | Self-protection mode |
+| `protected_emails` | Your e-mail addresses to protect. Used by outbound-send protection (H2), which comes in a later version, so **it has no effect yet** |
+| `allow_hosts` | Hosts that may receive data (exact name or a `*.` sub-domain). Also for H2, **no effect yet** |
+| `watch_dirs` | Folders to watch for downloaded files (default: Downloads); delete and run protection use them |
+| `commit_guard` | Commit protection (H1) mode: `block` (default), `warn` or `off` |
+| `delete_guard` | Delete protection (H3) mode, same values (default `block`) |
+| `exec_guard` | Run protection and install-command interception (H4) mode, same values (default `block`) |
+| `selfprotect_guard` | Self-protection (HX) mode, same values. With `block` it asks you first instead of stopping the command. |
+| `egress_guard` | Outbound-send protection (H2) mode. **Not implemented yet, so changing it has no effect.** |
 | `online_lookup` | `true` turns on the OSV lookup described under "Privacy" (default off) |
 | `lang` | Output language, `en` or `ko` (see "Language") |
 
@@ -154,7 +165,7 @@ A mode change applies from the next command. If a protection is `off`, `setup` a
 
 ## Quarantine folder
 
-`%USERPROFILE%\.pcguard\quarantine\`. `quarantine` moves the file into a dated folder and adds `.quarantined` to its name so a double-click does not run it. It keeps the download-origin mark (Mark of the Web) when it can. A `ledger.jsonl` in the same folder records every move so the file can be put back. It never overwrites a file at the original place.
+`%USERPROFILE%\.pcguard\quarantine\`. `quarantine` moves the file into a dated folder and adds `.quarantined` to its name so a double-click does not run it. It keeps the download-origin mark (Mark of the Web) when it can. A `ledger.jsonl` in the same folder records every move so the file can be put back. It never overwrites a file at the original place. If a quarantined file is later judged dangerous, `quarantine delete` can remove it permanently after you agree; its ledger line stays, marked as deleted.
 
 ## Uninstall and clean-up
 

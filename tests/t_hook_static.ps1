@@ -92,17 +92,78 @@ Invoke-Case 'wire: a guard.ps1 with a syntax error makes the wrapper exit non-ze
     Assert-True ($r.Code -ne 0) 'non-zero exit on a parse error'
 }
 
-Invoke-Case 'guard.ps1: single file, no dot-sourcing of files, no module import, no engine dependency, no second PowerShell' {
+# guard.ps1 code with single-quoted string literals and comments removed. v1.1 (H3/H4/HX-03) names verbs such
+# as Start-Process, powershell and pwsh as data in single-quoted lists and in comments; only code may not use them.
+function Get-GuardCodeOnly {
+    param([string]$Src)
+    $s = $Src.Replace('"''"', '""')
+    $s = [regex]::Replace($s, "'(?:[^']|'')*'", "''")
+    $s = [regex]::Replace($s, '(?m)^\s*#.*$', '')
+    $s = [regex]::Replace($s, '(?m)\s#\s.*$', '')
+    return $s
+}
+
+Invoke-Case 'guard.ps1: the only dot-sources are engine\repo\repo.ps1 (install check) and engine\file\file.ps1 (H3-03), each inside its own function; no module import, no second PowerShell' {
     $src = Read-Utf8Text $guardPath
-    Assert-True (-not [regex]::IsMatch($src, '(?m)^\s*\.\s+([''"(]|\$PSScriptRoot|\$script:|\$env:)')) 'no dot-source of a file (scriptblock dot-calls are fine)'
-    Assert-True (-not [regex]::IsMatch($src, '(?i)Import-Module|Add-Type|engine\\|engine/')) 'no module import, Add-Type or engine path'
-    # the only mention of shell names is the list of wrapper commands that H1 looks into (bash -c, powershell -Command ...)
-    $withoutWrapperList = [regex]::Replace($src, '(?m)^.*-contains \$leaf\)\) \{\s*$', '')
-    Assert-True (-not [regex]::IsMatch($withoutWrapperList, '(?i)Start-Process|powershell\.exe|pwsh')) 'no PowerShell restart'
+    # Every dot-call: the three Split-Command / Scan-DiffText scriptblocks, plus exactly two files:
+    # $enginePath (H4-03 install check) and $fileEnginePath (H3-03 danger exception, 2026-12-04).
+    $dots = @([regex]::Matches($src, '(?m)^\s*\.\s+(\S+)') | ForEach-Object { $_.Groups[1].Value })
+    $files = @($dots | Where-Object { @('$endTok', '$endSeg', '$flush') -notcontains $_ })
+    Assert-Equal 2 $files.Count 'exactly two dot-sources of a file'
+    Assert-Equal '$enginePath|$fileEnginePath' (($files | Sort-Object) -join '|') 'the dot-sourced files are $enginePath and $fileEnginePath'
+    $fn = [regex]::Match($src, '(?s)\nfunction Invoke-InstallJudge \{.*?\r?\n\}')
+    Assert-True $fn.Success 'Invoke-InstallJudge is defined'
+    Assert-True ([regex]::IsMatch($fn.Value, '(?m)^\s*\.\s+\$enginePath\s*$')) 'the dot-source sits inside Invoke-InstallJudge'
+    Assert-True ([regex]::IsMatch($fn.Value, '\$enginePath\s*=\s*\[System\.IO\.Path\]::GetFullPath\(\[System\.IO\.Path\]::Combine\(\$script:GuardDir,\s*''\.\.\\engine\\repo\\repo\.ps1''\)\)')) '$enginePath is engine\repo\repo.ps1 next to hooks\'
+    $ffn = [regex]::Match($src, '(?s)\nfunction Invoke-FileJudge \{.*?\r?\n\}')
+    Assert-True $ffn.Success 'Invoke-FileJudge is defined'
+    Assert-True ([regex]::IsMatch($ffn.Value, '(?m)^\s*\.\s+\$fileEnginePath\s*$')) 'the file-engine dot-source sits inside Invoke-FileJudge'
+    Assert-True ([regex]::IsMatch($ffn.Value, '\$fileEnginePath\s*=\s*\[System\.IO\.Path\]::GetFullPath\(\[System\.IO\.Path\]::Combine\(\$script:GuardDir,\s*''\.\.\\engine\\file\\file\.ps1''\)\)')) '$fileEnginePath is engine\file\file.ps1 next to hooks\'
+    $fcalls = @([regex]::Matches($src, '(?m)^[^#\r\n]*Invoke-PcgFileCheck\s+-[^\r\n]*'))
+    Assert-Equal 1 $fcalls.Count 'exactly one call of Invoke-PcgFileCheck'
+    Assert-True ($ffn.Value.Contains($fcalls[0].Value.Trim())) 'and it sits inside Invoke-FileJudge'
+    $engineRefs = @([regex]::Matches($src, '(?i)engine[\\/][^''"\s)]*') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    Assert-True (@($engineRefs | Where-Object { $_ -notmatch '^(?i)engine\\(repo(\\repo\.ps1|\\package\.ps1)?|file(\\file\.ps1)?),?$' }).Count -eq 0) 'no engine path other than engine\repo\repo.ps1 and engine\file\file.ps1 (and package.ps1 named in comments)'
+    Assert-True (-not [regex]::IsMatch($src, '(?i)Import-Module|Add-Type')) 'no module import or Add-Type'
+    $calls = @([regex]::Matches($src, '(?m)^[^#\r\n]*Invoke-PcgPackageCheck\s+-[^\r\n]*'))
+    Assert-Equal 1 $calls.Count 'exactly one call of Invoke-PcgPackageCheck'
+    Assert-True ([regex]::IsMatch($calls[0].Value, '-Online\s+\$false\s*$')) 'the only Invoke-PcgPackageCheck call passes -Online $false'
+    Assert-True ($fn.Value.Contains($calls[0].Value.Trim())) 'and it sits inside Invoke-InstallJudge'
+    Assert-True (-not [regex]::IsMatch($src, '(?i)online_lookup')) 'guard.ps1 never reads online_lookup'
+    # shell names appear only as data (lists of wrapper commands and launch verbs the hooks look into) and in comments
+    $code = Get-GuardCodeOnly $src
+    Assert-True (-not [regex]::IsMatch($code, '(?i)Start-Process|powershell\.exe|pwsh')) 'no PowerShell restart'
     Assert-True (-not [regex]::IsMatch($src, '(?i)Process\]::Start\(\$psi\)') -or ([regex]::Matches($src, '(?i)Process\]::Start\(\$psi\)').Count -eq 1)) 'only one process start (git)'
     Assert-True (-not [regex]::IsMatch($src, '(?m)^\s*exit\s+2\b|\bexit\s+2\s*$')) 'no exit 2'
     Assert-True ($src.Contains('PSModulePath')) 'resets PSModulePath'
     Assert-True ($src.Contains('''Machine''')) 'from the Machine value'
+}
+
+Invoke-Case 'guard.ps1 v1.1: no process start other than git, no network API, no dynamic code execution' {
+    $src = Read-Utf8Text $guardPath
+    $code = Get-GuardCodeOnly $src
+    Assert-Equal 1 ([regex]::Matches($src, '(?i)Process\]::Start\(').Count) 'exactly one Process.Start (Invoke-GitProc)'
+    $gitFn = [regex]::Match($src, '(?s)function Invoke-GitProc \{.*?\r?\n\}')
+    Assert-True ($gitFn.Success -and $gitFn.Value.Contains('Process]::Start($psi)') -and $gitFn.Value.Contains('Resolve-GitExe')) 'the one process start is the git helper, and it starts the resolved git.exe'
+    foreach ($bad in @('Start-Process', 'Start-Job', 'Invoke-Expression', 'Invoke-Item', 'Invoke-Command', 'UseShellExecute\s*=\s*\$true', '-ComObject', '\.Start\(\)', 'Diagnostics\.Process\]::Start\(\s*[''"]', '\biex\b', '\bsaps\b')) {
+        Assert-True (-not [regex]::IsMatch($code, '(?i)' + $bad)) ('no ' + $bad + ' in code')
+    }
+    Assert-True (-not [regex]::IsMatch($code, '(?m)&\s*[''"]')) 'no call of a quoted command path'
+    foreach ($net in @('Net\.WebClient', 'WebRequest', 'Invoke-RestMethod', 'HttpClient', 'Net\.Sockets', 'TcpClient', 'UdpClient', 'Dns\]::', 'DownloadString', 'DownloadFile', 'UploadString', 'UploadFile', 'System\.Net\.')) {
+        Assert-True (-not [regex]::IsMatch($src, '(?i)' + $net)) ('no network API ' + $net)
+    }
+}
+
+Invoke-Case 'guard.ps1 v1.1: module table rows H1, H3, H4, HX keep the format setup-check reads' {
+    $src = Read-Utf8Text $guardPath
+    $block = [regex]::Match($src, '(?s)\$script:Modules\s*=\s*@\((.*?)\r?\n\)')
+    Assert-True $block.Success 'module table found'
+    $hooks = @([regex]::Matches($block.Groups[1].Value, "Hook\s*=\s*'(H[0-9X])'") | ForEach-Object { $_.Groups[1].Value })
+    Assert-Equal 'H1|H3|H4|HX' ($hooks -join '|') 'rows in order'
+    foreach ($fn in @('Invoke-ModuleH1', 'Invoke-ModuleH3', 'Invoke-ModuleH4', 'Invoke-ModuleHX')) {
+        Assert-True ($block.Groups[1].Value.Contains($fn)) ('row calls ' + $fn)
+        Assert-True ([regex]::IsMatch($src, '(?m)^function ' + $fn + ' \{')) ($fn + ' is defined')
+    }
 }
 
 Invoke-Case 'guard.ps1: the first statement after the preamble resets PSModulePath' {
@@ -154,9 +215,20 @@ Invoke-Case 'messages.json: UTF-8 without BOM, valid JSON, every key the guard r
     $enc = New-Object System.Text.UTF8Encoding($false, $true)
     $text = $enc.GetString([System.IO.File]::ReadAllBytes($messagesPath))
     $m = $text | ConvertFrom-Json
-    foreach ($k in @('block_prefix', 'warn_prefix', 'escape', 'more_suffix', 'action_add', 'action_commit', 'action_push', 'h1_name', 'h1_content', 'h1_limit', 'h1_rules_error', 'fatal_deny', 'fatal_warn', 'off_reminder', 'selftest')) {
+    $v11Keys = @('verb_direct', 'h3_delete', 'h3_unresolved', 'h3_project_ask', 'h4_exec', 'h4_project_ask', 'h4_motw', 'hx_config_ask', 'hx_plugin_ask', 'fatal_deny_delete', 'fatal_deny_exec', 'fatal_ask_self',
+        'h4_install', 'h4_v_danger', 'h4_v_caution', 'h4_v_unknown', 'h4_v_safe', 'h4_install_nameless', 'h4_install_offreg', 'h4_install_many', 'h4_install_unparsed', 'h4_install_noengine', 'h4_install_timeout',
+        'h3_danger_pass', 'h4_unresolved_ask')
+    foreach ($k in (@('block_prefix', 'warn_prefix', 'escape', 'more_suffix', 'action_add', 'action_commit', 'action_push', 'h1_name', 'h1_content', 'h1_limit', 'h1_rules_error', 'fatal_deny', 'fatal_warn', 'off_reminder', 'selftest') + $v11Keys)) {
         Assert-True (-not [string]::IsNullOrEmpty([string]$m.$k)) ('key ' + $k)
     }
+    $guardSrc = Read-Utf8Text $guardPath
+    foreach ($k in $v11Keys) { Assert-True ([regex]::IsMatch($guardSrc, '(?m)^\s+' + $k + '\s*=\s*''')) ('ASCII fallback for ' + $k) }
+    foreach ($k in @('h3_delete', 'h3_unresolved', 'h3_project_ask', 'h3_danger_pass')) { Assert-True (([string]$m.$k).Contains('/pcguard-oss:quarantine')) ($k + ' points to the quarantine skill') }
+    foreach ($k in @('h4_exec', 'h4_motw', 'h4_unresolved_ask')) { Assert-True (([string]$m.$k).Contains('/pcguard-oss:check-file')) ($k + ' suggests check-file') }
+    Assert-True (([string]$m.h3_danger_pass).Contains('H3-03') -and ([string]$m.h3_danger_pass).Contains('{rules}') -and ([string]$m.h3_danger_pass).Contains('{n}')) 'h3_danger_pass names H3-03 and has the {n} / {rules} slots'
+    Assert-True (([string]$m.h4_unresolved_ask).Contains('H4-01') -and ([string]$m.h4_unresolved_ask).Contains('{verbs}')) 'h4_unresolved_ask names H4-01 and has the {verbs} slot'
+    Assert-True (([string]$m.h4_motw).Contains('Zone.Identifier')) 'h4_motw explains the Zone.Identifier mark'
+    foreach ($k in @('h3_delete', 'h3_unresolved', 'h3_project_ask', 'h4_exec', 'h4_project_ask', 'h4_motw')) { Assert-True (([string]$m.$k).Contains('{verbs}')) ($k + ' has the {verbs} slot') }
     Assert-True (([string]$m.escape).Contains('/plugin disable pcguard-oss')) 'escape text has /plugin disable pcguard-oss'
     Assert-True (([string]$m.escape).Contains('{key}')) 'escape text has the {key} slot'
     Assert-True (([string]$m.escape).Contains('warn') -and ([string]$m.escape).Contains('off')) 'escape text names warn and off'

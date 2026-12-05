@@ -1,24 +1,38 @@
-# quarantine.ps1 - move a suspicious file into the quarantine box and bring it back
-# (Windows PowerShell 5.1). Nothing is ever deleted: files are only moved.
+# quarantine.ps1 - move a suspicious file into the quarantine box and bring it back,
+# or delete ONE file that the file engine judges dangerous (Windows PowerShell 5.1).
+# move, restore and list never delete anything. Only "delete" removes a file, and
+# only after the file engine (the same Invoke-PcgFileCheck that check-file uses,
+# no network) judged that very file "danger" in this run (03-features QA-03).
 #
 #   quarantine.ps1 -Action move -Path "<file>" [-Reason "<rule_id,rule_id>|student_request"]
 #   quarantine.ps1 -Action restore -Id "<quarantine file name or first 8+ hex of sha256>"
 #   quarantine.ps1 -Action list
+#   quarantine.ps1 -Action delete -Path "<one file>" [-CheckOnly]
+#   quarantine.ps1 -Action delete -Id "<quarantine file name or first 8+ hex of sha256>" [-CheckOnly]
+#     -CheckOnly: judge and report (result "checked"), never delete, no ledger or event line.
 #
 # stdout is one JSON line (UTF-8 without BOM):
-#   { schema_version, tool, action, result, stop_reason, entry, [entries], motw_preserved }
-#   result: moved | restored | listed | stopped   (error: result "error" + error_kind)
+#   { schema_version, tool, action, result, stop_reason, entry, [entries], [check], motw_preserved }
+#   result: moved | restored | listed | deleted | checked | stopped   (error: result "error" + error_kind)
 #   stop_reason: null | target_exists | original_exists | not_found | not_a_file |
-#                is_quarantined | ambiguous_id
+#                is_quarantined | ambiguous_id | already_deleted | not_single_file |
+#                not_danger | changed_during_check
+#   entries: list only.
+#   check:   delete only. null when no check ran, otherwise
+#            { verdict, findings: [ { rule_id, severity, title } ], danger_rule_ids: [ ... ] }
+#   error_kind: internal | move_failed | ledger_write_failed | common_not_loaded |
+#               constrained_language | check_failed | delete_failed | deleted_unrecorded
 # Exit codes: 0 done (stopped included) / 1 usage error (one ASCII stderr line,
 # nothing on stdout) / 2 internal error (result "error" JSON on stdout).
 #
 # Layout under the state folder (PCGUARD_HOME or the profile .pcguard folder):
 #   quarantine\yyyyMMdd\<sha256 first 8>_<original name>.quarantined
-#   quarantine\ledger.jsonl   (append-only; the LAST row per quarantine_path is the state)
+#   quarantine\ledger.jsonl   (append-only; the LAST row per quarantine_path is the state;
+#                              a deleted item gets one more row with deleted_at / deleted_reason)
 #   logs\events.jsonl         (written by Write-PcgEvent; never gets paths or names)
 #
-# The file is only read (hashed) and moved. It is never opened, run or executed.
+# The file is only read (hashed, checked) and moved or deleted. It is never opened
+# by its program, run or executed. A deletion is permanent (no recycle bin).
 # This file must stay pure ASCII; Korean explanations live in SKILL.md.
 
 param(
@@ -26,6 +40,7 @@ param(
     [string]$Path,
     [string]$Reason,
     [string]$Id,
+    [switch]$CheckOnly,
     [Parameter(ValueFromRemainingArguments = $true)]$RemainingArgs
 )
 
@@ -50,7 +65,7 @@ function Write-QStderr {
 
 function Exit-QUsage {
     # One ASCII line on stderr, nothing on stdout, exit code 1.
-    Write-QStderr -Text 'usage: quarantine.ps1 -Action move -Path <file> [-Reason <rule_ids|student_request>] | -Action restore -Id <name-or-sha256-prefix> | -Action list'
+    Write-QStderr -Text 'usage: quarantine.ps1 -Action move -Path <file> [-Reason <rule_ids|student_request>] | -Action restore -Id <name-or-sha256-prefix> | -Action list | -Action delete (-Path <file> | -Id <name-or-sha256-prefix>) [-CheckOnly]'
     exit 1
 }
 
@@ -62,7 +77,9 @@ function New-QResult {
         $Entry,
         $Entries,
         [bool]$WithEntries,
-        $Motw
+        $Motw,
+        [bool]$WithCheck = $false,
+        $Check = $null
     )
     $o = [ordered]@{
         schema_version = '1'
@@ -73,8 +90,15 @@ function New-QResult {
         entry          = $Entry
     }
     if ($WithEntries) { $o['entries'] = @($Entries) }
+    if ($WithCheck) { $o['check'] = $Check }
     $o['motw_preserved'] = $Motw
     return $o
+}
+
+function New-QDeleteResult {
+    # Output of the delete action: always carries the check key (null when no check ran).
+    param([string]$Result, $StopReason, $Entry, $Check)
+    return (New-QResult -ActionName 'delete' -Result $Result -StopReason $StopReason -Entry $Entry -Entries @() -WithEntries $false -Motw $null -WithCheck $true -Check $Check)
 }
 
 function Write-QJson {
@@ -172,8 +196,10 @@ function Write-QMotw {
 # -------------------------------------------------------------------- ledger
 
 function New-QRow {
-    param($Ts, $OriginalPath, $QuarantinePath, $Sha256, $SizeBytes, $RowReason, $MotwText, $RestoredAt)
-    return [ordered]@{
+    # Every row carries all ten fields of 03-features 12.4 in table order;
+    # deleted_at / deleted_reason are null unless the row records a QA-03 deletion.
+    param($Ts, $OriginalPath, $QuarantinePath, $Sha256, $SizeBytes, $RowReason, $MotwText, $RestoredAt, $DeletedAt = $null, $DeletedReason = $null)
+    $row = [ordered]@{
         ts              = $Ts
         original_path   = $OriginalPath
         quarantine_path = $QuarantinePath
@@ -182,7 +208,30 @@ function New-QRow {
         reason          = $RowReason
         motw_text       = $MotwText
         restored_at     = $RestoredAt
+        deleted_at      = $DeletedAt
+        deleted_reason  = $null
     }
+    # Assigned after construction so a one-element list stays a list.
+    if ($null -ne $DeletedReason) { $row['deleted_reason'] = [string[]]@($DeletedReason) }
+    return $row
+}
+
+function Get-QDeletedReason {
+    # deleted_reason of a parsed ledger line: rule-id strings only, $null when absent.
+    param($Object)
+    $raw = Get-PcgField -Object $Object -Name 'deleted_reason'
+    if ($null -eq $raw) { return $null }
+    $ids = @()
+    foreach ($x in @($raw)) {
+        if (($x -is [string]) -and [regex]::IsMatch($x, $QRuleIdPattern)) { $ids += $x }
+    }
+    return , ([string[]]$ids)
+}
+
+function Test-QRowActive {
+    # A row whose file is still in the box: neither restored nor deleted.
+    param($Row)
+    return ([string]::IsNullOrEmpty([string]$Row['restored_at']) -and [string]::IsNullOrEmpty([string]$Row['deleted_at']))
 }
 
 function Get-QFieldText {
@@ -222,7 +271,8 @@ function Read-QLedger {
         }
         $row = New-QRow -Ts (Get-QFieldText -Object $obj -Name 'ts') -OriginalPath $orig -QuarantinePath $quar `
             -Sha256 $hash -SizeBytes $size -RowReason (Get-QFieldText -Object $obj -Name 'reason') `
-            -MotwText (Get-PcgField -Object $obj -Name 'motw_text') -RestoredAt (Get-QFieldText -Object $obj -Name 'restored_at')
+            -MotwText (Get-PcgField -Object $obj -Name 'motw_text') -RestoredAt (Get-QFieldText -Object $obj -Name 'restored_at') `
+            -DeletedAt (Get-QFieldText -Object $obj -Name 'deleted_at') -DeletedReason (Get-QDeletedReason -Object $obj)
         if (($null -ne $row['motw_text']) -and (-not ($row['motw_text'] -is [string]))) { $row['motw_text'] = $null }
         [void]$list.Add($row)
     }
@@ -373,17 +423,18 @@ function Invoke-QMove {
     return (New-QResult -ActionName 'move' -Result 'moved' -StopReason $null -Entry $row -Entries @() -WithEntries $false -Motw $motwPreserved)
 }
 
-function Invoke-QRestore {
-    param($RawId, [string]$HomeDir)
-    $qRoot = Join-Path $HomeDir 'quarantine'
-    $ledger = Join-Path $qRoot 'ledger.jsonl'
+function Find-QItem {
+    # Looks an Id up in the current ledger state (exact file name or full path
+    # first, then sha256 prefix). Returns @{ Row; Stop; Known }:
+    #   Row   the single item still in the box, or $null
+    #   Stop  $null | not_found | ambiguous_id | already_deleted
+    #   Known the matched row when exactly one row matched (for the stop output)
+    param($RawId, [string]$LedgerPath)
     $needle = Get-QText -Value $RawId
-    $notFound = New-QResult -ActionName 'restore' -Result 'stopped' -StopReason 'not_found' -Entry $null -Entries @() -WithEntries $false -Motw $null
-
-    $current = Get-QCurrent -Rows (Read-QLedger -LedgerPath $ledger)
+    $res = @{ Row = $null; Stop = 'not_found'; Known = $null }
+    $current = Get-QCurrent -Rows (Read-QLedger -LedgerPath $LedgerPath)
     $isHex = [regex]::IsMatch($needle, '^[0-9a-fA-F]{8,64}$')
 
-    # Exact file name (or full path) first, then sha256 prefix.
     $matches1 = @()
     foreach ($r in @($current)) {
         $qp = [string]$r['quarantine_path']
@@ -394,22 +445,43 @@ function Invoke-QRestore {
             if (([string]$r['sha256']).StartsWith($needle, [System.StringComparison]::OrdinalIgnoreCase)) { $matches1 += , $r }
         }
     }
-    if ($matches1.Count -eq 0) { return $notFound }
+    if ($matches1.Count -eq 0) { return $res }
+    if ($matches1.Count -eq 1) { $res.Known = $matches1[0] }
 
     $active = @()
+    $deleted = 0
     foreach ($r in $matches1) {
-        if ([string]::IsNullOrEmpty([string]$r['restored_at'])) { $active += , $r }
+        if (Test-QRowActive -Row $r) { $active += , $r }
+        elseif (-not [string]::IsNullOrEmpty([string]$r['deleted_at'])) { $deleted++ }
     }
     if ($active.Count -eq 0) {
-        $known = $null
-        if ($matches1.Count -eq 1) { $known = $matches1[0] }
-        return (New-QResult -ActionName 'restore' -Result 'stopped' -StopReason 'not_found' -Entry $known -Entries @() -WithEntries $false -Motw $null)
+        # Every match is gone from the box. Deleted wins over restored when all
+        # matches were deleted, so nobody tries to bring a deleted file back.
+        if ($deleted -eq $matches1.Count) { $res.Stop = 'already_deleted' }
+        return $res
     }
     if ($active.Count -gt 1) {
-        return (New-QResult -ActionName 'restore' -Result 'stopped' -StopReason 'ambiguous_id' -Entry $null -Entries @() -WithEntries $false -Motw $null)
+        $res.Stop = 'ambiguous_id'
+        $res.Known = $null
+        return $res
+    }
+    $res.Row = $active[0]
+    $res.Stop = $null
+    return $res
+}
+
+function Invoke-QRestore {
+    param($RawId, [string]$HomeDir)
+    $qRoot = Join-Path $HomeDir 'quarantine'
+    $ledger = Join-Path $qRoot 'ledger.jsonl'
+    $notFound = New-QResult -ActionName 'restore' -Result 'stopped' -StopReason 'not_found' -Entry $null -Entries @() -WithEntries $false -Motw $null
+
+    $found = Find-QItem -RawId $RawId -LedgerPath $ledger
+    if ($null -ne $found.Stop) {
+        return (New-QResult -ActionName 'restore' -Result 'stopped' -StopReason $found.Stop -Entry $found.Known -Entries @() -WithEntries $false -Motw $null)
     }
 
-    $row = $active[0]
+    $row = $found.Row
     $qfile = [string]$row['quarantine_path']
     $orig = [string]$row['original_path']
     # A ledger row that points outside the box (or to a relative target) is not trusted.
@@ -467,9 +539,176 @@ function Invoke-QList {
     $current = Get-QCurrent -Rows (Read-QLedger -LedgerPath $ledger)
     $items = @()
     foreach ($r in @($current)) {
-        if ([string]::IsNullOrEmpty([string]$r['restored_at'])) { $items += , $r }
+        # Restored and deleted items are no longer in the box.
+        if (Test-QRowActive -Row $r) { $items += , $r }
     }
     return (New-QResult -ActionName 'list' -Result 'listed' -StopReason $null -Entry $null -Entries $items -WithEntries $true -Motw $null)
+}
+
+# ------------------------------------------------------------------ delete (QA-03)
+
+function Test-QWildcard {
+    # True when the path text holds a wildcard character (* or ?).
+    param([string]$Text)
+    return (($Text.IndexOf([char]42) -ge 0) -or ($Text.IndexOf([char]63) -ge 0))
+}
+
+function Get-QCheckSummary {
+    # The part of a FileVerdict the delete action reports: verdict, rule ids with
+    # severity and title (rule text, never evidence), and the danger rule ids.
+    param($Verdict)
+    $findings = @()
+    $danger = @()
+    foreach ($f in @($Verdict['findings'])) {
+        if ($null -eq $f) { continue }
+        $id = [string](Get-PcgField -Object $f -Name 'rule_id')
+        $sev = [string](Get-PcgField -Object $f -Name 'severity')
+        $findings += , ([ordered]@{
+            rule_id  = $id
+            severity = $sev
+            title    = [string](Get-PcgField -Object $f -Name 'title')
+        })
+        if (($sev -ceq 'danger') -and [regex]::IsMatch($id, $QRuleIdPattern) -and ($danger -cnotcontains $id)) { $danger += $id }
+    }
+    $o = [ordered]@{
+        verdict         = [string]$Verdict['verdict']
+        findings        = $findings
+        danger_rule_ids = $null
+    }
+    $o['danger_rule_ids'] = [string[]]$danger
+    return $o
+}
+
+function Remove-QCheckedFile {
+    # Checks the file with the file engine and deletes it only when the verdict
+    # is danger. Returns @{ Deleted; Stop; Check }. Throws check_failed or
+    # delete_failed (nothing deleted, or the deletion could not be confirmed).
+    # -CheckOnly: judge and report, never delete (Stop stays $null).
+    param([string]$FilePath, [bool]$CheckOnly = $false)
+    $v = $null
+    try { $v = Invoke-PcgFileCheck -Path $FilePath } catch { throw 'check_failed' }
+    if ($null -eq $v) { throw 'check_failed' }
+    $check = Get-QCheckSummary -Verdict $v
+    $res = @{ Deleted = $false; Stop = $null; Check = $check }
+    if ($CheckOnly) { return $res }
+    if (([string]$check['verdict'] -cne 'danger') -or (@($check['danger_rule_ids']).Count -eq 0)) {
+        $res.Stop = 'not_danger'
+        return $res
+    }
+
+    # The bytes that were judged must be the bytes that get deleted. The handle
+    # shares only Delete: nobody can write to the file between the hash
+    # comparison and the deletion.
+    $expected = ([string]$v['sha256']).ToLowerInvariant()
+    $fs = $null
+    $sha = $null
+    $removed = $false
+    try {
+        try {
+            $fs = New-Object System.IO.FileStream($FilePath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Delete)
+        } catch {
+            throw 'delete_failed'
+        }
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        $now = ([System.BitConverter]::ToString($sha.ComputeHash($fs)) -replace '-', '').ToLowerInvariant()
+        if (($expected.Length -ne 64) -or ($now -cne $expected)) {
+            $res.Stop = 'changed_during_check'
+            return $res
+        }
+        try {
+            # QA-03: the one deletion in this tool. Permanent, no recycle bin.
+            [System.IO.File]::Delete($FilePath)
+            $removed = $true
+        } catch {
+            throw 'delete_failed'
+        }
+    } finally {
+        if ($null -ne $sha) { $sha.Dispose() }
+        if ($null -ne $fs) { $fs.Dispose() }
+    }
+    if ((-not $removed) -or [System.IO.File]::Exists($FilePath)) { throw 'delete_failed' }
+    $res.Deleted = $true
+    return $res
+}
+
+function Write-QDeleteEvent {
+    # One events.jsonl line: kind delete, the danger rule ids and count 1 only
+    # (no path, name or extension - 03-features QA-03 / 12.5).
+    param($Check)
+    $ids = @($Check['danger_rule_ids'])
+    $rep = Get-PcgRepresentativeRuleId -Findings @($Check['findings'])
+    [void](Write-PcgEvent -Kind 'delete' -RuleIds $ids -RuleId $rep -Count 1)
+}
+
+function Invoke-QDeletePath {
+    # Direct path: one file outside the quarantine box. No ledger row (the
+    # ledger records the box only).
+    param([string]$RawPath, [string]$HomeDir, [bool]$CheckOnly = $false)
+    $qRoot = Join-Path $HomeDir 'quarantine'
+    $src = Get-QText -Value $RawPath
+    if (Test-QWildcard -Text $src) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_single_file' -Entry $null -Check $null) }
+
+    $exists = $false
+    try { $exists = [bool](Test-Path -LiteralPath $src) } catch { $exists = $false }
+    if (-not $exists) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_found' -Entry $null -Check $null) }
+
+    $resolved = Resolve-Path -LiteralPath $src
+    if (@($resolved).Count -ne 1) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_single_file' -Entry $null -Check $null) }
+    $full = $null
+    if ($resolved.Provider.Name -eq 'FileSystem') { $full = [string]$resolved.ProviderPath }
+    $isFile = $false
+    if ($null -ne $full) { $isFile = [System.IO.File]::Exists($full) }
+    if ($isFile) {
+        $item = Get-Item -LiteralPath $full -Force
+        if ([string]$item.LinkType -eq 'SymbolicLink') { $isFile = $false }
+    }
+    if (-not $isFile) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_a_file' -Entry $null -Check $null) }
+
+    # Box items (and the ledger) are deleted by Id only, so the ledger stays true.
+    $leaf = [System.IO.Path]::GetFileName($full)
+    if ($leaf.EndsWith('.quarantined', [System.StringComparison]::OrdinalIgnoreCase) -or (Test-QUnder -Child $full -Root $qRoot)) {
+        return (New-QDeleteResult -Result 'stopped' -StopReason 'is_quarantined' -Entry $null -Check $null)
+    }
+
+    $r = Remove-QCheckedFile -FilePath $full -CheckOnly $CheckOnly
+    if ($CheckOnly) { return (New-QDeleteResult -Result 'checked' -StopReason $null -Entry $null -Check $r.Check) }
+    if (-not $r.Deleted) { return (New-QDeleteResult -Result 'stopped' -StopReason $r.Stop -Entry $null -Check $r.Check) }
+    Write-QDeleteEvent -Check $r.Check
+    return (New-QDeleteResult -Result 'deleted' -StopReason $null -Entry $null -Check $r.Check)
+}
+
+function Invoke-QDeleteItem {
+    # Quarantine box item: judged as the .quarantined file itself, then one
+    # more ledger row with deleted_at / deleted_reason (the old rows stay).
+    param($RawId, [string]$HomeDir, [bool]$CheckOnly = $false)
+    $qRoot = Join-Path $HomeDir 'quarantine'
+    $ledger = Join-Path $qRoot 'ledger.jsonl'
+    if (Test-QWildcard -Text (Get-QText -Value $RawId)) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_single_file' -Entry $null -Check $null) }
+
+    $found = Find-QItem -RawId $RawId -LedgerPath $ledger
+    if ($null -ne $found.Stop) { return (New-QDeleteResult -Result 'stopped' -StopReason $found.Stop -Entry $found.Known -Check $null) }
+    $row = $found.Row
+    $qfile = [string]$row['quarantine_path']
+    # A ledger row that points outside the box is not trusted.
+    if (-not (Test-QUnder -Child $qfile -Root $qRoot)) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_found' -Entry $null -Check $null) }
+    if (-not [System.IO.File]::Exists($qfile)) { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_found' -Entry $row -Check $null) }
+    $item = Get-Item -LiteralPath $qfile -Force
+    if ([string]$item.LinkType -eq 'SymbolicLink') { return (New-QDeleteResult -Result 'stopped' -StopReason 'not_a_file' -Entry $row -Check $null) }
+
+    $r = Remove-QCheckedFile -FilePath $qfile -CheckOnly $CheckOnly
+    if ($CheckOnly) { return (New-QDeleteResult -Result 'checked' -StopReason $null -Entry $row -Check $r.Check) }
+    if (-not $r.Deleted) { return (New-QDeleteResult -Result 'stopped' -StopReason $r.Stop -Entry $row -Check $r.Check) }
+
+    $newRow = New-QRow -Ts $row['ts'] -OriginalPath $row['original_path'] -QuarantinePath $qfile -Sha256 $row['sha256'] -SizeBytes $row['size_bytes'] `
+        -RowReason $row['reason'] -MotwText $row['motw_text'] -RestoredAt $null -DeletedAt (Get-PcgUtcNow) -DeletedReason @($r.Check['danger_rule_ids'])
+    try {
+        Add-QLedgerRow -LedgerPath $ledger -Row $newRow
+    } catch {
+        # The file is already gone and cannot come back: say so instead of "put back".
+        throw 'deleted_unrecorded'
+    }
+    Write-QDeleteEvent -Check $r.Check
+    return (New-QDeleteResult -Result 'deleted' -StopReason $null -Entry $newRow -Check $r.Check)
 }
 
 # --------------------------------------------------------------------- main
@@ -484,19 +723,45 @@ try {
     $PcgActionName = Get-QText -Value $Action
     if ([string]::IsNullOrEmpty($PcgActionName)) { Exit-QUsage }
     $PcgActionName = $PcgActionName.ToLowerInvariant()
-    if (@('move', 'restore', 'list') -cnotcontains $PcgActionName) { $PcgActionName = $null; Exit-QUsage }
+    if (@('move', 'restore', 'list', 'delete') -cnotcontains $PcgActionName) { $PcgActionName = $null; Exit-QUsage }
     if (($PcgActionName -eq 'move') -and [string]::IsNullOrWhiteSpace((Get-QText -Value $Path))) { Exit-QUsage }
     if (($PcgActionName -eq 'restore') -and [string]::IsNullOrWhiteSpace((Get-QText -Value $Id))) { Exit-QUsage }
+    if ($PcgActionName -eq 'delete') {
+        # Exactly one target (a path or an Id), and no reason: the reason is the verdict.
+        $hasPath = -not [string]::IsNullOrWhiteSpace((Get-QText -Value $Path))
+        $hasId = -not [string]::IsNullOrWhiteSpace((Get-QText -Value $Id))
+        if ($hasPath -eq $hasId) { Exit-QUsage }
+        if (-not [string]::IsNullOrEmpty($Reason)) { Exit-QUsage }
+    } elseif ($CheckOnly) {
+        # -CheckOnly belongs to delete alone.
+        Exit-QUsage
+    }
 
     # ---- Constrained Language Mode blocks the .NET calls this tool needs
     if (-not $PcgEnvInfo.FullLanguage) { Write-QErrorAndExit -ActionName $PcgActionName -Kind 'constrained_language' }
 
     $PcgHomeDir = [System.IO.Path]::GetFullPath((Get-PcgHome)).TrimEnd('\')
 
+    if ($PcgActionName -eq 'delete') {
+        # The file engine (check-file's own judgment function), loaded at script
+        # scope so its functions and script variables stay visible.
+        try {
+            . (Join-Path (Join-Path (Join-Path $PcgRootDir 'engine') 'file') 'file.ps1')
+        } catch {
+            throw 'check_failed'
+        }
+    }
+
     if ($PcgActionName -eq 'move') {
         $out = Invoke-QMove -RawPath $Path -RawReason $Reason -HomeDir $PcgHomeDir
     } elseif ($PcgActionName -eq 'restore') {
         $out = Invoke-QRestore -RawId $Id -HomeDir $PcgHomeDir
+    } elseif ($PcgActionName -eq 'delete') {
+        if (-not [string]::IsNullOrWhiteSpace((Get-QText -Value $Path))) {
+            $out = Invoke-QDeletePath -RawPath $Path -HomeDir $PcgHomeDir -CheckOnly ([bool]$CheckOnly)
+        } else {
+            $out = Invoke-QDeleteItem -RawId $Id -HomeDir $PcgHomeDir -CheckOnly ([bool]$CheckOnly)
+        }
     } else {
         $out = Invoke-QList -HomeDir $PcgHomeDir
     }
@@ -506,7 +771,7 @@ try {
     $kind = 'internal'
     $msg = ''
     try { $msg = [string]$_.Exception.Message } catch { $msg = '' }
-    if (@('move_failed', 'ledger_write_failed', 'common_not_loaded') -ccontains $msg) { $kind = $msg }
+    if (@('move_failed', 'ledger_write_failed', 'common_not_loaded', 'check_failed', 'delete_failed', 'deleted_unrecorded') -ccontains $msg) { $kind = $msg }
     Write-QErrorAndExit -ActionName $PcgActionName -Kind $kind
 }
 exit 0

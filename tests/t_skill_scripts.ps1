@@ -31,9 +31,11 @@ $global:CaseNo = 0
 $AtSign = [string][char]64
 $TestEmail = 'student.test' + $AtSign + 'example.com'
 $VerdictEnum = @('safe', 'caution', 'danger', 'unknown')
-$LedgerFields = @('ts', 'original_path', 'quarantine_path', 'sha256', 'size_bytes', 'reason', 'motw_text', 'restored_at')
-$QuarTop = @('schema_version', 'tool', 'action', 'result', 'stop_reason', 'entry', 'entries', 'motw_preserved')
-$StopReasons = @('target_exists', 'original_exists', 'not_found', 'not_a_file', 'is_quarantined', 'ambiguous_id')
+# 12.4: deleted_at / deleted_reason (QA-03) are part of every ledger row; null unless the row records a deletion.
+$LedgerFields = @('ts', 'original_path', 'quarantine_path', 'sha256', 'size_bytes', 'reason', 'motw_text', 'restored_at', 'deleted_at', 'deleted_reason')
+# 'check' appears on the QA-03 delete action only (tests\t_quarantine_del.ps1); move/restore/list never carry it.
+$QuarTop = @('schema_version', 'tool', 'action', 'result', 'stop_reason', 'entry', 'entries', 'check', 'motw_preserved')
+$StopReasons = @('target_exists', 'original_exists', 'not_found', 'not_a_file', 'is_quarantined', 'ambiguous_id', 'already_deleted', 'not_single_file', 'not_danger', 'changed_during_check')
 $SetupKeys = @('1', '2', '3', '4', '5', '6', '7', '8', '9', '10')
 $ConfigModes = @('commit_guard', 'egress_guard', 'delete_guard', 'exec_guard', 'selfprotect_guard')
 $ShareKeys = @('schema_version', 'tool', 'action', 'has_data', 'period', 'checks_total', 'verdicts', 'by_rule', 'hook_blocks')
@@ -232,6 +234,7 @@ function Assert-QuarShape {
     if ($Action -ceq 'list') { Assert-True ($O.entries -is [System.Array]) 'entries must be an array' }
     elseif ($null -ne $O.PSObject.Properties['entries']) { Assert-True ($O.entries -is [System.Array]) 'entries must be an array' }
     if ($null -ne $O.PSObject.Properties['motw_preserved']) { Assert-True (($null -eq $O.motw_preserved) -or ($O.motw_preserved -is [bool])) 'motw_preserved must be a boolean or null' }
+    if ($Action -cne 'delete') { Assert-True ($null -eq $O.PSObject.Properties['check']) 'only the delete action carries check' }
 }
 
 function Assert-LedgerRow {
@@ -245,6 +248,9 @@ function Assert-LedgerRow {
     Assert-True ($Row.reason -is [string]) ($What + ' reason must be a string')
     Assert-True (($null -eq $Row.motw_text) -or ($Row.motw_text -is [string])) ($What + ' motw_text must be string or null')
     Assert-True (($null -eq $Row.restored_at) -or ($Row.restored_at -is [string])) ($What + ' restored_at must be string or null')
+    # T-Q never deletes: move / restore / list rows always carry null here.
+    Assert-True ($null -eq $Row.deleted_at) ($What + ' deleted_at must be null outside QA-03')
+    Assert-True ($null -eq $Row.deleted_reason) ($What + ' deleted_reason must be null outside QA-03')
 }
 
 # Moves a file and returns @{ Json; Entry; Sha; Size; Original }.
@@ -962,18 +968,29 @@ foreach ($s in $ScriptList) {
         Assert-True ($bad -eq 0) ('the script holds ' + $bad + ' non-ASCII bytes')
     }
     Invoke-Case ('static ' + $s.Name + ': no non-ASCII byte') $sb1
+    $sn = $s.Name
     $sb2 = {
         $bytes = Get-ScriptBytes $sp
         $text = [System.Text.Encoding]::ASCII.GetString($bytes)
         $forbidden = @(
             ('Remove' + '-Item'), ('Invoke' + '-Item'), ('Start' + '-Process'), ('Invoke' + '-Expression'),
-            ('[IO.File]' + '::Delete'), ('[System.IO.File]' + '::Delete'), ('Invoke' + '-WebRequest'), ('Net.Web' + 'Client')
+            ('[IO.File]' + '::Delete'), ('Invoke' + '-WebRequest'), ('Net.Web' + 'Client'),
+            ('File' + 'System.DeleteFile'), ('Recycle' + 'Option'), ('.Delete' + '()')
         )
         foreach ($w in $forbidden) {
             Assert-True ($text.IndexOf($w, [StringComparison]::OrdinalIgnoreCase) -lt 0) ('the script contains a forbidden call: ' + $w)
         }
+        # QA-03: quarantine.ps1 holds exactly one file deletion (the delete action, after a danger
+        # verdict); the other scripts hold none.
+        $del = ('[System.IO.File]' + '::Delete')
+        $n = 0
+        $at = $text.IndexOf($del, [StringComparison]::OrdinalIgnoreCase)
+        while ($at -ge 0) { $n++; $at = $text.IndexOf($del, $at + 1, [StringComparison]::OrdinalIgnoreCase) }
+        $allowed = 0
+        if ($sn -ceq 'quarantine.ps1') { $allowed = 1 }
+        Assert-Equal $allowed $n ('file deletion calls in ' + $sn)
     }
-    Invoke-Case ('static ' + $s.Name + ': no delete, execute or download calls') $sb2
+    Invoke-Case ('static ' + $s.Name + ': no execute or download calls, deletion only where QA-03 allows') $sb2
 }
 
 Complete-Tests
