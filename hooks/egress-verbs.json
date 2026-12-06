@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "note": "Data for the outbound-send guard H2 in guard.ps1 (03-features 5.3 H2-01..H2-07). Plain names only; guard.ps1 judges command text with them and never runs, opens or contacts anything. Lower case unless a list says otherwise. Edit with care: a missing or broken file makes H2 fail safe (HX-01).",
+  "send_bases": [
+    "curl", "wget", "wget2", "aria2c", "iwr", "irm", "invoke-webrequest", "invoke-restmethod",
+    "ssh", "scp", "sftp", "rsync", "pscp", "psftp", "plink",
+    "nc", "ncat", "netcat", "socat", "telnet", "ftp", "tftp",
+    "nslookup", "dig", "host", "resolve-dnsname", "ping", "test-netconnection", "tnc",
+    "websocat", "wscat", "http", "https", "xh", "httpie",
+    "gh", "git", "npm", "pnpm", "yarn", "twine", "docker",
+    "send-mailmessage", "mail", "mailx", "sendmail", "msmtp",
+    "start-process", "saps", "start", "explorer", "open", "xdg-open",
+    "msedge", "chrome", "firefox", "brave", "opera", "iexplore"
+  ],
+  "send_markers": [
+    "net.webclient", "webclient", "uploadstring", "uploadfile", "uploaddata", "uploadvalues",
+    "httpclient", "webrequest", "restmethod", "system.net.", "tcpclient", "udpclient", "net.sockets",
+    "xmlhttprequest", "fetch(", "axios", "require('http", "require(\"http", "require('net'", "require(\"net\"",
+    "require('dgram", "from 'http", "from \"http", "urllib", "requests.", "httpx", "http.client", "aiohttp",
+    "smtplib", "socket.", "net/http", "curl_exec", "open-uri", "lwp::", "io::socket", "msxml2.", "winhttp",
+    "bitsadmin", "start-bitstransfer", "certutil"
+  ],
+  "local_bases": [
+    "grep", "egrep", "fgrep", "rg", "findstr", "select-string", "sls",
+    "cat", "type", "get-content", "gc", "head", "tail", "wc", "sort", "uniq", "less", "more"
+  ],
+  "local_git_subs": ["commit", "log", "config"],
+  "interpreters": [
+    "python", "py", "pyw", "node", "nodejs", "deno", "bun", "ruby", "perl", "php", "rscript", "lua", "java",
+    "groovy", "cscript", "wscript", "bash", "sh", "zsh", "dash", "ksh", "pwsh", "powershell", "tsx", "ts-node"
+  ],
+  "interpreter_prefixes": ["python"],
+  "inline_flags": ["-c", "-e", "-m", "-p", "-r", "--eval", "--print"],
+  "interpreter_value_options": ["-w", "-x", "--require", "--import", "--loader"],
+  "script_extensions": ["py", "pyw", "js", "mjs", "cjs", "ts", "ps1", "sh", "bash", "rb", "pl", "php", "bat", "cmd", "vbs", "vbe", "jse", "wsf", "r", "lua", "jar"],
+  "browser_mcp_tokens": [
+    "browser", "chrome", "chromium", "playwright", "puppeteer", "selenium", "webdriver", "firefox", "safari",
+    "msedge", "computer", "navigate", "desktop", "screen", "click", "remote-devices", "remote_devices", "tabs"
+  ],
+  "file_like_tlds": [
+    "py", "pyw", "js", "mjs", "cjs", "ts", "tsx", "jsx", "ps1", "psm1", "psd1", "sh", "bash", "zsh", "bat", "cmd",
+    "exe", "dll", "msi", "txt", "md", "json", "yaml", "yml", "toml", "ini", "cfg", "conf", "log", "csv", "tsv",
+    "xml", "html", "htm", "css", "scss", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "png", "jpg", "jpeg",
+    "gif", "svg", "webp", "ico", "zip", "gz", "tgz", "tar", "rar", "iso", "img", "whl", "jar", "lock", "env",
+    "pem", "key", "crt", "rb", "pl", "php", "go", "rs", "java", "kt", "cpp", "hpp", "cs", "sln", "csproj", "vbs",
+    "wsf", "hta", "lnk", "sql", "db", "sqlite", "bak", "tmp", "old", "orig", "swp", "mp3", "mp4", "wav", "mov",
+    "avi", "ttf", "woff", "map", "vue", "svelte", "ipynb"
+  ],
+  "code_words": [
+    "webclient", "sockets", "request", "requests", "response", "server", "client", "parse", "post", "get", "put",
+    "patch", "delete", "dumps", "loads", "environ", "path", "join", "encoding", "text", "stdout", "stderr", "stdin",
+    "argv", "write", "read", "open", "close", "send", "sendall", "connect", "urlopen", "exit", "length", "items",
+    "keys", "values", "prototype", "exports", "process", "console", "tostring", "end", "body", "headers", "data"
+  ],
+  "proxy_options": ["--preproxy", "--connect-to", "--resolve", "--doh-url", "--dns-servers"],
+  "proxy_option_prefixes": ["--proxy", "--socks", "-proxy"],
+  "proxy_env_names": ["http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "socks_proxy", "rsync_proxy", "use_proxy"],
+  "proxy_text": ["proxycommand", "proxyjump"],
+  "curl_bases": ["curl"],
+  "curl_form_options": ["-F", "--form"],
+  "curl_data_options": ["-d", "--data", "--data-binary", "--data-ascii", "--json"],
+  "curl_urlencode_options": ["--data-urlencode"],
+  "curl_upload_options": ["-T", "--upload-file"],
+  "wget_bases": ["wget", "wget2"],
+  "wget_file_options": ["--post-file", "--body-file"],
+  "infile_bases": ["iwr", "irm", "invoke-webrequest", "invoke-restmethod"],
+  "gh_bases": ["gh"],
+  "copy_send_bases": ["scp", "sftp", "rsync", "pscp"],
+  "mail_bases": ["send-mailmessage"],
+  "verb_display": {
+    "curl": "curl", "wget": "wget", "wget2": "wget", "iwr": "iwr", "irm": "irm",
+    "invoke-webrequest": "Invoke-WebRequest", "invoke-restmethod": "Invoke-RestMethod",
+    "gh": "gh", "scp": "scp", "sftp": "sftp", "rsync": "rsync", "pscp": "pscp",
+    "send-mailmessage": "Send-MailMessage", "nc": "nc", "ncat": "ncat", "netcat": "netcat", "socat": "socat",
+    "telnet": "telnet", "ssh": "ssh", "ftp": "ftp", "tftp": "tftp"
+  }
+}

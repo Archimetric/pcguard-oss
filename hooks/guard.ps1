@@ -1,5 +1,5 @@
-# guard.ps1 - pcguard-oss PreToolUse hook dispatcher (v1.0: H1, HX-01, HX-02, SU-04; v1.1: H3, H4-01..08, HX-03, HX-04,
-# shared command walk H-SH-01 / H-SH-02)
+# guard.ps1 - pcguard-oss PreToolUse hook dispatcher (v1.0: H1, HX-01, HX-02, SU-04; v1.1: H2-01..04/06/07, H3, H4-01..08,
+# HX-03, HX-04, shared command walk H-SH-01 / H-SH-02)
 #
 # Windows PowerShell 5.1, pure ASCII, one file, no module import. The single exception to "no dot-sourcing" is
 # the install check (H4-03): Invoke-InstallJudge dot-sources engine\repo\repo.ps1 inside its own function scope,
@@ -39,8 +39,10 @@ $script:Hooks = @(
 )
 
 # Check module table. v1.1: add rows (Hook, Tools, Func) and the function; nothing else changes.
+# Tools: exact tool names, or a prefix ending in * (mcp__* = every MCP tool). WebFetch / WebSearch / mcp__* get H2 only.
 $script:Modules = @(
     @{ Hook = 'H1'; Tools = @('Bash', 'PowerShell'); Func = 'Invoke-ModuleH1' },
+    @{ Hook = 'H2'; Tools = @('Bash', 'PowerShell', 'WebFetch', 'WebSearch', 'mcp__*'); Func = 'Invoke-ModuleH2' },
     @{ Hook = 'H3'; Tools = @('Bash', 'PowerShell'); Func = 'Invoke-ModuleH3' },
     @{ Hook = 'H4'; Tools = @('Bash', 'PowerShell'); Func = 'Invoke-ModuleH4' },
     @{ Hook = 'HX'; Tools = @('Bash', 'PowerShell'); Func = 'Invoke-ModuleHX' }
@@ -94,6 +96,22 @@ $script:FallbackMsgs = @{
     hx_marketplace_ask = 'This command removes a plugin marketplace (rule HX-04). Why: removing the marketplace that pcguard-oss came from uninstalls it and stops its updates. What you can do: allow it only if you asked for it yourself.'
     hx_execpolicy_ask = 'This command changes the PowerShell execution policy (rule HX-04). Why: Restricted or AllSigned stops PowerShell scripts from running, and the pcguard-oss check is a PowerShell script, so it may no longer start. What you can do: allow it only if you asked for it yourself; RemoteSigned is the usual setting.'
     hx_acl_ask   = 'This command changes the permissions, owner or attributes of pcguard-oss files or of its settings folder (.pcguard) (rule HX-04). Why: the hook may no longer read its own files or your settings, and the checks can stop. What you can do: allow it only if you asked for it yourself.'
+    h2_what_email = 'a protected e-mail address'
+    h2_what_secret = 'a secret pattern ({names})'
+    h2_what_indirect = 'an e-mail address read in from settings (such as git config)'
+    h2_verb_send = 'a send command'
+    h2_websearch = 'This web search contains {what}, so it was stopped. Why: search words go to the search service as they are and can be kept in its records (rule H2-02). What you can do: take that value out of the search words and search again. Searching for it yourself in a browser is your own decision.'
+    h2_webfetch = 'The web address (URL) to open contains {what}, and that site is not in your allow list (allow_hosts), so it was stopped. Why: whatever is in the address goes to that site as it is (rule H2-02). What you can do: take the value out of the address. If you trust the site, add its name to allow_hosts in %USERPROFILE%\.pcguard\config.json yourself.'
+    h2_send = 'This command contains {what} and can send data to a place outside your allow list (allow_hosts), so it was stopped (rule H2-03). Why: personal data or a secret that has gone out cannot be taken back. What you can do: take the value out of the command. If you trust the destination, add its name to allow_hosts in %USERPROFILE%\.pcguard\config.json yourself; it passes from then on.'
+    h2_nodest = 'This command contains {what}, and where it goes cannot be confirmed, so it was stopped (rule H2-03). Why: the destination is not written in the command (also commands that always send to a fixed service, such as gh, git push or npm publish), it comes from a variable or a command result, or the command is not a known send command, so it cannot be compared with your allow list. What you can do: take the value out of the command, or write the destination address in the command itself. Only searching for the value on this PC (grep, rg, findstr, Select-String) is not stopped.'
+    h2_proxy = 'This command contains {what} and uses a proxy or a connection redirect (-x, --proxy, --connect-to, --resolve, *_PROXY= and the like) or an address with user information in front of the site name, so where it really goes cannot be confirmed (rule H2-03). Why: these forms can look like an allowed site while sending somewhere else. What you can do: drop that option and write the destination directly.'
+    h2_script = 'This command runs a script file and passes {what} to it as an argument, so it was stopped (rule H2-04). Why: where a script sends a value cannot be known before it runs. What you can do: read the script first, and run it without that value in the command.'
+    h2_mcp_block = 'A tool that drives a browser or the computer (MCP) was about to receive {what}, so it was stopped (rule H2-06). Why: such a tool can type the value into a web page or send it to another site. What you can do: enter that value yourself where it is needed.'
+    h2_mcp_ask = 'An outside tool (MCP) is about to receive {what} (rule H2-06). Why: where a tool sends a value differs from tool to tool. What you can do: allow it only if you trust the tool and asked for this yourself.'
+    h2_upload = 'This {verbs} command tries to send a file from a watched folder (such as Downloads) out of this PC, so it was stopped (rule H2-07). Why: downloaded documents can hold personal data, and an uploaded file cannot be taken back. This form is stopped even when no protected e-mail is in it. What you can do: check yourself that the file may be shared, then upload it yourself in a browser if needed.'
+    h2_upload_unresolved = 'This {verbs} command sends a file out of this PC, but where the file is cannot be worked out (a variable or a command result), so it is not known whether it comes from a watched folder (rule H2-07). What you can do: allow it only if you know which file it is; with the path written out in full it can be checked.'
+    h2_data_error = 'A file the send check needs (hooks\egress-verbs.json or key-patterns.json) could not be read. A command that can send data out is stopped to be safe (rule HX-01). Reinstalling the plugin repairs it.'
+    fatal_deny_send = 'An unexpected error happened while checking, so this command that can send data out was stopped to be safe (rule HX-01). The error is recorded in the log.'
 }
 
 # ---------------------------------------------------------------- basic helpers
@@ -358,7 +376,7 @@ function Convert-WatchDirs {
 function Read-Config {
     $modes = @{}
     foreach ($h in $script:Hooks) { $modes[$h.Hook] = 'block' }
-    $res = @{ Modes = $modes; Error = $false; WatchDirs = (Get-DefaultWatchDirs) }
+    $res = @{ Modes = $modes; Error = $false; WatchDirs = (Get-DefaultWatchDirs); ProtectedEmails = @(); AllowHosts = @() }
     $path = Join-Path (Get-PcgHome) 'config.json'
     if (-not [System.IO.File]::Exists($path)) { return $res }
     try {
@@ -384,10 +402,25 @@ function Read-Config {
             if ($wd.Bad) { $bad = $true }
             if ($null -ne $wd.List) { $res.WatchDirs = $wd.List }
         }
+        # H2 (12.3): protected_emails and allow_hosts, read the same way (usable items kept, a bad one is logged).
+        $pe = $o.PSObject.Properties['protected_emails']
+        if ($null -ne $pe) {
+            $pl = Convert-H2List $pe.Value 'email'
+            if ($pl.Bad) { $bad = $true }
+            $res.ProtectedEmails = @($pl.List)
+        }
+        $ah = $o.PSObject.Properties['allow_hosts']
+        if ($null -ne $ah) {
+            $al = Convert-H2List $ah.Value 'host'
+            if ($al.Bad) { $bad = $true }
+            $res.AllowHosts = @($al.List)
+        }
         if ($bad) { $res.Error = $true }
     } catch {
         foreach ($h in $script:Hooks) { $modes[$h.Hook] = 'block' }
         $res.WatchDirs = (Get-DefaultWatchDirs)
+        $res.ProtectedEmails = @()
+        $res.AllowHosts = @()
         $res.Error = $true
     }
     return $res
@@ -2274,6 +2307,863 @@ function New-ModuleResult {
         RuleIds = (New-Object System.Collections.ArrayList); Count = 0
         Lines = (New-Object System.Collections.ArrayList); Notes = (New-Object System.Collections.ArrayList)
     }
+}
+
+# ---------------------------------------------------------------- module H2 (egress guard: H2-01..H2-04, H2-06, H2-07)
+#
+# H2 only judges text: it opens no connection and starts no process. The lists it judges with (send verbs, send
+# markers found in inline code, local-only readers, interpreters, browser-like MCP names, proxy options, upload
+# options) live in hooks\egress-verbs.json (UTF-8 data, read like messages.json), so this file names no send API
+# itself. A missing or broken data file (or key-patterns.json) is an HX-01 error: deny when Test-H2Candidate finds
+# a send form together with a protected value or an upload marker, otherwise a logged error only.
+# H2-05 (Write/Edit) is not wired (03-features 5.3 wiring scope); nothing here looks at Write/Edit input.
+# What H2 finds never goes to events.jsonl or to a message: only rule ids, counts and key pattern names.
+#
+# Protected values (H2-01): a protected_emails address after normalisation (NFKC, \u / \x / &# escapes, repeated
+# percent decoding, a second view without quotes, backslashes and quoted + concatenation, lower case, base64 at
+# 3 offsets and decoded base64 tokens, mail alias variants: dots in the local part and a +tag), a key_patterns
+# match, or (only when protected_emails is set) the address read from git settings at run time (B-INDIRECT).
+
+$script:EgressData = $null
+$script:EgressText = $null
+$script:H2State = $null
+$script:H2TextCap = 65536
+$script:H2CodeRx = '\\u\{(?<h>[0-9A-Fa-f]{1,6})\}|\\u(?<h>[0-9A-Fa-f]{4})|\\x(?<h>[0-9A-Fa-f]{2})|&#[xX](?<h>[0-9A-Fa-f]{1,6});?|&#(?<d>[0-9]{1,7});?'
+$script:H2CodeEval = [System.Text.RegularExpressions.MatchEvaluator] {
+    param($m)
+    try {
+        if ($m.Groups['h'].Success) { $n = [Convert]::ToInt32($m.Groups['h'].Value, 16) } else { $n = [int]$m.Groups['d'].Value }
+        if (($n -le 0) -or ($n -gt 0x10FFFF) -or (($n -ge 0xD800) -and ($n -le 0xDFFF))) { return $m.Value }
+        return [char]::ConvertFromUtf32($n)
+    } catch { return $m.Value }
+}
+
+function Test-ToolMatch {
+    # Module table tool names: exact (case-insensitive, like -contains before) or a prefix ending in * (mcp__*).
+    param($Tools, [string]$Tool)
+    if ([string]::IsNullOrEmpty($Tool)) { return $false }
+    foreach ($t in @($Tools)) {
+        $s = [string]$t
+        if ($s.EndsWith('*', [StringComparison]::Ordinal)) {
+            if ($Tool.StartsWith($s.Substring(0, $s.Length - 1), [StringComparison]::OrdinalIgnoreCase)) { return $true }
+        } elseif ([string]::Equals($s, $Tool, [StringComparison]::OrdinalIgnoreCase)) {
+            return $true
+        }
+    }
+    return $false
+}
+
+# protected_emails / allow_hosts (12.3) -> @{ List; Bad }. Items are NFKC-normalised, trimmed and lower-cased. A value
+# that is not an array, or an item that is not a usable address / host name, marks Bad; usable items are kept.
+function Convert-H2List {
+    param($Value, [string]$Kind)
+    $res = @{ List = (New-Object System.Collections.ArrayList); Bad = $false }
+    if ($Value -isnot [System.Array]) { $res.Bad = $true; return $res }
+    foreach ($item in $Value) {
+        if ($item -isnot [string]) { $res.Bad = $true; continue }
+        $s = [string]$item
+        try { $s = $s.Normalize([System.Text.NormalizationForm]::FormKC) } catch { }
+        $s = $s.Trim().ToLowerInvariant()
+        if ($Kind -eq 'email') {
+            $at = $s.LastIndexOf('@')
+            if (($at -le 0) -or ($at -ge ($s.Length - 1)) -or ($s.IndexOfAny([char[]]@(' ', "`t")) -ge 0)) { $res.Bad = $true; continue }
+        } else {
+            $s = $s.TrimEnd('.')
+            if (-not [regex]::IsMatch($s, '^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$')) { $res.Bad = $true; continue }
+        }
+        if (-not $res.List.Contains($s)) { [void]$res.List.Add($s) }
+    }
+    return $res
+}
+
+# hooks\egress-verbs.json, read once per call. Throws when the file is missing or broken (the module turns that into
+# an HX-01 error result). Every list must be a non-empty array of non-empty strings; lists are lower-cased in one
+# step, except the curl / wget option lists, which are case-sensitive (-F form, -f fail; -T upload, -t not).
+function Get-EgressText {
+    if ($null -ne $script:EgressText) { return $script:EgressText }
+    $bytes = [System.IO.File]::ReadAllBytes((Join-Path $script:GuardDir 'egress-verbs.json'))
+    $start = 0
+    if (($bytes.Length -ge 3) -and ($bytes[0] -eq 0xEF) -and ($bytes[1] -eq 0xBB) -and ($bytes[2] -eq 0xBF)) { $start = 3 }
+    $script:EgressText = $script:Utf8.GetString($bytes, $start, $bytes.Length - $start)
+    return $script:EgressText
+}
+
+# Cheap pre-test for a shell command without a protected value (H2-07 is then the only question): does any verb of
+# the command, or the target of an input redirection, appear as a quoted name anywhere in the data file? If not, no
+# upload form is possible and the lists are not built at all.
+function Test-H2DataMentions {
+    param($P)
+    $raw = Get-EgressText
+    if (@($P.InRedirs).Count -gt 0) { return $true }
+    foreach ($c in $P.Calls) {
+        if ($raw.IndexOf('"' + [string]$c.Base + '"', [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true }
+    }
+    return $false
+}
+
+function Get-EgressData {
+    if ($null -ne $script:EgressData) { return $script:EgressData }
+    $o = ConvertFrom-Json -InputObject (Get-EgressText)
+    if (($null -eq $o) -or ($o -isnot [System.Management.Automation.PSCustomObject])) { throw 'egress data is not an object' }
+    $d = @{}
+    $nl = [string][char]10
+    foreach ($k in @('send_bases', 'send_markers', 'local_bases', 'local_git_subs', 'interpreters', 'interpreter_prefixes', 'inline_flags',
+            'interpreter_value_options', 'script_extensions', 'browser_mcp_tokens', 'file_like_tlds', 'code_words', 'proxy_options',
+            'proxy_option_prefixes', 'proxy_env_names', 'proxy_text', 'curl_bases', 'wget_bases', 'infile_bases', 'gh_bases',
+            'copy_send_bases', 'mail_bases', 'curl_form_options', 'curl_data_options', 'curl_urlencode_options', 'curl_upload_options',
+            'wget_file_options')) {
+        $p = $o.PSObject.Properties[$k]
+        if (($null -eq $p) -or ($p.Value -isnot [System.Array]) -or ($p.Value.Count -eq 0)) { throw ('egress data lacks ' + $k) }
+        $joined = [string]::Join($nl, [string[]]$p.Value)
+        if (($joined.IndexOf($nl + $nl, [StringComparison]::Ordinal) -ge 0) -or $joined.StartsWith($nl) -or $joined.EndsWith($nl)) { throw ('egress data has an empty item in ' + $k) }
+        if (-not $k.EndsWith('_options', [StringComparison]::Ordinal) -or $k.StartsWith('interpreter', [StringComparison]::Ordinal) -or $k.StartsWith('proxy', [StringComparison]::Ordinal)) {
+            $joined = $joined.ToLowerInvariant()
+        }
+        $d[$k] = $joined.Split([char]10)
+    }
+    $map = @{}
+    $vd = $o.PSObject.Properties['verb_display']
+    if (($null -ne $vd) -and ($vd.Value -is [System.Management.Automation.PSCustomObject])) {
+        foreach ($p in $vd.Value.PSObject.Properties) {
+            if (($p.Value -is [string]) -and [regex]::IsMatch([string]$p.Value, '^[A-Za-z0-9 ._-]{1,40}$')) { $map[$p.Name.ToLowerInvariant()] = [string]$p.Value }
+        }
+    }
+    $d['verb_display'] = $map
+    $d['proxy_rx'] = $null
+    $script:EgressData = $d
+    return $d
+}
+
+# Proxy / connection-redirect regex, built from the data lists only when a protected value was found.
+function Get-H2ProxyRx {
+    param($Data)
+    if ($null -ne $Data['proxy_rx']) { return $Data['proxy_rx'] }
+    $alts = New-Object System.Collections.ArrayList
+    foreach ($x in $Data['proxy_options']) { [void]$alts.Add([regex]::Escape($x) + '(?![a-z0-9-])') }
+    foreach ($x in $Data['proxy_option_prefixes']) { [void]$alts.Add([regex]::Escape($x) + '[a-z0-9.-]*') }
+    $envs = New-Object System.Collections.ArrayList
+    foreach ($x in $Data['proxy_env_names']) { [void]$envs.Add([regex]::Escape($x)) }
+    $texts = New-Object System.Collections.ArrayList
+    foreach ($x in $Data['proxy_text']) { [void]$texts.Add([regex]::Escape($x)) }
+    $pat = '(?<![a-z0-9-])(?:' + ($alts -join '|') + ')|(?<![a-z0-9])(?:' + ($envs -join '|') + ')\s*=|(?:' + ($texts -join '|') + ')'
+    $Data['proxy_rx'] = New-Object System.Text.RegularExpressions.Regex($pat, [System.Text.RegularExpressions.RegexOptions]::CultureInvariant, [TimeSpan]::FromSeconds(1))
+    return $Data['proxy_rx']
+}
+
+# Per-call detection state: one regex per protected address (alias variants), the base64 pieces of each address at
+# the 3 byte offsets, and the key_patterns regexes (rules\lists\key-patterns.json; throws when it cannot be read).
+function Get-H2State {
+    if ($null -ne $script:H2State) { return $script:H2State }
+    $st = @{ EmailRx = (New-Object System.Collections.ArrayList); Needles = (New-Object System.Collections.ArrayList); Patterns = $null; Indirect = $false }
+    $opt = [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
+    foreach ($e in @($script:Cfg.ProtectedEmails)) {
+        $s = [string]$e
+        $at = $s.LastIndexOf('@')
+        if (($at -le 0) -or ($at -ge ($s.Length - 1))) { continue }
+        $local = $s.Substring(0, $at)
+        $dom = $s.Substring($at + 1)
+        $plus = $local.IndexOf('+')
+        if ($plus -gt 0) { $local = $local.Substring(0, $plus) }
+        $core = $local.Replace('.', '')
+        if ($core.Length -eq 0) { continue }
+        $chars = @()
+        foreach ($ch in $core.ToCharArray()) { $chars += [regex]::Escape([string]$ch) }
+        # B-ALIAS (strict side): dots anywhere in the local part and a +tag are applied to every protected address.
+        $pat = '(?<![a-z0-9_%+-])' + ($chars -join '\.?') + '(?:\+[a-z0-9._%+-]*)?@' + [regex]::Escape($dom) + '(?![a-z0-9-])'
+        [void]$st.EmailRx.Add((New-Object System.Text.RegularExpressions.Regex($pat, $opt, [TimeSpan]::FromSeconds(1))))
+        # base64 at the 3 offsets: only the characters that depend on the address bytes alone
+        for ($k = 0; $k -lt 3; $k++) {
+            $bytes = $script:Utf8.GetBytes(('a' * $k) + $s)
+            $enc = [Convert]::ToBase64String($bytes)
+            $from = [int][Math]::Ceiling((8 * $k) / 6.0)
+            $to = [int][Math]::Floor((8 * $bytes.Length) / 6.0)
+            if (($to - $from) -lt 8) { continue }
+            $needle = $enc.Substring($from, $to - $from)
+            if (-not $st.Needles.Contains($needle)) { [void]$st.Needles.Add($needle) }
+            $urlSafe = $needle.Replace('+', '-').Replace('/', '_')
+            if (-not $st.Needles.Contains($urlSafe)) { [void]$st.Needles.Add($urlSafe) }
+        }
+    }
+    $st.Indirect = ($st.EmailRx.Count -gt 0)
+    $defs = Read-PatternDefs (Join-Path $script:GuardDir '..\rules\lists\key-patterns.json')
+    $st.Patterns = Build-PatternRegexes $defs
+    $script:H2State = $st
+    return $st
+}
+
+# Cheapest test first: can this text hold a protected value at all? Escapes, non-ASCII, a long token (every key
+# pattern and every base64 form has one), a protected domain, or (with protected_emails) the git e-mail setting name.
+function Test-H2MayHit {
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return $false }
+    if ([regex]::IsMatch($Text, '[%\\&^]|[^\x00-\x7F]|[A-Za-z0-9+/=_-]{11,}|-----')) { return $true }
+    $emails = @($script:Cfg.ProtectedEmails)
+    if ($emails.Count -eq 0) { return $false }
+    foreach ($e in $emails) {
+        $s = [string]$e
+        $dom = $s.Substring($s.LastIndexOf('@') + 1)
+        if ($Text.IndexOf($dom, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true }
+    }
+    return ($Text.IndexOf('user.email', [StringComparison]::OrdinalIgnoreCase) -ge 0)
+}
+
+# NFKC, escapes and repeated percent decoding until nothing changes (at most 4 rounds). Keeps the letter case
+# (key patterns are case-sensitive); callers lower-case for address matching.
+function ConvertTo-H2Plain {
+    param([string]$S)
+    $s = $S
+    for ($round = 0; $round -lt 4; $round++) {
+        $before = $s
+        try { $s = $s.Normalize([System.Text.NormalizationForm]::FormKC) } catch { }
+        if (($s.IndexOf('\') -ge 0) -or ($s.IndexOf('&') -ge 0)) { $s = [regex]::Replace($s, $script:H2CodeRx, $script:H2CodeEval) }
+        if ($s.IndexOf('&') -ge 0) { $s = [regex]::Replace($s, '(?i)&commat;', '@') }
+        if ($s.IndexOf('%') -ge 0) { try { $s = [Uri]::UnescapeDataString($s) } catch { } }
+        if ($s -ceq $before) { break }
+    }
+    return $s
+}
+
+# Second view: quoted + concatenation ('a'+'b', "a" + "b") joined, then quotes, backticks, backslashes and ^ removed.
+function ConvertTo-H2Joined {
+    param([string]$S)
+    $s = [regex]::Replace($S, '[''"`]\s*\+\s*[''"`]', '')
+    return [regex]::Replace($s, '[''"`\\^]', '')
+}
+
+function Test-H2Printable {
+    param([string]$S)
+    if ($S.Length -eq 0) { return $false }
+    $bad = 0
+    foreach ($ch in $S.ToCharArray()) {
+        $c = [int]$ch
+        if ((($c -lt 32) -and ($c -ne 9) -and ($c -ne 10) -and ($c -ne 13)) -or ($c -eq 0xFFFD)) { $bad++ }
+    }
+    return (($bad * 5) -le $S.Length)
+}
+
+# Decoded base64 tokens (standard and URL-safe, starting at character offsets 0..3), as UTF-8 and UTF-16LE text.
+# Only mostly printable results are kept; they are used to find protected values, never destinations.
+function Get-H2Base64Texts {
+    param([string]$Text)
+    $out = New-Object System.Collections.ArrayList
+    $seen = 0
+    foreach ($m in [regex]::Matches($Text, '[A-Za-z0-9+/_-]{12,}={0,2}')) {
+        $tok = $m.Value.TrimEnd('=')
+        if (-not ([regex]::IsMatch($tok, '[a-z]') -and [regex]::IsMatch($tok, '[A-Z0-9]'))) { continue }
+        $seen++
+        if ($seen -gt 32) { break }
+        $tok = $tok.Replace('-', '+').Replace('_', '/')
+        for ($off = 0; $off -lt 4; $off++) {
+            $s = $tok.Substring($off)
+            $r = $s.Length % 4
+            if ($r -eq 1) { $s = $s.Substring(0, $s.Length - 1) } elseif ($r -eq 2) { $s = $s + '==' } elseif ($r -eq 3) { $s = $s + '=' }
+            if ($s.Length -lt 8) { continue }
+            $bytes = $null
+            try { $bytes = [Convert]::FromBase64String($s) } catch { continue }
+            $u8 = $script:Utf8.GetString($bytes)
+            if (Test-H2Printable $u8) { [void]$out.Add($u8) }
+            if (($bytes.Length -ge 4) -and ($bytes[1] -eq 0) -and ($bytes[3] -eq 0)) {
+                $u16 = [System.Text.Encoding]::Unicode.GetString($bytes)
+                if (Test-H2Printable $u16) { [void]$out.Add($u16) }
+            }
+        }
+    }
+    return ,$out
+}
+
+# Text -> views @{ Orig; Low; Raw }. Raw = $true for the views of the text itself (destinations come only from these).
+function Get-H2Views {
+    param([string]$Text)
+    $views = New-Object System.Collections.ArrayList
+    $t = [string]$Text
+    if ($t.Length -gt $script:H2TextCap) { $t = $t.Substring(0, $script:H2TextCap) }
+    $a = ConvertTo-H2Plain $t
+    [void]$views.Add(@{ Orig = $a; Low = $a.ToLowerInvariant(); Raw = $true })
+    $b = ConvertTo-H2Joined $a
+    if ($b -cne $a) { [void]$views.Add(@{ Orig = $b; Low = $b.ToLowerInvariant(); Raw = $true }) }
+    foreach ($dec in (Get-H2Base64Texts $a)) {
+        $x = ConvertTo-H2Plain $dec
+        [void]$views.Add(@{ Orig = $x; Low = $x.ToLowerInvariant(); Raw = $false })
+        $y = ConvertTo-H2Joined $x
+        if ($y -cne $x) { [void]$views.Add(@{ Orig = $y; Low = $y.ToLowerInvariant(); Raw = $false }) }
+    }
+    return ,$views
+}
+
+# -> @{ Email; Secrets (key pattern names); Indirect; Total }
+function Find-H2Hits {
+    param($Views, [string]$Raw, $St)
+    $h = @{ Email = $false; Secrets = (New-Object System.Collections.ArrayList); Indirect = $false; Total = 0 }
+    foreach ($v in $Views) {
+        if (-not $h.Email) {
+            foreach ($rx in $St.EmailRx) { if ($rx.IsMatch($v.Low)) { $h.Email = $true; break } }
+        }
+        foreach ($p in $St.Patterns) {
+            if ((-not $h.Secrets.Contains($p.Name)) -and $p.Rx.IsMatch($v.Orig)) { [void]$h.Secrets.Add($p.Name) }
+        }
+    }
+    if (-not $h.Email) {
+        foreach ($n in $St.Needles) { if ($Raw.IndexOf([string]$n, [StringComparison]::Ordinal) -ge 0) { $h.Email = $true; break } }
+    }
+    if ($St.Indirect -and [regex]::IsMatch($Raw, '(?i)(?<![a-z0-9_])user\.email(?![a-z0-9_])|%[ac]e\b')) { $h.Indirect = $true }
+    $h.Total = [int]$h.Email + $h.Secrets.Count + [int]$h.Indirect
+    return $h
+}
+
+function Get-H2What {
+    param($Hits)
+    $parts = @()
+    if ($Hits.Email) { $parts += (Get-Msg 'h2_what_email') }
+    if ($Hits.Secrets.Count -gt 0) { $parts += (Format-Msg 'h2_what_secret' @{ names = (@($Hits.Secrets) -join ', ') }) }
+    if ($Hits.Indirect) { $parts += (Get-Msg 'h2_what_indirect') }
+    return ($parts -join ', ')
+}
+
+# A raw view with every protected value masked (so the address itself never counts as a destination).
+function Get-H2Masked {
+    param($View, $St)
+    $o = [string]$View.Orig
+    foreach ($p in $St.Patterns) { $o = $p.Rx.Replace($o, ' ') }
+    foreach ($n in $St.Needles) { $o = $o.Replace([string]$n, ' ') }
+    $l = $o.ToLowerInvariant()
+    foreach ($rx in $St.EmailRx) { $l = $rx.Replace($l, ' ') }
+    return $l
+}
+
+function Add-H2Host {
+    param($D, [string]$H)
+    $x = $H.Trim()
+    if ($x.StartsWith('[', [StringComparison]::Ordinal)) {
+        $e = $x.IndexOf(']')
+        if ($e -gt 0) { $x = $x.Substring(1, $e - 1) }
+    } else {
+        $c = $x.IndexOf(':')
+        if ($c -ge 0) { $x = $x.Substring(0, $c) }
+    }
+    $x = $x.TrimEnd('.', '\').ToLowerInvariant()
+    if ($x.Length -eq 0) { return }
+    if (-not $D.Hosts.Contains($x)) { [void]$D.Hosts.Add($x) }
+}
+
+$script:H2UrlRx = '([a-z][a-z0-9+.-]{0,30})://([^\s/?#''"<>`,;|(){}\[\]]*)'
+$script:H2UserHostRx = '(?<![a-z0-9._%+-])[a-z0-9._%+-]+@([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)'
+$script:H2BareHostRx = '(?<![a-z0-9_.%+@\\/:\[-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z][a-z0-9-]{1,23}))(?::[0-9]{1,5})?(?!\.?[a-z0-9_(\[-])(?!\]|::)'
+$script:H2IpRx = '(?<![0-9.])([0-9]{1,3}(?:\.[0-9]{1,3}){3})(?![0-9.])'
+
+# Destinations in one masked lower-case view (H2-03 "every scheme, scheme-less domains, IPs, user@host"):
+# URLs of any scheme (an @ in the authority = userinfo), then user@host, then bare host names whose last label is
+# not a file extension or a code word, then IPv4 addresses.
+function Add-H2Dests {
+    param([string]$L, $D, $Data)
+    foreach ($m in [regex]::Matches($L, $script:H2UrlRx)) {
+        $auth = $m.Groups[2].Value
+        if ($auth.IndexOf('@') -ge 0) {
+            $D.UserInfo = $true
+            $auth = $auth.Substring($auth.LastIndexOf('@') + 1)
+        }
+        Add-H2Host $D $auth
+    }
+    $rest = [regex]::Replace($L, $script:H2UrlRx, ' ')
+    foreach ($m in [regex]::Matches($rest, $script:H2UserHostRx)) {
+        $h = $m.Groups[1].Value
+        if (($h.IndexOf('.') -ge 0) -or ($h -eq 'localhost')) { Add-H2Host $D $h }
+    }
+    $rest = [regex]::Replace($rest, $script:H2UserHostRx, ' ')
+    foreach ($m in [regex]::Matches($rest, $script:H2BareHostRx)) {
+        $tld = $m.Groups[2].Value
+        if ($tld -notmatch '^[a-z]+$') { continue }
+        if ($Data['file_like_tlds'] -contains $tld) { continue }
+        if ($Data['code_words'] -contains $tld) { continue }
+        Add-H2Host $D $m.Groups[1].Value
+    }
+    foreach ($m in [regex]::Matches($rest, $script:H2IpRx)) { Add-H2Host $D $m.Groups[1].Value }
+}
+
+function Get-H2DestSet {
+    param($Views, $St, $Data)
+    $d = @{ Hosts = (New-Object System.Collections.ArrayList); UserInfo = $false; Lows = (New-Object System.Collections.ArrayList) }
+    foreach ($v in $Views) {
+        if (-not $v.Raw) { continue }
+        $l = Get-H2Masked $v $St
+        [void]$d.Lows.Add($l)
+        Add-H2Dests $l $d $Data
+    }
+    return $d
+}
+
+# allow_hosts: exact name, or "*.name" for any name below it (12.3).
+function Test-H2AllAllowed {
+    param($Hosts)
+    $allow = @($script:Cfg.AllowHosts)
+    if (($allow.Count -eq 0) -or (@($Hosts).Count -eq 0)) { return $false }
+    foreach ($h in $Hosts) {
+        $ok = $false
+        foreach ($a in $allow) {
+            $s = [string]$a
+            if ($s.StartsWith('*.', [StringComparison]::Ordinal)) {
+                $suf = $s.Substring(1)
+                if (($h.Length -gt $suf.Length) -and $h.EndsWith($suf, [StringComparison]::Ordinal)) { $ok = $true; break }
+            } elseif ([string]::Equals($h, $s, [StringComparison]::Ordinal)) {
+                $ok = $true
+                break
+            }
+        }
+        if (-not $ok) { return $false }
+    }
+    return $true
+}
+
+# H2-03 local-only forms: a reader / searcher, or git commit / log / config (git's -c and -C take a value).
+function Test-H2LocalCall {
+    param($Call, $Data)
+    $b = [string]$Call.Base
+    if ($Data['local_bases'] -contains $b) { return $true }
+    if ($b -ne 'git') { return $false }
+    $a = @($Call.Args)
+    $k = 0
+    while ($k -lt $a.Count) {
+        $x = [string]$a[$k]
+        if (($x -ceq '-c') -or ($x -ceq '-C') -or (@('--git-dir', '--work-tree', '--namespace') -contains $x)) { $k += 2; continue }
+        if ($x.StartsWith('-', [StringComparison]::Ordinal)) { $k++; continue }
+        return ($Data['local_git_subs'] -contains $x.ToLowerInvariant())
+    }
+    return $false
+}
+
+function Test-H2Sendish {
+    param($Calls, $Lows, $Data)
+    foreach ($c in $Calls) { if ($Data['send_bases'] -contains [string]$c.Base) { return $true } }
+    foreach ($l in $Lows) {
+        foreach ($mk in $Data['send_markers']) { if ($l.IndexOf($mk, [StringComparison]::Ordinal) -ge 0) { return $true } }
+    }
+    return $false
+}
+
+# Proxy and connection-redirect forms (B-PROXY): the option / environment names of the data file anywhere in the
+# text, curl's short -x (case-sensitive: -X is the method) and ssh / scp jump hosts (-J).
+function Test-H2Proxy {
+    param($Lows, $Calls, $Data)
+    $rx = Get-H2ProxyRx $Data
+    foreach ($l in $Lows) { if ($rx.IsMatch($l)) { return $true } }
+    foreach ($c in $Calls) {
+        $b = [string]$c.Base
+        if ($Data['curl_bases'] -contains $b) {
+            foreach ($a in @($c.Args)) {
+                $x = [string]$a
+                if ((-not $x.StartsWith('--', [StringComparison]::Ordinal)) -and ($x -cmatch '^-[A-Za-z0-9]*x')) { return $true }
+            }
+        }
+        if (@('ssh', 'scp', 'sftp') -contains $b) {
+            foreach ($a in @($c.Args)) { if ([string]$a -cmatch '^-J') { return $true } }
+        }
+    }
+    return $false
+}
+
+# A send call whose argument is a variable that the command does not set itself, or a %NAME% value: the destination
+# can not be read from the text.
+function Test-H2UnknownArg {
+    param([string]$Cmd, $Calls, $Data)
+    foreach ($c in $Calls) {
+        if ($Data['send_bases'] -notcontains [string]$c.Base) { continue }
+        foreach ($a in @($c.Args)) {
+            $x = [string]$a
+            if ([regex]::IsMatch($x, '%[A-Za-z_][A-Za-z0-9_]*%')) { return $true }
+            $m = [regex]::Match($x, '^\$\{?(?:env:)?([A-Za-z_][A-Za-z0-9_]*)')
+            if (-not $m.Success) { continue }
+            $n = $m.Groups[1].Value
+            if (@('null', 'true', 'false') -contains $n.ToLowerInvariant()) { continue }
+            if (-not [regex]::IsMatch($Cmd, '(?i)(^|[\s;&|(])\$?(?:env:)?' + [regex]::Escape($n) + '\s*=')) { return $true }
+        }
+    }
+    return $false
+}
+
+# H2-04: the arguments after the script file when the call runs a script file (an interpreter with a file, or a
+# script path called directly); $null when it does not (inline code -c / -e / -m ... is H2-03's).
+function Get-H2ScriptArgs {
+    param($Call, $Data)
+    $b = [string]$Call.Base
+    $a = [string[]]@($Call.Args)
+    $dot = $b.LastIndexOf('.')
+    if (($dot -gt 0) -and ($Data['script_extensions'] -contains $b.Substring($dot + 1))) { return ,$a }
+    $interp = ($Data['interpreters'] -contains $b)
+    if (-not $interp) {
+        foreach ($pf in $Data['interpreter_prefixes']) { if ($b.StartsWith($pf, [StringComparison]::Ordinal)) { $interp = $true } }
+    }
+    if (-not $interp) { return $null }
+    if (($b -eq 'powershell') -or ($b -eq 'pwsh')) {
+        for ($k = 0; $k -lt $a.Count; $k++) {
+            $x = $a[$k].ToLowerInvariant()
+            if ($x -match '^-f(i|il|ile)?$') {
+                if (($k + 2) -le $a.Count) { return ,([string[]]@($a | Select-Object -Skip ($k + 2))) }
+                return $null
+            }
+            if ($x -match '^-(c|co|com|comm|comma|comman|command|e|ec|enc|encodedcommand)$') { return $null }
+            if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
+            # pwsh: the first plain argument is a script file; Windows PowerShell 5.1: it starts command text.
+            if ($b -eq 'pwsh') { return ,([string[]]@($a | Select-Object -Skip ($k + 1))) }
+            return $null
+        }
+        return $null
+    }
+    for ($k = 0; $k -lt $a.Count; $k++) {
+        $x = $a[$k]
+        $lx = $x.ToLowerInvariant()
+        if ($Data['inline_flags'] -contains $lx) { return $null }
+        if ($Data['interpreter_value_options'] -contains $lx) { $k++; continue }
+        if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
+        if ((@('deno', 'bun') -contains $b) -and ($lx -eq 'run')) { continue }
+        return ,([string[]]@($a | Select-Object -Skip ($k + 1)))
+    }
+    return $null
+}
+
+# Option value at $A[$K]: exact option -> the next argument; a 2-character short option glued to its value (-Fx);
+# --long=value. -> @{ Hit; Value; Next } (Next = index of the last argument used).
+function Get-H2OptValue {
+    param([string[]]$A, [int]$K, [string[]]$Opts, [bool]$CaseSensitive)
+    $x = [string]$A[$K]
+    $cmp = [StringComparison]::OrdinalIgnoreCase
+    if ($CaseSensitive) { $cmp = [StringComparison]::Ordinal }
+    foreach ($o in $Opts) {
+        if ([string]::Equals($x, $o, $cmp)) {
+            if (($K + 1) -lt $A.Count) { return @{ Hit = $true; Value = [string]$A[$K + 1]; Next = $K + 1 } }
+            return @{ Hit = $true; Value = $null; Next = $K }
+        }
+        if (($o.Length -eq 2) -and ($x.Length -gt 2) -and $x.StartsWith($o, $cmp) -and ($x[1] -ne '-')) { return @{ Hit = $true; Value = $x.Substring(2); Next = $K } }
+        if ($o.StartsWith('--', [StringComparison]::Ordinal) -and $x.StartsWith($o + '=', $cmp)) { return @{ Hit = $true; Value = $x.Substring($o.Length + 1); Next = $K } }
+    }
+    return @{ Hit = $false; Value = $null; Next = $K }
+}
+
+# curl -F value -> file path: "@file", "name=@file[;type=...]", "name=<file"; $null for a plain field.
+function Get-H2FormFile {
+    param($V)
+    if ($null -eq $V) { return $null }
+    $x = [string]$V
+    if (-not ($x.StartsWith('@', [StringComparison]::Ordinal) -or $x.StartsWith('<', [StringComparison]::Ordinal))) {
+        $eq = $x.IndexOf('=')
+        if ($eq -lt 0) { return $null }
+        $x = $x.Substring($eq + 1)
+        if (-not ($x.StartsWith('@', [StringComparison]::Ordinal) -or $x.StartsWith('<', [StringComparison]::Ordinal))) { return $null }
+    }
+    $x = $x.Substring(1)
+    $semi = $x.IndexOf(';')
+    if ($semi -ge 0) { $x = $x.Substring(0, $semi) }
+    return $x.Trim('"', "'")
+}
+
+function Add-H2UploadPath {
+    param($List, $Raw, $Dir, [string]$Flavor, [string]$Verb)
+    if ($null -eq $Raw) { return }
+    $p = ([string]$Raw).Trim()
+    if (($p.Length -eq 0) -or ($p -eq '-') -or ($p -eq '.')) { return }
+    [void]$List.Add(@{ Raw = $p; Dir = $Dir; Flavor = $Flavor; Verb = $Verb })
+}
+
+function Get-H2VerbDisplay {
+    param([string]$Base, $Data)
+    $m = $Data['verb_display']
+    if ($m.ContainsKey($Base)) { return [string]$m[$Base] }
+    return (Get-Msg 'h2_verb_send')
+}
+
+function Test-H2InWatch {
+    param([string]$Path)
+    foreach ($w in @($script:Cfg.WatchDirs)) { if (Test-PathUnder $Path ([string]$w) -OrEqual) { return $true } }
+    return $false
+}
+
+# H2-07 upload forms: curl -F @ / -d @ / --data-binary @ / --data-urlencode name@ / -T, wget --post-file / --body-file,
+# -InFile of the web cmdlets (and of the curl / wget aliases in PowerShell), gh gist create <file> / release upload /
+# --body-file / --input / api -F k=@file, scp / sftp / rsync / pscp sources when a remote is named,
+# Send-MailMessage -Attachments, and an input redirection (< file) into a send verb.
+# -> @{ Watch; Unresolved; WatchVerbs; UnresVerbs }
+function Get-H2Uploads {
+    param($P, $Data)
+    $items = New-Object System.Collections.ArrayList
+    foreach ($c in $P.Calls) {
+        $b = [string]$c.Base
+        $a = [string[]]@($c.Args)
+        $verb = Get-H2VerbDisplay $b $Data
+        if ($Data['curl_bases'] -contains $b) {
+            for ($k = 0; $k -lt $a.Count; $k++) {
+                $o = Get-H2OptValue $a $k $Data['curl_form_options'] $true
+                if ($o.Hit) { Add-H2UploadPath $items (Get-H2FormFile $o.Value) $c.Dir $c.Flavor $verb; $k = $o.Next; continue }
+                $o = Get-H2OptValue $a $k $Data['curl_data_options'] $true
+                if ($o.Hit) {
+                    if (($null -ne $o.Value) -and $o.Value.StartsWith('@', [StringComparison]::Ordinal)) { Add-H2UploadPath $items $o.Value.Substring(1) $c.Dir $c.Flavor $verb }
+                    $k = $o.Next
+                    continue
+                }
+                $o = Get-H2OptValue $a $k $Data['curl_urlencode_options'] $true
+                if ($o.Hit) {
+                    $v = [string]$o.Value
+                    $at = $v.IndexOf('@')
+                    $eq = $v.IndexOf('=')
+                    if (($at -ge 0) -and (($eq -lt 0) -or ($eq -gt $at))) { Add-H2UploadPath $items $v.Substring($at + 1) $c.Dir $c.Flavor $verb }
+                    $k = $o.Next
+                    continue
+                }
+                $o = Get-H2OptValue $a $k $Data['curl_upload_options'] $true
+                if ($o.Hit) { Add-H2UploadPath $items $o.Value $c.Dir $c.Flavor $verb; $k = $o.Next; continue }
+            }
+        }
+        if ($Data['wget_bases'] -contains $b) {
+            for ($k = 0; $k -lt $a.Count; $k++) {
+                $o = Get-H2OptValue $a $k $Data['wget_file_options'] $false
+                if ($o.Hit) { Add-H2UploadPath $items $o.Value $c.Dir $c.Flavor $verb; $k = $o.Next }
+            }
+        }
+        if (($Data['infile_bases'] -contains $b) -or (($c.Flavor -eq 'ps') -and (($Data['curl_bases'] -contains $b) -or ($Data['wget_bases'] -contains $b)))) {
+            $as = Get-ArgSet $a @() @('infile:2') $false $false
+            if ($as.Named.ContainsKey('infile')) { Add-H2UploadPath $items $as.Named['infile'] $c.Dir $c.Flavor $verb }
+        }
+        if ($Data['gh_bases'] -contains $b) {
+            $s0 = ''
+            $s1 = ''
+            if ($a.Count -ge 1) { $s0 = $a[0].ToLowerInvariant() }
+            if ($a.Count -ge 2) { $s1 = $a[1].ToLowerInvariant() }
+            if (($s0 -eq 'gist') -and ($s1 -eq 'create')) {
+                for ($k = 2; $k -lt $a.Count; $k++) {
+                    if (@('-d', '--desc', '-f', '--filename') -contains $a[$k]) { $k++; continue }
+                    if ($a[$k].StartsWith('-', [StringComparison]::Ordinal)) { continue }
+                    Add-H2UploadPath $items $a[$k] $c.Dir $c.Flavor $verb
+                }
+            } elseif (($s0 -eq 'release') -and ($s1 -eq 'upload')) {
+                $tag = $false
+                for ($k = 2; $k -lt $a.Count; $k++) {
+                    if ($a[$k].StartsWith('-', [StringComparison]::Ordinal)) { continue }
+                    if (-not $tag) { $tag = $true; continue }
+                    $f = $a[$k]
+                    $hash = $f.IndexOf('#')
+                    if ($hash -gt 0) { $f = $f.Substring(0, $hash) }
+                    Add-H2UploadPath $items $f $c.Dir $c.Flavor $verb
+                }
+            }
+            for ($k = 0; $k -lt $a.Count; $k++) {
+                $o = Get-H2OptValue $a $k @('--body-file', '--input') $true
+                if ($o.Hit) { Add-H2UploadPath $items $o.Value $c.Dir $c.Flavor $verb; $k = $o.Next; continue }
+                $o = Get-H2OptValue $a $k @('-F', '--field') $true
+                if ($o.Hit) {
+                    $v = [string]$o.Value
+                    if ($s0 -eq 'api') {
+                        $ix = $v.IndexOf('=@')
+                        if ($ix -ge 0) { Add-H2UploadPath $items $v.Substring($ix + 2) $c.Dir $c.Flavor $verb }
+                    } else {
+                        Add-H2UploadPath $items $v $c.Dir $c.Flavor $verb
+                    }
+                    $k = $o.Next
+                }
+            }
+        }
+        if ($Data['copy_send_bases'] -contains $b) {
+            $remote = $false
+            foreach ($x in $a) {
+                if ((-not $x.StartsWith('-', [StringComparison]::Ordinal)) -and [regex]::IsMatch($x, '^[^\s\\/:]{2,}:')) { $remote = $true }
+            }
+            if ($remote) {
+                for ($k = 0; $k -lt $a.Count; $k++) {
+                    $x = $a[$k]
+                    if (@('-P', '-i', '-o', '-F', '-c', '-l', '-S', '-J', '-e', '--rsh') -ccontains $x) { $k++; continue }
+                    if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
+                    if ([regex]::IsMatch($x, '^[^\s\\/:]{2,}:')) { continue }
+                    Add-H2UploadPath $items $x $c.Dir $c.Flavor $verb
+                }
+            }
+        }
+        if ($Data['mail_bases'] -contains $b) {
+            $as = Get-ArgSet $a @() @('attachments:2') $false $false
+            if ($as.Named.ContainsKey('attachments') -and ($null -ne $as.Named['attachments'])) {
+                foreach ($x in ([string]$as.Named['attachments']).Split(',')) { Add-H2UploadPath $items $x $c.Dir $c.Flavor $verb }
+            }
+        }
+    }
+    foreach ($r in $P.InRedirs) {
+        $toks = @($r.Tokens)
+        if ($toks.Count -eq 0) { continue }
+        $vb = Get-VerbBase ([string]$toks[0])
+        if ($Data['send_bases'] -contains $vb) { Add-H2UploadPath $items $r.Target $r.Dir $r.Flavor (Get-H2VerbDisplay $vb $Data) }
+    }
+    $res = @{ Watch = 0; Unresolved = 0; WatchVerbs = (New-Object System.Collections.ArrayList); UnresVerbs = (New-Object System.Collections.ArrayList) }
+    foreach ($it in $items) {
+        $r = Resolve-PcgPath $it.Dir $it.Raw $it.Flavor
+        if (-not $r.Ok) { $res.Unresolved++; Add-Unique $res.UnresVerbs $it.Verb; continue }
+        if ($r.Null) { continue }
+        if (Test-H2InWatch $r.Path) { $res.Watch++; Add-Unique $res.WatchVerbs $it.Verb }
+    }
+    return $res
+}
+
+# H2-03 / H2-04 verdict for a shell command that holds a protected value -> @{ Msg; Rule } or $null (pass).
+function Get-H2ShellVerdict {
+    param($Ctx, $P, $Views, $St, $Data, [string]$Flavor)
+    if ($P.Overflow) { return @{ Msg = 'h2_nodest'; Rule = 'H2-03' } }
+    $cmd = [string]$Ctx.Command
+    $calls = @($P.Calls)
+    foreach ($c in $calls) {
+        $sa = Get-H2ScriptArgs $c $Data
+        if (($null -eq $sa) -or (@($sa).Count -eq 0)) { continue }
+        $t = (@($sa) -join ' ')
+        if (-not (Test-H2MayHit $t)) { continue }
+        $hh = Find-H2Hits (Get-H2Views $t) $t $St
+        if ($hh.Total -gt 0) { return @{ Msg = 'h2_script'; Rule = 'H2-04' } }
+    }
+    # Command substitution hides what really runs and where it goes: never local-only, never a known destination.
+    $ticks = 0
+    if ($Flavor -eq 'bash') { $ticks = @($cmd.ToCharArray() | Where-Object { [int]$_ -eq 96 }).Count }
+    $subst = (($cmd.IndexOf('$(') -ge 0) -or ($cmd.IndexOf('<(') -ge 0) -or ($ticks -ge 2))
+    if (($calls.Count -gt 0) -and (-not $subst)) {
+        $allLocal = $true
+        foreach ($c in $calls) { if (-not (Test-H2LocalCall $c $Data)) { $allLocal = $false; break } }
+        if ($allLocal) { return $null }
+    }
+    $d = Get-H2DestSet $Views $St $Data
+    if ($d.UserInfo -or (Test-H2Proxy $d.Lows $calls $Data)) { return @{ Msg = 'h2_proxy'; Rule = 'H2-03' } }
+    if (($d.Hosts.Count -gt 0) -and (-not (Test-H2AllAllowed $d.Hosts))) { return @{ Msg = 'h2_send'; Rule = 'H2-03' } }
+    if ((-not (Test-H2Sendish $calls $d.Lows $Data)) -or ($d.Hosts.Count -eq 0) -or $subst -or (Test-H2UnknownArg $cmd $calls $Data)) {
+        return @{ Msg = 'h2_nodest'; Rule = 'H2-03' }
+    }
+    return $null
+}
+
+function Invoke-H2Shell {
+    param($Ctx, $Res)
+    $cmd = [string]$Ctx.Command
+    if ($cmd.Length -eq 0) { return $null }
+    $p = Get-ParsedCommand $Ctx
+    $may = Test-H2MayHit $cmd
+    # Fast path (no protected value possible, no verb named in the data file): nothing for H2 to judge.
+    if ((-not $may) -and (-not $p.Overflow) -and (-not (Test-H2DataMentions $p))) { return $null }
+    $data = Get-EgressData
+    $flavor = 'bash'
+    if ($Ctx.ToolName -eq 'PowerShell') { $flavor = 'ps' }
+    $deny = $false
+    $ask = $false
+    if ($may) {
+        $st = Get-H2State
+        $views = Get-H2Views $cmd
+        $hits = Find-H2Hits $views $cmd $st
+        if ($hits.Total -gt 0) {
+            $v = Get-H2ShellVerdict $Ctx $p $views $st $data $flavor
+            if ($null -ne $v) {
+                [void]$Res.Lines.Add((Format-Msg $v.Msg @{ what = (Get-H2What $hits) }))
+                [void]$Res.RuleIds.Add($v.Rule)
+                $Res.Count += $hits.Total
+                $deny = $true
+            }
+        }
+    }
+    # H2-07: a file of a watch folder sent out, whatever it holds (no protected value needed).
+    if (-not $p.Overflow) {
+        $up = Get-H2Uploads $p $data
+        if ($up.Watch -gt 0) {
+            [void]$Res.Lines.Add((Format-Msg 'h2_upload' @{ verbs = ($up.WatchVerbs -join ', ') }))
+            [void]$Res.RuleIds.Add('H2-07')
+            $Res.Count += $up.Watch
+            $deny = $true
+        } elseif ($up.Unresolved -gt 0) {
+            [void]$Res.Lines.Add((Format-Msg 'h2_upload_unresolved' @{ verbs = ($up.UnresVerbs -join ', ') }))
+            [void]$Res.RuleIds.Add('H2-07')
+            $Res.Count += $up.Unresolved
+            $ask = $true
+        }
+    }
+    if (-not ($deny -or $ask)) { return $null }
+    $Res.Kind = 'finding'
+    if (-not $deny) { $Res.Severity = 'ask' }
+    return $Res
+}
+
+# String values of a tool input (WebSearch, mcp__*), depth and count limited.
+function Add-H2Strings {
+    param($Node, $Out, [int]$Depth)
+    if (($null -eq $Node) -or ($Depth -gt 8) -or ($Out.Count -gt 2000)) { return }
+    if ($Node -is [string]) { [void]$Out.Add([string]$Node); return }
+    if ($Node -is [System.Array]) { foreach ($x in $Node) { Add-H2Strings $x $Out ($Depth + 1) }; return }
+    if ($Node -is [System.Management.Automation.PSCustomObject]) {
+        foreach ($p in $Node.PSObject.Properties) { Add-H2Strings $p.Value $Out ($Depth + 1) }
+    }
+}
+
+# WebSearch (H2-02: deny), WebFetch (H2-02: only the url field; pass when every destination is in allow_hosts),
+# mcp__* (H2-06: browser / computer control deny, any other tool ask).
+function Invoke-H2Tool {
+    param($Ctx, $Res)
+    $tool = [string]$Ctx.ToolName
+    $in = $Ctx.Input
+    $judge = ''
+    if ($tool -eq 'WebFetch') {
+        if (($null -ne $in) -and ($in.url -is [string])) { $judge = [string]$in.url }
+    } else {
+        $parts = New-Object System.Collections.ArrayList
+        Add-H2Strings $in $parts 0
+        $judge = ($parts -join "`n")
+    }
+    if (-not (Test-H2MayHit $judge)) { return $null }
+    $st = Get-H2State
+    $views = Get-H2Views $judge
+    $hits = Find-H2Hits $views $judge $st
+    if ($hits.Total -eq 0) { return $null }
+    $what = Get-H2What $hits
+    $Res.Count = $hits.Total
+    $Res.Kind = 'finding'
+    if ($tool -eq 'WebSearch') {
+        [void]$Res.Lines.Add((Format-Msg 'h2_websearch' @{ what = $what }))
+        [void]$Res.RuleIds.Add('H2-02')
+        return $Res
+    }
+    $data = Get-EgressData
+    if ($tool -eq 'WebFetch') {
+        $d = Get-H2DestSet $views $st $data
+        if ((-not $d.UserInfo) -and (Test-H2AllAllowed $d.Hosts)) { return $null }
+        [void]$Res.Lines.Add((Format-Msg 'h2_webfetch' @{ what = $what }))
+        [void]$Res.RuleIds.Add('H2-02')
+        return $Res
+    }
+    $low = $tool.ToLowerInvariant()
+    $browser = $false
+    foreach ($k in $data['browser_mcp_tokens']) { if ($low.IndexOf($k, [StringComparison]::Ordinal) -ge 0) { $browser = $true; break } }
+    [void]$Res.RuleIds.Add('H2-06')
+    if ($browser) {
+        [void]$Res.Lines.Add((Format-Msg 'h2_mcp_block' @{ what = $what }))
+    } else {
+        [void]$Res.Lines.Add((Format-Msg 'h2_mcp_ask' @{ what = $what }))
+        $Res.Severity = 'ask'
+    }
+    return $Res
+}
+
+function Invoke-ModuleH2 {
+    param($Ctx)
+    $res = New-ModuleResult 'H2'
+    try {
+        if (($Ctx.ToolName -eq 'Bash') -or ($Ctx.ToolName -eq 'PowerShell')) { return (Invoke-H2Shell $Ctx $res) }
+        return (Invoke-H2Tool $Ctx $res)
+    } catch {
+        # Data file, rule file or an unexpected failure inside H2 (HX-01): the other modules still run.
+        $err = New-ModuleResult 'H2'
+        $err.Kind = 'error'
+        $err.Blocks = (Test-H2Candidate ([string]$script:CmdText))
+        [void]$err.Lines.Add((Get-Msg 'h2_data_error'))
+        return $err
+    }
+}
+
+# HX-01 candidate for H2, dependency-free (no data file, no rule file): a send verb, a URL or a send tool together with
+# an @ (also escaped or full-width), a configured protected address, the git e-mail setting name or an upload marker.
+function Test-H2Candidate {
+    param([string]$T)
+    if ([string]::IsNullOrEmpty($T)) { return $false }
+    $send = [regex]::IsMatch($T, '(?i)://|\b(curl|wget2?|iwr|irm|ssh|scp|sftp|rsync|nc|ncat|netcat|socat|telnet|ftp|tftp|nslookup|gh|send-mailmessage|msedge|chrome|firefox)(\.exe)?\b|\bgit(\.exe)?\b[^\n]*\bpush\b|\bpublish\b|\bweb(search|fetch)\b|\bmcp__')
+    if (-not $send) { return $false }
+    if ($T.IndexOf([char]0xFF20) -ge 0) { return $true }
+    if ([regex]::IsMatch($T, '(?i)@|%40|\\u0040|\\x40|&#0*64;|&#x0*40;|&commat;|\s-[FT]\s|--form\b|--data-binary\b|--upload-file\b|-infile\b|--post-file\b|\bgist\s+create\b|user\.email')) { return $true }
+    try {
+        foreach ($e in @($script:Cfg.ProtectedEmails)) { if ($e -and ($T.IndexOf([string]$e, [StringComparison]::OrdinalIgnoreCase) -ge 0)) { return $true } }
+    } catch { }
+    return $false
 }
 
 # ---------------------------------------------------------------- module H3 (delete guard)
@@ -4286,7 +5176,7 @@ function Invoke-Main {
     if ($env:PCGUARD_TEST_FAULT -eq 'throw') { throw 'injected fault' }
 
     # (e) modules
-    $ctx = @{ ToolName = $tool; Command = $command; Cwd = $cwd }
+    $ctx = @{ ToolName = $tool; Command = $command; Cwd = $cwd; Input = $in.tool_input }
     $denyLines = New-Object System.Collections.ArrayList
     $askLines = New-Object System.Collections.ArrayList
     $warnLines = New-Object System.Collections.ArrayList
@@ -4294,7 +5184,7 @@ function Invoke-Main {
     foreach ($m in $script:Modules) {
         $mode = $cfg.Modes[$m.Hook]
         if ($mode -eq 'off') { continue }
-        if (-not (@($m.Tools) -contains $tool)) { continue }
+        if (-not (Test-ToolMatch $m.Tools $tool)) { continue }
         $r = & $m.Func $ctx
         if ($null -eq $r) { continue }
         $ids = @($r.RuleIds)
@@ -4348,8 +5238,8 @@ function Invoke-Main {
     }
 }
 
-# HX-01: runtime failure. Dependency-free substring tests find candidates: git add/commit/push (H1), a delete
-# verb (H3), a launch verb / Unblock-File / Zone.Identifier / a package install verb (H4), a pcguard config write or
+# HX-01: runtime failure. Dependency-free substring tests find candidates: git add/commit/push (H1), a send verb /
+# URL / send tool with an @, a protected address or an upload marker (H2, Test-H2Candidate), a delete verb (H3), a launch verb / Unblock-File / Zone.Identifier / a package install verb (H4), a pcguard config write or
 # plugin removal (HX).
 # A candidate whose hook is in block mode is denied (HX: ask, never deny); warn mode warns; off is silent.
 # A text with no candidate keeps the v1.0 behaviour (warning unless commit_guard is off).
@@ -4360,6 +5250,10 @@ function Invoke-Fatal {
         $t = [string]$script:CmdText
         if ([regex]::IsMatch($t, '(?i)\bgit(\.exe)?\b') -and [regex]::IsMatch($t, '(?i)\b(add|commit|push)\b')) {
             $cands += @{ Hook = 'H1'; Key = 'commit_guard'; Msg = 'fatal_deny' }
+        }
+        # H2: a send verb, a URL or a send tool together with a protected value or an upload marker
+        if (Test-H2Candidate $t) {
+            $cands += @{ Hook = 'H2'; Key = 'egress_guard'; Msg = 'fatal_deny_send' }
         }
         if ([regex]::IsMatch($t, '(?i)(^|[\s;&|({"''])(rm|del|erase|rd|rmdir|remove-item|ri|unlink)(\.exe)?($|[\s;&|)}"''])|\bgit(\.exe)?\b[^\n]*\bclean\b|::\s*delete\s*\(|\.\s*delete\s*\(|\s-delete\b') -or
             # H3-04: delete-like forms (move to temp / null, emptying, shred, sdelete, cipher /w, robocopy /MIR)

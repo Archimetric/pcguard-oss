@@ -37,8 +37,8 @@ Invoke-Case 'wire: hooks.json is UTF-8 without BOM and has the hooks wrapper wit
     Assert-Equal 'command' $handler.type 'type'
 }
 
-Invoke-Case 'wire: matcher is Bash|PowerShell for v1.0' {
-    Assert-Equal 'Bash|PowerShell' $entry.matcher 'matcher'
+Invoke-Case 'wire: matcher is Bash|PowerShell|WebFetch|WebSearch|mcp__.* (03-features 5.3 wiring scope, H2)' {
+    Assert-Equal 'Bash|PowerShell|WebFetch|WebSearch|mcp__.*' $entry.matcher 'matcher'
 }
 
 Invoke-Case 'wire: exec form powershell.exe + args array with the -Command wrapper, never -File' {
@@ -154,13 +154,13 @@ Invoke-Case 'guard.ps1 v1.1: no process start other than git, no network API, no
     }
 }
 
-Invoke-Case 'guard.ps1 v1.1: module table rows H1, H3, H4, HX keep the format setup-check reads' {
+Invoke-Case 'guard.ps1 v1.1: module table rows H1, H2, H3, H4, HX keep the format setup-check reads' {
     $src = Read-Utf8Text $guardPath
     $block = [regex]::Match($src, '(?s)\$script:Modules\s*=\s*@\((.*?)\r?\n\)')
     Assert-True $block.Success 'module table found'
     $hooks = @([regex]::Matches($block.Groups[1].Value, "Hook\s*=\s*'(H[0-9X])'") | ForEach-Object { $_.Groups[1].Value })
-    Assert-Equal 'H1|H3|H4|HX' ($hooks -join '|') 'rows in order'
-    foreach ($fn in @('Invoke-ModuleH1', 'Invoke-ModuleH3', 'Invoke-ModuleH4', 'Invoke-ModuleHX')) {
+    Assert-Equal 'H1|H2|H3|H4|HX' ($hooks -join '|') 'rows in order'
+    foreach ($fn in @('Invoke-ModuleH1', 'Invoke-ModuleH2', 'Invoke-ModuleH3', 'Invoke-ModuleH4', 'Invoke-ModuleHX')) {
         Assert-True ($block.Groups[1].Value.Contains($fn)) ('row calls ' + $fn)
         Assert-True ([regex]::IsMatch($src, '(?m)^function ' + $fn + ' \{')) ($fn + ' is defined')
     }

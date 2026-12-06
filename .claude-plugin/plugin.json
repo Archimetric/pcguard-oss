@@ -1,6 +1,6 @@
 {
   "name": "pcguard-oss",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Defensive Windows file and link checks plus guard hooks that help users keep their PC safe and learn why.",
   "author": {
     "name": "Archimetric"
