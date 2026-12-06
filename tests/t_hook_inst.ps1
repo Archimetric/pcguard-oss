@@ -376,7 +376,7 @@ Invoke-Case 'H4-04: install commands that cannot be read -> ask' {
 
 Invoke-Case 'non-install commands -> no decision, no H4 row' {
     $cmds = @('npm run build', 'npm test', ('npm view ' + $M['npm'].Name), 'npm ls', 'pip list', ('pip show ' + $M['pypi'].Name),
-        ('pip download ' + $M['pypi'].Name), 'composer show', 'yarn test', 'python -m pytest', 'npx -c "echo hi"', 'pnpm run lint', 'npm --version')
+        'pip show requests', 'composer show', 'yarn test', 'python -m pytest', 'npx -c "echo hi"', 'pnpm run lint', 'npm --version')
     foreach ($c in $cmds) { Assert-Inst (Invoke-I $c) 'pass' '' 0 $c }
 }
 

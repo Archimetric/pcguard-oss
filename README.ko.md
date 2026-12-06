@@ -34,7 +34,7 @@
 Claude Code 입력창에 차례로 입력합니다.
 
 ```
-/plugin marketplace add junsu0505-art/pcguard-oss#v1.2.0
+/plugin marketplace add Archimetric/pcguard-oss#v1.2.0
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
@@ -100,13 +100,15 @@ Claude Code 입력창에 차례로 입력합니다.
 지금 켜져 있는 것:
 
 - **커밋 보호(H1)**: `git add`, `git commit`, `git push` 직전에 검사합니다. `.claude/settings.local.json`, `.env` 계열 파일, 인증서·키 파일(`*.pem`, `*.key`, `id_rsa*`), 비밀값(API 키, 토큰, 개인 키) 모양이 든 변경을 차단합니다. 패턴 이름, 개수, 파일 이름만 알려 주고 값 자체는 보여 주지 않습니다.
-- **삭제 보호(H3, `delete_guard`)**: 삭제 명령(`rm`, `del`, `rmdir`, `Remove-Item`, `git clean` 등) 직전에 검사합니다. 다시 만들 수 있는 것은 통과합니다: 임시 폴더 아래의 것, 그리고 프로젝트 폴더 바로 안의 캐시·빌드 폴더(`node_modules`, `__pycache__`, `.pytest_cache`, `.venv`, `dist`, `build`, `.next` 등). 그 밖에 git 저장소나 프로젝트 폴더(`.git`, `package.json`, `pyproject.toml` 등이 있는 폴더) 안이면 위치와 상관없이 **먼저 묻고**, 되돌릴 수 있게 옮기는 `quarantine`을 안내합니다. 프로젝트 밖(문서, 바탕화면, 다운로드 등)이면 차단하고 `quarantine`을 안내합니다. 격리함 안의 파일과, 그 자리에서 파일 검사로 **위험** 판정을 받은 파일(이름을 직접 적은 몇 개)은 지울 수 있습니다. 악성 파일을 남겨 둘 이유는 없기 때문입니다. 명령이 어느 경로를 지우려는지 알아낼 수 없으면 차단합니다.
-- **실행 보호(H4, `exec_guard`)**: 감시 폴더(기본: 다운로드 폴더) 바로 안에 있는 파일, 또는 격리함 안의 파일을 실행하거나 여는 명령은 차단합니다. 감시 폴더 아래 프로젝트 폴더에서 `python`이나 `node`를 실행할 때, 그리고 실행 대상이 훅이 알아낼 수 없는 변수일 때도 **먼저 묻습니다.** `Unblock-File`, 또는 `Zone.Identifier` 스트림을 지우는 명령은 차단하며, 안내문이 출처 표시(Mark of the Web)의 뜻을 설명합니다. 출처 표시는 인터넷에서 받은 파일에 Windows가 붙이는 꼬리표이고, Windows는 이것을 보고 파일을 열기 전에 경고합니다.
-- **설치 명령 가로채기(역시 `exec_guard`)**: `npm install` / `npm i` / `npm add`, `pnpm add`, `yarn add`, `npx`, `pip` / `pip3 install`, `python -m pip install`, `py -m pip install`, `composer require` 직전에 검사합니다. 패키지 이름마다 `check-package`와 같은 내장 목록으로 판정합니다. 알려진 악성 이름은 **차단**, 닮은 이름·오타이거나 목록으로 판단할 수 없는 이름은 **먼저 묻고**, 정상 이름은 통과합니다. 훅은 온라인 조회를 하지 않습니다. 이름이 없는 설치(`npm install`, `npm ci`, `pip install -r`, `pip install .`, `composer install` 등)는 먼저 묻고, 그 폴더에 `check-repo`를 먼저 돌려 보라고 안내합니다. 로컬 파일, URL, git 주소로 설치할 때도 레지스트리 밖 출처이므로 먼저 묻습니다. 사용 기록에는 판정과 개수만 남고 패키지 이름, 버전, 경로는 남지 않습니다. 아직 보지 않는 명령: `npm update`, `uv pip`, `pipx`, `poetry add`, `bun add`, `conda install`. 이 경우는 `check-package`로 직접 확인하세요.
-- **자기 보호(HX, `selfprotect_guard`)**: Claude가 셸 명령으로 `%USERPROFILE%\.pcguard\config.json` 또는 `state.json`을 쓰거나 지우려 할 때, 또는 `claude plugin disable`이나 `claude plugin uninstall`을 실행하려 할 때 **먼저 묻습니다.** 기본값 `block`이어도 이 보호는 멈추는 대신 묻습니다. 내가 직접 파일을 고치는 것은 막지 않으므로 빠져나갈 길은 그대로 열려 있습니다.
+- **삭제 보호(H3, `delete_guard`)**: 삭제 명령(`rm`, `del`, `rmdir`, `Remove-Item`, `git clean` 등) 직전에 검사합니다. 다시 만들 수 있는 것은 통과합니다: 임시 폴더 아래의 것, 그리고 프로젝트 폴더 바로 안의 캐시·빌드 폴더(`node_modules`, `__pycache__`, `.pytest_cache`, `.venv`, `dist`, `build`, `.next` 등). 그 밖에 git 저장소나 프로젝트 폴더(`.git`, `package.json`, `pyproject.toml` 등이 있는 폴더) 안이면 위치와 상관없이 **먼저 묻고**, 되돌릴 수 있게 옮기는 `quarantine`을 안내합니다. 프로젝트 밖(문서, 바탕화면, 다운로드 등)이면 차단하고 `quarantine`을 안내합니다. 격리함 안의 파일과, **감시 폴더 안에서** 그 자리에서 파일 검사로 **위험** 판정을 받은 파일(이름을 직접 적은 몇 개)은 지울 수 있습니다. 악성 파일을 남겨 둘 이유는 없기 때문입니다. 감시 폴더 밖의 파일은 이름이 위험해 보여도 위 기준대로 차단하거나 먼저 묻습니다. 그런 파일은 먼저 묻고 지우는 `quarantine`으로 지우세요. 명령이 어느 경로를 지우려는지 알아낼 수 없으면 차단합니다. 지우는 것과 같은 효과를 내는 명령도 삭제로 보고 같은 기준으로 판정합니다: 임시 폴더나 `/dev/null`·`NUL`로 옮겨 버리기, 내용 비우기(`: > 파일`, `Clear-Content`, 빈 값의 `Set-Content` 등), `shred`, `robocopy … /MIR`(원본에 없는 것을 목적지에서 지움).
+- **실행 보호(H4, `exec_guard`)**: 감시 폴더(기본: 다운로드 폴더) 바로 안에 있는 파일, 또는 격리함 안의 파일을 실행하거나 여는 명령은 차단합니다. `source`, `java -jar`, `regsvr32`, `schtasks /tr`도 여기에 들어갑니다. 인터넷에서 받은 내용을 파일로 저장하지 않고 바로 셸에 넘기는 명령(`curl … | sh`, `irm`으로 받은 내용을 `iex`에 넘기기)은 아무도 내용을 보지 않은 채 실행되므로 **먼저 묻습니다.** 먼저 파일로 받아 `check-file`로 확인하세요. 감시 폴더 아래 프로젝트 폴더에서 `python`이나 `node`를 실행할 때, 그리고 실행 대상이 훅이 알아낼 수 없는 변수일 때도 **먼저 묻습니다.** `Unblock-File`, 또는 `Zone.Identifier` 스트림을 지우는 명령은 차단하며, 안내문이 출처 표시(Mark of the Web)의 뜻을 설명합니다. 출처 표시는 인터넷에서 받은 파일에 Windows가 붙이는 꼬리표이고, Windows는 이것을 보고 파일을 열기 전에 경고합니다.
+- **설치 명령 가로채기(역시 `exec_guard`)**: `npm install` / `npm i` / `npm add`, `pnpm add`, `yarn add`, `npx`, `pip` / `pip3 install`, `python -m pip install`, `py -m pip install`, `composer require` 직전에 검사합니다. 패키지 이름마다 `check-package`와 같은 내장 목록으로 판정합니다. 알려진 악성 이름은 **차단**, 닮은 이름·오타이거나 목록으로 판단할 수 없는 이름은 **먼저 묻고**, 정상 이름은 통과합니다. `npm init <이름>`·`npm create <이름>`은 실제로 내려받는 `create-<이름>` 패키지를, `pip download`·`pip wheel`은 `pip install`과 같은 방식으로 판정합니다. 훅은 온라인 조회를 하지 않습니다. 이름이 없는 설치(`npm install`, `npm ci`, `pip install -r`, `pip install .`, `composer install` 등)는 먼저 묻고, 그 폴더에 `check-repo`를 먼저 돌려 보라고 안내합니다. 로컬 파일, URL, git 주소로 설치할 때도 레지스트리 밖 출처이므로 먼저 묻습니다. 사용 기록에는 판정과 개수만 남고 패키지 이름, 버전, 경로는 남지 않습니다. 아직 보지 않는 명령: `npm update`, `uv pip`, `pipx`, `poetry add`, `bun add`, `conda install`. 이 경우는 `check-package`로 직접 확인하세요.
+- **자기 보호(HX, `selfprotect_guard`)**: Claude가 셸 명령으로 `%USERPROFILE%\.pcguard\config.json` 또는 `state.json`을 쓰거나 지우려 할 때, 또는 `claude plugin disable`이나 `claude plugin uninstall`을 실행하려 할 때 **먼저 묻습니다.** 기본값 `block`이어도 이 보호는 멈추는 대신 묻습니다. 내가 직접 파일을 고치는 것은 막지 않으므로 빠져나갈 길은 그대로 열려 있습니다. 보호를 다른 방법으로 끄는 효과가 있는 셸 명령도 먼저 묻습니다: 이 플러그인 자신의 파일을 쓰거나 옮기거나 지우는 것, Claude Code 설정 파일(`.claude\settings.json`, `settings.local.json`) 쓰기, `PCGUARD_HOME`을 영구로 바꾸는 것(`setx`, 사용자 환경 변수, `.bashrc` 같은 셸 시작 파일), `claude plugin marketplace remove`, `Set-ExecutionPolicy`(실행 정책 변경), 플러그인 폴더나 `.pcguard` 폴더의 권한 변경(`icacls`, `attrib`, `takeown`). 설정 파일을 읽기만 하거나 한 명령에서만 쓰는 환경 변수 지정(`PCGUARD_HOME=x 명령`)은 묻지 않습니다.
 - **자가 시험 표지**: `setup`이 훅을 시험할 때 `PCGUARD-SELFTEST` 표지가 든 명령을 보내고, 훅이 일부러 차단합니다. 이 차단은 정상이며 보호가 동작한다는 확인입니다.
 
 외부 송신 보호(H2, `egress_guard`)는 아직 구현되지 않았고 이후 버전에서 제공합니다. 지금은 켜지지 않으며, 값을 바꿔도 달라지는 것이 없습니다.
+
+명령이 다른 명령을 감싸서 실행하는 형태(`cmd //c "…"`, `eval "…"`, `busybox`, `corepack`, `Start-Process … -ArgumentList` 등)이면 안쪽 명령을 꺼내 같은 기준으로 검사합니다.
 
 "먼저 묻는다"는 Claude Code가 허락을 묻는 창을 띄우고, 내가 승인해야만 명령이 실행된다는 뜻입니다. 훅은 셸 명령(Bash, PowerShell)만 지켜봅니다.
 

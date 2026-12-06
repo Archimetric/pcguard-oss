@@ -3,8 +3,8 @@
   "version": "1.2.0",
   "description": "Defensive Windows file and link checks plus guard hooks that help users keep their PC safe and learn why.",
   "author": {
-    "name": "junsu0505-art"
+    "name": "Archimetric"
   },
-  "repository": "https://github.com/junsu0505-art/pcguard-oss",
+  "repository": "https://github.com/Archimetric/pcguard-oss",
   "keywords": ["security", "windows", "defensive"]
 }

@@ -7,7 +7,8 @@
 #     the same names outside a project -> deny (H3-01 revision 2026-12-04)
 #   - N-PROJ: deleting inside a project folder below a watch folder -> ask, never deny
 #   - T-H3-REV: project anywhere -> ask + quarantine hint, personal folder -> deny, quarantine items -> pass,
-#     1-5 danger files -> pass + notice (H3-03), caution -> H3-01, heredoc / here-string bodies (H-SH-01)
+#     1-5 danger files below a watch folder -> pass + notice (H3-03), the same danger file outside the watch
+#     folders -> H3-01 (H3-03 narrowing 2026-12-06), caution -> H3-01, heredoc / here-string bodies (H-SH-01)
 #   - delete_guard warn / off, non-delete commands, T-H-LOG
 # Every case runs hooks\guard.ps1 the way hooks.json wires it. The guard child gets its own TEMP/TMP (a folder
 # under the test root) and its own USERPROFILE, because the test root itself lies below the real %TEMP%, which
@@ -247,11 +248,13 @@ Invoke-Case 'N-PROJ: a .git folder or pyproject.toml also marks a project' {
 
 # --- T-H3-REV (03-features 15.2): H3-01 revision, H3-03, H-SH-01 --------------------------------------
 # Danger / caution samples: harmless dummies from tests\samples\file (the check-file generators' forms), written
-# with the generator's file-writing function into $script:Rev (outside every project and watch folder, below the
-# test root but not below the guard's fake TEMP). No real malware, no antivirus test string on disk, and no
-# risky text on any command line: the commands only name the files.
+# with the generator's file-writing function into $script:Rev (a plain folder below the watch folder - H3-03 (2)
+# only applies below a watch folder since the 2026-12-06 narrowing - outside every project, below the test root
+# but not below the guard's fake TEMP). No real malware, no antivirus test string on disk, and no risky text on
+# any command line: the commands only name the files.
 
-$script:Rev = New-TestFolder 'rev'
+$script:Rev = Join-Path $script:Watch 'rev'
+[void][System.IO.Directory]::CreateDirectory($script:Rev)
 . (Join-Path $PSScriptRoot 'samples\file\samplelib.ps1')
 $nl = "`r`n"
 $script:Danger = @(
@@ -394,6 +397,20 @@ Invoke-Case 'T-H3-REV: single danger file -> pass + notice + one hook_warn row (
     Assert-DangerPass (Invoke-H 'rm invoice.pdf.exe' $script:Rev 'Bash') 'rm danger' 1
     Assert-DangerPass (Invoke-H ('Remove-Item -LiteralPath "' + $script:Danger[2] + '" -Force') $o 'PowerShell') 'Remove-Item danger (F-EXT-03)' 1
     Assert-DangerPass (Invoke-H ('[IO.File]::Delete(''' + $script:Danger[1] + ''')') $o 'PowerShell') '[IO.File]::Delete danger' 1
+}
+
+Invoke-Case 'T-H3-REV / H3-03 narrowing: the same danger file outside every watch folder -> H3-01 (no exception)' {
+    $ro = New-TestFolder 'rev-outside'
+    $f1 = Write-PcgTestText -Path (Join-Path $ro 'invoice.pdf.exe') -Text ('not a program' + $nl)
+    $f2 = Write-PcgTestBytes -Path (Join-Path $ro 'readme.txt') -Bytes (New-PcgTestPeHeaderBytes)
+    Assert-Equal 'danger|danger' ((Get-SampleVerdicts @($f1, $f2)) -join '|') 'the outside copies are danger for check-file too'
+    Assert-H3Deny (Invoke-H 'rm invoice.pdf.exe' $ro 'Bash') 'rm danger outside the watch folders' 'H3-01'
+    Assert-H3Deny (Invoke-H ('Remove-Item -LiteralPath "' + $f2 + '" -Force') $o 'PowerShell') 'Remove-Item danger outside the watch folders' 'H3-01'
+    Assert-H3Deny (Invoke-H ('rm "' + $f1 + '" "' + $script:Danger[0] + '"') $o 'Bash') 'one danger file inside, one outside' 'H3-01'
+    $pj = Join-Path $o 'rev-danger-proj'
+    Write-TestFile (Join-Path $pj 'package.json') '{}'
+    Write-PcgTestText -Path (Join-Path $pj 'invoice.pdf.exe') -Text ('not a program' + $nl) | Out-Null
+    Assert-H3Ask (Invoke-H 'rm invoice.pdf.exe' $pj 'Bash') 'danger file in a project outside the watch folders'
 }
 
 Invoke-Case 'T-H3-REV: 2 to 5 danger files -> pass; 6 -> H3-01; danger + caution -> H3-01' {

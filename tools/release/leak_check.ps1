@@ -36,7 +36,7 @@ Add-Type -AssemblyName System.IO.Compression
 # ---------------------------------------------------------------- constants
 
 $script:AllLayers = @('worktree', 'containers', 'history_blobs', 'commit_meta', 'refs', 'paths')
-$script:EmailAllow = @('student.test@example.com', 'maintainer@pcguard-oss.invalid', 'noreply@anthropic.com', '253606876+junsu0505-art@users.noreply.github.com')
+$script:EmailAllow = @('student.test@example.com', 'maintainer@pcguard-oss.invalid', 'noreply@anthropic.com', '253606876+Archimetric@users.noreply.github.com')
 $script:Grades = @('BLOCK', 'REVIEW', 'CANARY')
 $script:Categories = @('email', 'name', 'handle', 'ip', 'host', 'path', 'org', 'term', 'domain', 'canary')
 $script:KeyNames = @('anthropic_key', 'openai_key', 'github_token', 'github_pat', 'aws_access_key',

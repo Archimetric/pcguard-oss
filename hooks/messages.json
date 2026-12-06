@@ -39,5 +39,12 @@
   "h4_install_many": "{manager} 명령이 패키지를 {max}개보다 많이 한꺼번에 설치하려 해서, 실행 전에 하나씩 확인하기에는 너무 많습니다 (규칙 H4-04). 할 수 있는 것: /pcguard-oss:check-package 로 이름을 확인하거나, 몇 개씩 나눠서 설치하세요.",
   "h4_install_unparsed": "이 설치 명령을 정확히 읽을 수 없어서(변수·명령 결과·닫히지 않은 따옴표·다른 명령에서 넘어오는 이름) 패키지 이름을 확인하지 못했습니다 (규칙 H4-04). 할 수 있는 것: 패키지 이름을 그대로 적어서 다시 실행하거나, 먼저 /pcguard-oss:check-package 로 확인하세요.",
   "h4_install_noengine": "패키지 검사를 실행하지 못해서(파일이 없거나 불러오지 못함) 이름들을 판단 불가로 표시했습니다 (규칙 HX-01). 플러그인을 다시 설치하면 고쳐집니다.",
-  "h4_install_timeout": "모든 이름을 확인하기 전에 시간이 다 되어서, 남은 이름은 판단 불가로 표시했습니다."
+  "h4_install_timeout": "모든 이름을 확인하기 전에 시간이 다 되어서, 남은 이름은 판단 불가로 표시했습니다.",
+  "h4_download_run": "{verbs} 명령이 내려받은 내용을 셸이나 인터프리터에 바로 넘겨서, 아무도 보지 않은 코드를 실행합니다 (규칙 H4-08). 왜: 서버는 무엇이든 보낼 수 있고, 받은 내용은 그 즉시 내 PC 에서 실행됩니다. 할 수 있는 것: 먼저 파일로 받은 뒤(예: curl -o 파일이름) /pcguard-oss:check-file 로 확인하고, 믿을 수 있을 때만 실행하세요.",
+  "hx_self_ask": "pcguard-oss 플러그인 자신의 파일을 고치거나 옮기거나 지우거나 권한을 바꾸는 명령입니다 (규칙 HX-04). 왜: 검사 스크립트(hooks\\guard.ps1)나 연결 설정(hooks\\hooks.json)이 바뀌면 아무 표시 없이 검사가 멈출 수 있습니다. 할 수 있는 것: 직접 부탁한 변경일 때만 허용하세요. 보호를 끄고 싶다면 아래 탈출구를 쓰세요.",
+  "hx_settings_ask": "Claude Code 설정 파일(.claude\\settings.json, settings.local.json, .claude\\plugins 아래 플러그인 목록)을 바꾸는 명령입니다 (규칙 HX-04). 왜: 이 파일들은 어떤 훅과 플러그인이 돌지, 어떤 명령을 묻지 않고 실행할지를 정하므로, 바뀌면 pcguard-oss 이 꺼질 수 있습니다. 할 수 있는 것: 직접 부탁한 변경일 때만 허용하세요.",
+  "hx_env_ask": "환경 변수 PCGUARD_HOME 또는 CLAUDE_PLUGIN_ROOT 를 영구로 바꾸는 명령입니다(setx, 레지스트리, [Environment]::SetEnvironmentVariable, 셸 프로필 파일) (규칙 HX-04). 왜: pcguard-oss 이 다른 설정 폴더(보호가 꺼진 곳)를 보게 하거나, 훅이 다른 곳의 파일을 불러오게 만들 수 있습니다. 명령 한 번에만 쓰는 값은 해당하지 않습니다. 할 수 있는 것: 직접 부탁한 것일 때만 허용하세요.",
+  "hx_marketplace_ask": "플러그인 마켓플레이스를 지우는 명령입니다 (규칙 HX-04). 왜: pcguard-oss 을 받아 온 마켓플레이스를 지우면 플러그인이 제거되고 업데이트도 끊깁니다. 할 수 있는 것: 직접 부탁한 것일 때만 허용하세요.",
+  "hx_execpolicy_ask": "PowerShell 실행 정책을 바꾸는 명령입니다 (규칙 HX-04). 왜: Restricted 나 AllSigned 로 바꾸면 PowerShell 스크립트가 실행되지 않는데, pcguard-oss 의 검사도 PowerShell 스크립트라서 뜨지 못할 수 있습니다. 할 수 있는 것: 직접 부탁한 것일 때만 허용하세요. 보통은 RemoteSigned 로 둡니다.",
+  "hx_acl_ask": "pcguard-oss 파일이나 설정 폴더(.pcguard)의 권한·소유자·속성을 바꾸는 명령입니다 (규칙 HX-04). 왜: 훅이 자기 파일이나 내 설정을 읽지 못하게 되어 검사가 멈출 수 있습니다. 할 수 있는 것: 직접 부탁한 것일 때만 허용하세요."
 }

@@ -1,7 +1,7 @@
 {
   "name": "pcguard-oss",
   "owner": {
-    "name": "junsu0505-art"
+    "name": "Archimetric"
   },
   "description": "Marketplace for pcguard-oss, a defensive Windows PC security plugin for users.",
   "plugins": [

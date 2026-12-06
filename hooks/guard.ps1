@@ -1,4 +1,5 @@
-# guard.ps1 - pcguard-oss PreToolUse hook dispatcher (v1.0: H1, HX-01, HX-02, SU-04; v1.1: H3, H4-01..05, HX-03)
+# guard.ps1 - pcguard-oss PreToolUse hook dispatcher (v1.0: H1, HX-01, HX-02, SU-04; v1.1: H3, H4-01..08, HX-03, HX-04,
+# shared command walk H-SH-01 / H-SH-02)
 #
 # Windows PowerShell 5.1, pure ASCII, one file, no module import. The single exception to "no dot-sourcing" is
 # the install check (H4-03): Invoke-InstallJudge dot-sources engine\repo\repo.ps1 inside its own function scope,
@@ -86,6 +87,13 @@ $script:FallbackMsgs = @{
     h4_install_unparsed = 'This install command could not be read exactly (a variable, a command result, open quotes or names from another command), so the package names could not be checked (rule H4-04). What you can do: write the names out in full or check them first with /pcguard-oss:check-package.'
     h4_install_noengine = 'The package check could not run (files missing or not loadable), so the names are marked as cannot be judged (rule HX-01). Reinstalling the plugin repairs it.'
     h4_install_timeout = 'Time ran out before every name was checked, so the remaining names are marked as cannot be judged.'
+    h4_download_run = 'This {verbs} command hands what it downloads straight to a shell or an interpreter, so it runs code nobody has looked at (rule H4-08). Why: the server can send anything, and it runs on your PC at once. What you can do: download it to a file first (for example curl -o file), check that file with /pcguard-oss:check-file, and run it only if you trust it.'
+    hx_self_ask  = 'This command writes, moves, deletes or changes the permissions of the files of the pcguard-oss plugin itself (rule HX-04). Why: if the guard script (hooks\guard.ps1) or its wiring (hooks\hooks.json) is changed, the checks can stop without any sign. What you can do: allow it only if you asked for this change yourself; to turn protection off, use the escape hatch below instead.'
+    hx_settings_ask = 'This command changes a Claude Code settings file (.claude\settings.json, settings.local.json or a plugin list under .claude\plugins) (rule HX-04). Why: these files decide which hooks and plugins run and which commands may run without asking, so a change can switch pcguard-oss off. What you can do: allow it only if you asked for this change yourself.'
+    hx_env_ask   = 'This command permanently changes the environment variable PCGUARD_HOME or CLAUDE_PLUGIN_ROOT (setx, the registry, [Environment]::SetEnvironmentVariable or a shell profile file) (rule HX-04). Why: it can point pcguard-oss at another settings folder (one with protection off) or make the hook load files from somewhere else. A value set for one command only does not need this. What you can do: allow it only if you asked for it yourself.'
+    hx_marketplace_ask = 'This command removes a plugin marketplace (rule HX-04). Why: removing the marketplace that pcguard-oss came from uninstalls it and stops its updates. What you can do: allow it only if you asked for it yourself.'
+    hx_execpolicy_ask = 'This command changes the PowerShell execution policy (rule HX-04). Why: Restricted or AllSigned stops PowerShell scripts from running, and the pcguard-oss check is a PowerShell script, so it may no longer start. What you can do: allow it only if you asked for it yourself; RemoteSigned is the usual setting.'
+    hx_acl_ask   = 'This command changes the permissions, owner or attributes of pcguard-oss files or of its settings folder (.pcguard) (rule HX-04). Why: the hook may no longer read its own files or your settings, and the checks can stop. What you can do: allow it only if you asked for it yourself.'
 }
 
 # ---------------------------------------------------------------- basic helpers
@@ -442,11 +450,17 @@ function Split-Command {
     $inTok = $false
     $skipNext = $false
     $redirOut = $false
+    $redirAppend = $false
+    $redirIn = $false
+    $pendRd = New-Object System.Collections.ArrayList
     $startSep = 0
     $q = 0
     $n = $Text.Length
     $i = 0
 
+    # v1.1 (H3-04, H4-06): each recorded redirection also gets Append (>>), In (a single <, an input file; only
+    # recorded when it is exactly one <, so heredoc markers and <<< words never count) and Tokens (the words of
+    # its own segment, filled in when the segment ends; empty for "> f" alone).
     $endTok = {
         if ($inTok) {
             $s = $sb.ToString()
@@ -454,12 +468,18 @@ function Split-Command {
             $inTok = $false
             if ($skipNext) {
                 $skipNext = $false
-                if (($null -ne $Redirects) -and $redirOut) { [void]$Redirects.Add(@{ Seg = $segments.Count; Target = $s }) }
+                if (($null -ne $Redirects) -and ($redirOut -or $redirIn)) {
+                    $rdx = @{ Seg = $segments.Count; Target = $s; Append = $redirAppend; In = $redirIn; Tokens = $null }
+                    [void]$Redirects.Add($rdx)
+                    [void]$pendRd.Add($rdx)
+                }
             } else { [void]$tokens.Add($s) }
         }
     }
     $endSeg = {
         . $endTok
+        foreach ($rdx in $pendRd) { $rdx.Tokens = [string[]]$tokens.ToArray() }
+        $pendRd.Clear()
         if ($tokens.Count -gt 0) {
             [void]$segments.Add([string[]]$tokens.ToArray())
             if ($null -ne $Starts) { [void]$Starts.Add($startSep) }
@@ -501,6 +521,8 @@ function Split-Command {
             $redirOut = ($code -eq 62)
             $j = $i + 1
             while (($j -lt $n) -and (([int]$Text[$j] -eq 62) -or ([int]$Text[$j] -eq 60))) { $j++ }
+            $redirAppend = ($redirOut -and (($j - $i) -ge 2))
+            $redirIn = ((-not $redirOut) -and (($j - $i) -eq 1))
             $dup = $false
             if (($j -lt $n) -and ([int]$Text[$j] -eq 38)) {
                 $dup = $true
@@ -565,6 +587,26 @@ function Get-GitRequests {
         while (($i -lt $t.Count) -and (Test-Skippable $t[$i])) { $i++ }
         if ($i -ge $t.Count) { continue }
         $leaf = Get-Leaf $t[$i]
+        # H-SH-02: busybox <command> runs <command>.
+        while ((@('busybox', 'busybox.exe') -contains $leaf) -and (($i + 1) -lt $t.Count)) {
+            $i++
+            $leaf = Get-Leaf $t[$i]
+        }
+
+        # H-SH-02: eval "..." / Start-Process git -ArgumentList ... hand their text to the shell again.
+        if ($Depth -lt 3) {
+            $innerText = $null
+            if ($leaf -eq 'eval') {
+                if (($i + 1) -lt $t.Count) { $innerText = ($t[($i + 1)..($t.Count - 1)] -join ' ') }
+            } elseif (@('start-process', 'saps') -contains $leaf) {
+                $sp = Get-StartProcessInner ([string[]]@($t | Select-Object -Skip ($i + 1)))
+                if ($null -ne $sp.Text) { $innerText = $sp.Text }
+            }
+            if ($null -ne $innerText) {
+                foreach ($r in (Get-GitRequests $innerText $cur ($Depth + 1))) { [void]$out.Add($r) }
+                continue
+            }
+        }
 
         if (@('cd', 'chdir', 'set-location', 'sl', 'pushd') -contains $leaf) {
             $arg = $null
@@ -619,6 +661,8 @@ function Get-GitRequests {
         if (($Depth -lt 3) -and (@('bash', 'bash.exe', 'sh', 'sh.exe', 'zsh', 'cmd', 'cmd.exe', 'powershell', 'powershell.exe', 'pwsh', 'pwsh.exe') -contains $leaf)) {
             for ($k = $i + 1; $k -lt $t.Count; $k++) {
                 $a = $t[$k].ToLowerInvariant()
+                # H-SH-02: Git Bash writes cmd //c (so /c is not turned into a path); cmd reads it as /c.
+                if ($a.StartsWith('//', [StringComparison]::Ordinal)) { $a = $a.Substring(1) }
                 if (@('-c', '-lc', '-ic', '/c', '/k', '-command', '-cmd') -contains $a) {
                     $inner = ($t[($k + 1)..($t.Count - 1)] -join ' ')
                     if ($k + 1 -lt $t.Count) {
@@ -1733,7 +1777,7 @@ function Get-ShellCallsPlain {
     $segs = Split-Command $Text $rd $starts
     for ($si = 0; $si -lt $segs.Count; $si++) {
         foreach ($x in $rd) {
-            if ($x.Seg -eq $si) { [void]$State.Redirs.Add(@{ Target = $x.Target; Dir = $cur; Flavor = $Flavor }) }
+            if ($x.Seg -eq $si) { Add-Redir $x $cur $Flavor $State }
         }
         foreach ($part in (Split-Blocks $segs[$si])) {
             $st = [int]$starts[$si]
@@ -1742,9 +1786,19 @@ function Get-ShellCallsPlain {
         }
     }
     foreach ($x in $rd) {
-        if ($x.Seg -ge $segs.Count) { [void]$State.Redirs.Add(@{ Target = $x.Target; Dir = $cur; Flavor = $Flavor }) }
+        if ($x.Seg -ge $segs.Count) { Add-Redir $x $cur $Flavor $State }
     }
     return $cur
+}
+
+# Output redirections go to State.Redirs (as before, plus Append and Tokens); input files (a single <) go to
+# State.InRedirs (H4-06: sh < file).
+function Add-Redir {
+    param($X, $Cur, [string]$Flavor, $State)
+    $toks = [string[]]@()
+    if ($null -ne $X.Tokens) { $toks = [string[]]$X.Tokens }
+    $e = @{ Target = $X.Target; Dir = $Cur; Flavor = $Flavor; Append = [bool]$X.Append; Tokens = $toks }
+    if ($X.In) { [void]$State.InRedirs.Add($e) } else { [void]$State.Redirs.Add($e) }
 }
 
 # Handles one token list; returns the current folder after it ($null = unknown).
@@ -1762,6 +1816,73 @@ function Add-ShellCall {
     $base = Get-VerbBase $verb
     $rest = @()
     if (($i + 1) -lt $T.Count) { $rest = @($T[($i + 1)..($T.Count - 1)]) }
+    # bash ". file" (dot-source): the verb is a script that runs in this shell (H4-06).
+    $dotted = (($Flavor -eq 'bash') -and ($i -gt 0) -and ($T[$i - 1] -eq '.'))
+
+    # H-SH-02: busybox <command> and corepack <npm|npx|pnpm|pnpx|yarn>[@version] ... run the inner command itself.
+    if (($Depth -lt 3) -and ($rest.Count -gt 0) -and (($base -eq 'busybox') -or ($base -eq 'corepack'))) {
+        $inner = [string[]]@($rest)
+        $wrap = $true
+        if ($base -eq 'corepack') {
+            $m = [regex]::Match($inner[0], '^(npm|npx|pnpm|pnpx|yarn)(@\S*)?$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+            if ($m.Success) { $inner[0] = $m.Groups[1].Value.ToLowerInvariant() } else { $wrap = $false }
+        }
+        if ($wrap) { return (Add-ShellCall $inner $Cur ($Depth + 1) $Flavor $Start $State) }
+    }
+    # H-SH-02: eval "..." runs its arguments as a new bash command line. The call itself is kept (H4-08 looks at it).
+    if (($Depth -lt 3) -and ($base -eq 'eval')) {
+        $inner = $rest -join ' '
+        if ($inner.Length -gt 0) { Get-ShellCalls $inner $Cur ($Depth + 1) 'bash' $State }
+        [void]$State.Calls.Add(@{ Verb = $verb; Base = $base; Args = [string[]]$rest; Dir = $Cur; Flavor = $Flavor; Start = $Start; Piped = $false; Invoked = $invoked; Dotted = $false })
+        return $Cur
+    }
+    # H-SH-02: Start-Process <file> -ArgumentList ... (PowerShell; "start" is its alias there) runs "<file> <arguments>".
+    # An argument list that is a variable or an expression cannot be followed -> H4 asks (WrapUnparsed).
+    if (($Depth -lt 3) -and ((@('start-process', 'saps') -contains $base) -or (($base -eq 'start') -and ($Flavor -eq 'ps')))) {
+        $sp = Get-StartProcessInner ([string[]]$rest)
+        if ($sp.Unparsed) { [void]$State.WrapUnparsed.Add('start-process-args') }
+        elseif ($null -ne $sp.Text) { Get-ShellCalls $sp.Text $Cur ($Depth + 1) $Flavor $State }
+    }
+    # H-SH-02: cmd start [title] [/options] [/d dir] <command> [arguments]: the command is walked too.
+    if (($Depth -lt 3) -and ($base -eq 'start') -and ($Flavor -ne 'ps')) {
+        for ($k = 0; $k -lt $rest.Count; $k++) {
+            $x = [string]$rest[$k]
+            if (($x -ieq '/d') -or ($x -ieq '//d')) { $k++; continue }
+            if ((Test-SlashOption $x) -or ($x.Length -eq 0)) { continue }
+            $null = Add-ShellCall ([string[]]@($rest[$k..($rest.Count - 1)])) $Cur ($Depth + 1) 'cmd' $Start $State
+            break
+        }
+    }
+    # H4-06: wmic process call create "<command line>" and schtasks /create|/change ... /tr "<command line>".
+    if ($base -eq 'wmic') {
+        $line = $null
+        $found = $false
+        for ($k = 1; $k -lt $rest.Count; $k++) {
+            if (($rest[$k] -ieq 'create') -and ($rest[$k - 1] -ieq 'call')) {
+                $found = $true
+                if (($k + 1) -lt $rest.Count) { $line = (@($rest[($k + 1)..($rest.Count - 1)]) -join ' ') }
+                break
+            }
+        }
+        if ($found) { Add-CmdLine $line $Cur $Depth $State 'wmic' }
+    }
+    if ($base -eq 'schtasks') {
+        $mk = $false
+        $line = $null
+        $hasTr = $false
+        for ($k = 0; $k -lt $rest.Count; $k++) {
+            $o = ([string]$rest[$k]).TrimStart('/', '-').ToLowerInvariant()
+            if (([string]$rest[$k]).StartsWith('/') -or ([string]$rest[$k]).StartsWith('-')) {
+                if (($o -eq 'create') -or ($o -eq 'change')) { $mk = $true }
+                if ($o -eq 'tr') {
+                    $hasTr = $true
+                    if (($k + 1) -lt $rest.Count) { $line = [string]$rest[$k + 1] }
+                }
+            }
+        }
+        if ($mk -and $hasTr) { Add-CmdLine $line $Cur $Depth $State 'schtasks' }
+        elseif ($mk -and (@($rest | Where-Object { ([string]$_).TrimStart('/', '-') -ieq 'xml' }).Count -gt 0)) { [void]$State.WrapUnparsed.Add('schtasks') }
+    }
 
     if (@('cd', 'chdir', 'set-location', 'sl', 'pushd', 'push-location') -contains $base) {
         if (($base -eq 'pushd') -or ($base -eq 'push-location')) { $State.Stack.Push($Cur) }
@@ -1808,6 +1929,8 @@ function Add-ShellCall {
     if (($Depth -lt 3) -and (@('invoke-expression', 'iex') -contains $base)) {
         $inner = ($rest | Where-Object { -not $_.StartsWith('-', [StringComparison]::Ordinal) }) -join ' '
         if ($inner.Length -gt 0) { Get-ShellCalls $inner $Cur ($Depth + 1) 'ps' $State }
+        # The call itself is kept so H4-08 sees "... | iex".
+        [void]$State.Calls.Add(@{ Verb = $verb; Base = $base; Args = [string[]]$rest; Dir = $Cur; Flavor = $Flavor; Start = $Start; Piped = $false; Invoked = $invoked; Dotted = $false })
         return $Cur
     }
 
@@ -1828,6 +1951,8 @@ function Add-ShellCall {
                 if ($a.StartsWith('-', [StringComparison]::Ordinal)) { continue }
                 break
             } elseif ($fl -eq 'cmd') {
+                # H-SH-02: cmd //c, //C, //d //s //c (the Git Bash spelling) mean /c, /d, /s.
+                if ($a.StartsWith('//', [StringComparison]::Ordinal)) { $a = $a.Substring(1) }
                 if (@('/c', '/k', '/r') -contains $a) {
                     if (($k + 1) -lt $rest.Count) { $inner = ($rest[($k + 1)..($rest.Count - 1)]) -join ' ' }
                     if ($null -ne $inner) { Get-ShellCalls $inner $Cur ($Depth + 1) $fl $State }
@@ -1859,8 +1984,26 @@ function Add-ShellCall {
         }
     }
 
-    [void]$State.Calls.Add(@{ Verb = $verb; Base = $base; Args = [string[]]$rest; Dir = $Cur; Flavor = $Flavor; Start = $Start; Piped = $false; Invoked = $invoked })
+    [void]$State.Calls.Add(@{ Verb = $verb; Base = $base; Args = [string[]]$rest; Dir = $Cur; Flavor = $Flavor; Start = $Start; Piped = $false; Invoked = $invoked; Dotted = $dotted })
     return $Cur
+}
+
+# H4-06: a Windows command line given as data to wmic / schtasks / Process.Start / Invoke-CimMethod. It is walked
+# as a command (so H3 / H4 / HX see the program and its arguments), and the program path is also taken as a launch
+# target directly (a quoted path with spaces survives that way). A command line that starts with a variable or an
+# expression cannot be followed -> launch target "$" (H4 asks); a missing one -> WrapUnparsed (H4 asks).
+function Add-CmdLine {
+    param($Line, [string]$Cur, [int]$Depth, $State, [string]$VerbKey)
+    if ([string]::IsNullOrWhiteSpace([string]$Line)) { [void]$State.WrapUnparsed.Add($VerbKey); return }
+    $l = ([string]$Line).Trim()
+    $first = $l.Split([char[]]@(' ', "`t"))[0].Trim('"', "'")
+    if (Test-VarExpr $first) {
+        [void]$State.LaunchExtra.Add(@{ Raw = '$'; Dir = $Cur; Flavor = 'cmd'; Verb = $VerbKey })
+        return
+    }
+    $m = [regex]::Match($l, '^"?(?<p>[^"]*?\.(?:exe|com|bat|cmd|msi|vbs|vbe|js|jse|wsf|wsh|hta|lnk|scr|pif|ps1|cpl|jar))(?="|\s|$)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if ($m.Success) { [void]$State.LaunchExtra.Add(@{ Raw = $m.Groups['p'].Value; Dir = $Cur; Flavor = 'cmd'; Verb = $VerbKey }) }
+    if ($Depth -lt 3) { Get-ShellCalls $l $Cur ($Depth + 1) 'cmd' $State }
 }
 
 function Get-ParsedCommand {
@@ -1869,7 +2012,12 @@ function Get-ParsedCommand {
     $state = @{
         Calls = (New-Object System.Collections.ArrayList)
         Redirs = (New-Object System.Collections.ArrayList)
+        InRedirs = (New-Object System.Collections.ArrayList)
         Stack = (New-Object System.Collections.Stack)
+        # H-SH-02 / H4-06: wrappers whose inner command could not be read (H4 asks), and launch targets found
+        # outside the token walk (@{ Raw; Dir; Flavor; Verb }).
+        WrapUnparsed = (New-Object System.Collections.ArrayList)
+        LaunchExtra = (New-Object System.Collections.ArrayList)
         Overflow = $false
         ScanText = ''
     }
@@ -1884,9 +2032,60 @@ function Get-ParsedCommand {
         try { $cwd = Get-NormPath ([string]$Ctx.Cwd) } catch { $cwd = $null }
         Get-ShellCalls $cmd $cwd 0 $fl $state
         $state.ScanText = Get-HereScanText $cmd $fl
+        Add-TextLaunches $state $cwd
     }
     $Ctx.Parsed = $state
     return $state
+}
+
+# H4-06 forms that live inside PowerShell expressions, found in the scan text (data bodies removed):
+# the .NET process start method (Diagnostics.Process, Start with "<file>", "<arguments>") and the CommandLine value of Invoke-CimMethod /
+# Invoke-WmiMethod (Win32_Process Create), plus Invoke-WmiMethod -ArgumentList. Cheap substring tests first.
+function Add-TextLaunches {
+    param($State, $Cwd)
+    $t = [string]$State.ScanText
+    if (($t.IndexOf('::', [StringComparison]::Ordinal) -ge 0) -and ($t.IndexOf('process', [StringComparison]::OrdinalIgnoreCase) -ge 0)) {
+        $rx = '(?i)\[\s*(?:system\.)?diagnostics\.process\s*\]\s*::\s*start\s*\('
+        foreach ($m in [regex]::Matches($t, $rx)) {
+            $ca = Read-CallArgs $t ($m.Index + $m.Length) 2
+            if (($ca.Args.Count -eq 0) -or (-not $ca.Literal[0])) {
+                [void]$State.LaunchExtra.Add(@{ Raw = '$'; Dir = $Cwd; Flavor = 'ps'; Verb = '.net-process' })
+                continue
+            }
+            $file = [string]$ca.Args[0]
+            $line = '"' + $file + '"'
+            if ($ca.Args.Count -ge 2) {
+                if (-not $ca.Literal[1]) { [void]$State.WrapUnparsed.Add('.net-process') }
+                else { $line = $line + ' ' + [string]$ca.Args[1] }
+            }
+            [void]$State.LaunchExtra.Add(@{ Raw = $file; Dir = $Cwd; Flavor = 'ps'; Verb = '.net-process' })
+            Get-ShellCalls $line $Cwd 1 'cmd' $State
+        }
+    }
+    $wmi = $false
+    foreach ($c in $State.Calls) { if (@('invoke-cimmethod', 'invoke-wmimethod') -contains $c.Base) { $wmi = $true } }
+    if ((-not $wmi) -and ($t.IndexOf('win32_process', [StringComparison]::OrdinalIgnoreCase) -lt 0)) { return }
+    $lines = 0
+    foreach ($m in [regex]::Matches($t, '(?i)\bcommandline\s*=\s*(?:''([^'']*)''|"([^"]*)"|([^\s;}]+))')) {
+        $v = $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value
+        $lines++
+        Add-CmdLine $v $Cwd 0 $State 'invoke-cimmethod'
+    }
+    foreach ($c in $State.Calls) {
+        if ($c.Base -ne 'invoke-wmimethod') { continue }
+        $as = Get-ArgSet $c.Args @() @('argumentlist:1', 'class:2', 'name:1', 'namespace:2', 'computername:2', 'path:2') $false $false
+        if ($as.Named.ContainsKey('argumentlist')) {
+            $lines++
+            $v = [string]$as.Named['argumentlist']
+            if (($v -eq '@') -or ($v.Length -eq 0)) { [void]$State.WrapUnparsed.Add('invoke-cimmethod'); continue }
+            Add-CmdLine ($v.Split(',')[0]) $c.Dir 0 $State 'invoke-cimmethod'
+        }
+    }
+    # Win32_Process Create named but no command line could be read (for example -Arguments $a) -> ask.
+    if (($lines -eq 0) -and $wmi -and ($t.IndexOf('win32_process', [StringComparison]::OrdinalIgnoreCase) -ge 0) -and
+        [regex]::IsMatch($t, '(?i)\bcreate\b')) {
+        [void]$State.WrapUnparsed.Add('invoke-cimmethod')
+    }
 }
 
 # ---------------------------------------------------------------- v1.1 argument helpers
@@ -1974,6 +2173,11 @@ function Get-VerbDisplay {
         'clear-content' = 'Clear-Content'; 'clc' = 'Clear-Content'; 'out-file' = 'Out-File'; 'streams' = 'streams'; 'streams64' = 'streams'
         'redirect' = '>'; '.net-file' = '[IO.File]'; 'new-item' = 'New-Item'; 'ni' = 'New-Item'; 'clear-item' = 'Clear-Item'; 'cli' = 'Clear-Item'
         'copy-item' = 'Copy-Item'; 'cp' = 'cp'; 'copy' = 'copy'; 'move-item' = 'Move-Item'; 'mv' = 'mv'; 'move' = 'move'; 'tee' = 'tee'; 'tee-object' = 'Tee-Object'
+        'mi' = 'mi'; 'truncate' = 'truncate'; 'shred' = 'shred'; 'sdelete' = 'sdelete'; 'sdelete64' = 'sdelete'; 'cipher' = 'cipher /w'; 'robocopy' = 'robocopy /MIR'
+        'source' = 'source'; 'java' = 'java -jar'; 'javaw' = 'javaw -jar'; 'regsvr32' = 'regsvr32'; 'wmic' = 'wmic process call create'
+        'schtasks' = 'schtasks /tr'; '.net-process' = '[Diagnostics.Process]::Start'; 'invoke-cimmethod' = 'Invoke-CimMethod CommandLine'
+        'start-process-args' = 'Start-Process -ArgumentList'; 'dot-source' = '. (source)'
+        'curl' = 'curl'; 'wget' = 'wget'; 'iwr' = 'iwr'; 'irm' = 'irm'
     }
     if ($map.ContainsKey($Base)) { return $map[$Base] }
     if ($Base -match '^python') { return 'python' }
@@ -1992,33 +2196,75 @@ function Get-DotNetFileCalls {
     $out = New-Object System.Collections.ArrayList
     $rx = '(?i)\[\s*(?:System\.)?IO\.(File|Directory)\s*\]\s*::\s*([A-Za-z]+)\s*\('
     foreach ($m in [regex]::Matches($Text, $rx)) {
-        $i = $m.Index + $m.Length
-        $argsFound = New-Object System.Collections.ArrayList
-        while (($argsFound.Count -lt 2) -and ($i -lt $Text.Length)) {
-            while (($i -lt $Text.Length) -and ([char]::IsWhiteSpace($Text[$i]))) { $i++ }
-            if ($i -ge $Text.Length) { break }
-            $sb = New-Object System.Text.StringBuilder
-            $c = $Text[$i]
-            if (($c -eq [char]92) -and (($i + 1) -lt $Text.Length) -and ($Text[$i + 1] -eq [char]34)) { $i++; $c = $Text[$i] }
-            if (($c -eq [char]39) -or ($c -eq [char]34)) {
-                $q = $c
-                $i++
-                while (($i -lt $Text.Length) -and ($Text[$i] -ne $q)) {
-                    if (($Text[$i] -eq [char]92) -and (($i + 1) -lt $Text.Length) -and ($Text[$i + 1] -eq $q)) { break }
-                    [void]$sb.Append($Text[$i])
-                    $i++
-                }
-                while (($i -lt $Text.Length) -and ($Text[$i] -ne ',') -and ($Text[$i] -ne ')')) { $i++ }
-            } else {
-                while (($i -lt $Text.Length) -and ($Text[$i] -ne ',') -and ($Text[$i] -ne ')')) { [void]$sb.Append($Text[$i]); $i++ }
-            }
-            [void]$argsFound.Add($sb.ToString().Trim())
-            if (($i -lt $Text.Length) -and ($Text[$i] -eq ',')) { $i++; continue }
-            break
-        }
-        [void]$out.Add(@{ Class = $m.Groups[1].Value.ToLowerInvariant(); Method = $m.Groups[2].Value.ToLowerInvariant(); Args = [string[]]$argsFound.ToArray() })
+        $ca = Read-CallArgs $Text ($m.Index + $m.Length) 2
+        [void]$out.Add(@{ Class = $m.Groups[1].Value.ToLowerInvariant(); Method = $m.Groups[2].Value.ToLowerInvariant(); Args = $ca.Args })
     }
     return ,$out
+}
+
+# Up to $Max arguments of a .NET method call, read from just after its "(" (also inside nested quotes, \" counts
+# as a quote). Returns @{ Args (quotes removed, trimmed); Literal (per argument: $true when it was a quoted string) }.
+function Read-CallArgs {
+    param([string]$Text, [int]$Start, [int]$Max)
+    $i = $Start
+    $argsFound = New-Object System.Collections.ArrayList
+    $lit = New-Object System.Collections.ArrayList
+    while (($argsFound.Count -lt $Max) -and ($i -lt $Text.Length)) {
+        while (($i -lt $Text.Length) -and ([char]::IsWhiteSpace($Text[$i]))) { $i++ }
+        if ($i -ge $Text.Length) { break }
+        $sb = New-Object System.Text.StringBuilder
+        $c = $Text[$i]
+        if (($c -eq [char]92) -and (($i + 1) -lt $Text.Length) -and ($Text[$i + 1] -eq [char]34)) { $i++; $c = $Text[$i] }
+        if (($c -eq [char]39) -or ($c -eq [char]34)) {
+            $q = $c
+            $i++
+            while (($i -lt $Text.Length) -and ($Text[$i] -ne $q)) {
+                if (($Text[$i] -eq [char]92) -and (($i + 1) -lt $Text.Length) -and ($Text[$i + 1] -eq $q)) { break }
+                [void]$sb.Append($Text[$i])
+                $i++
+            }
+            while (($i -lt $Text.Length) -and ($Text[$i] -ne ',') -and ($Text[$i] -ne ')')) { $i++ }
+            [void]$lit.Add($true)
+        } else {
+            while (($i -lt $Text.Length) -and ($Text[$i] -ne ',') -and ($Text[$i] -ne ')')) { [void]$sb.Append($Text[$i]); $i++ }
+            [void]$lit.Add($false)
+        }
+        [void]$argsFound.Add($sb.ToString().Trim())
+        if (($i -lt $Text.Length) -and ($Text[$i] -eq ',')) { $i++; continue }
+        break
+    }
+    return @{ Args = [string[]]$argsFound.ToArray(); Literal = [bool[]]$lit.ToArray() }
+}
+
+# H-SH-02: Start-Process <file> -ArgumentList a,b (or a positional argument list after the file) -> @{ Text; Unparsed }.
+# Text is "<file> <arguments>" to walk again. Unparsed: the argument list is a variable, an expression (cut off at
+# its parenthesis by Split-Command) or has no value. A file that is a variable is left to H4-01 (Text stays $null).
+function Get-StartProcessInner {
+    param([string[]]$ArgList)
+    $res = @{ Text = $null; Unparsed = $false }
+    $as = Get-ArgSet $ArgList @('filepath:1', 'pspath:3', 'path:3') @('argumentlist:1', 'args:4', 'workingdirectory:3', 'verb:2', 'windowstyle:3', 'redirectstandardinput:3', 'redirectstandardoutput:3', 'redirectstandarderror:3', 'credential:2') $false $false
+    $file = $null
+    $pos = @($as.Pos)
+    if ($as.Paths.Count -gt 0) { $file = [string]$as.Paths[0] }
+    elseif ($pos.Count -gt 0) { $file = [string]$pos[0]; $pos = @($pos | Select-Object -Skip 1) }
+    if ([string]::IsNullOrEmpty($file) -or (Test-VarExpr $file)) { return $res }
+    $named = $null
+    foreach ($k in @('argumentlist', 'args')) { if ($as.Named.ContainsKey($k)) { $named = $k } }
+    $argText = ''
+    if ($null -ne $named) {
+        $v = $as.Named[$named]
+        if (($null -eq $v) -or ([string]$v -eq '@') -or ([string]$v -eq '$') -or (Test-VarExpr ([string]$v))) { $res.Unparsed = $true; return $res }
+        $argText = (@(([string]$v).Split(',') | ForEach-Object { $_.Trim() }) -join ' ')
+    } elseif ($pos.Count -gt 0) {
+        foreach ($x in $pos) { if (([string]$x -eq '@') -or (Test-VarExpr ([string]$x))) { $res.Unparsed = $true; return $res } }
+        $argText = ($pos -join ' ')
+    }
+    # No argument list: the file alone is the launch target H4-01 already checks; nothing more to walk.
+    if ($argText.Trim().Length -eq 0) { return $res }
+    $f = $file
+    if ($f.IndexOfAny([char[]]@(' ', "`t")) -ge 0) { $f = '"' + $f + '"' }
+    $res.Text = ($f + ' ' + $argText).Trim()
+    return $res
 }
 
 function New-ModuleResult {
@@ -2158,6 +2404,7 @@ function Get-DeleteItems {
             continue
         }
     }
+    Add-DeleteLikeItems $p $items
     # Text-level forms use the text without heredoc / here-string data bodies (H-SH-01).
     $cmd = [string]$p.ScanText
     if ($cmd.IndexOf('::', [StringComparison]::Ordinal) -ge 0) {
@@ -2174,6 +2421,223 @@ function Get-DeleteItems {
         [void]$items.Add(@{ R = $unres; Verb = '.delete' })
     }
     return ,$items
+}
+
+# ---------------------------------------------------------------- H3-04 (same effect as a delete, 2026-12-06)
+#
+# These forms are judged with the H3-01 table, like a delete: (1) mv / move / Move-Item / mi whose destination is
+# the null device, the temp folder (or below it) or a rebuildable place - the sources count as deleted; (2) emptying
+# a file: a redirection with no command or an empty one (: > f, > f, true > f, cat /dev/null > f, type nul > f),
+# Clear-Content / clc, truncate -s 0, Set-Content / Out-File with an empty value ('', "", $null), cp /dev/null f;
+# (3) shred / sdelete / cipher /w targets; (4) the destination folder of robocopy /MIR or /PURGE (recursive).
+# A redirection with real content (echo x > f) is not one of them. A target that exists neither as a file nor as a
+# folder loses nothing and is skipped (the command would only create it); an unreadable target is H3-02.
+
+$script:MoveLikeBases = @('mv', 'move', 'move-item', 'mi')
+$script:NullNames = @('nul', 'nul:', '/dev/null', '$null', '\\.\nul')
+
+# The destination of a move counts as "gone": null device, temp folder or below it, or a rebuildable place.
+function Test-GoneDest {
+    param($R)
+    if (-not $R.Ok) { return $false }
+    if ($R.Null) { return $true }
+    foreach ($t in (Get-TempDirs)) { if (Test-PathUnder $R.Path $t -OrEqual) { return $true } }
+    return (Test-Regenerable $R)
+}
+
+# The words of a command whose output is empty (or a lone newline): nothing, :, true, $null, '', cat / type of the
+# null device, echo / printf / Write-Output with nothing but empty words and -n / -e.
+function Test-EmptyingTokens {
+    param([string[]]$Toks)
+    $i = 0
+    while (($i -lt $Toks.Count) -and (Test-Skippable $Toks[$i])) { $i++ }
+    if ($i -ge $Toks.Count) { return $true }
+    $b = Get-VerbBase $Toks[$i]
+    $rest = @()
+    if (($i + 1) -lt $Toks.Count) { $rest = @($Toks[($i + 1)..($Toks.Count - 1)]) }
+    if (($b -eq ':') -or ($b -eq 'true')) { return $true }
+    if (($Toks[$i] -eq '') -or ($Toks[$i] -ieq '$null')) { return ($rest.Count -eq 0) }
+    if (@('cat', 'type', 'gc', 'get-content') -contains $b) {
+        if ($rest.Count -eq 0) { return $false }
+        foreach ($x in $rest) { if (-not ($script:NullNames -contains ([string]$x).ToLowerInvariant())) { return $false } }
+        return $true
+    }
+    if (@('echo', 'echo.', 'printf', 'write-output') -contains $b) {
+        foreach ($x in $rest) { if (-not (@('', '-n', '-e', '-ne', '-en') -contains [string]$x)) { return $false } }
+        return $true
+    }
+    return $false
+}
+
+function Add-LikeItem {
+    param($Items, $R, [string]$Verb, [string]$Raw)
+    if ($R.Ok -and (-not $R.Wild) -and (-not $R.Null) -and
+        (-not ([System.IO.File]::Exists($R.Path) -or [System.IO.Directory]::Exists($R.Path)))) { return }
+    [void]$Items.Add(@{ R = $R; Verb = $Verb; Raw = $Raw; Explicit = $false; Like = $true })
+}
+
+function Add-DeleteLikeItems {
+    param($P, $Items)
+    $calls = $P.Calls
+    for ($ci = 0; $ci -lt $calls.Count; $ci++) {
+        $c = $calls[$ci]
+        $b = $c.Base
+        $ps = ($c.Flavor -eq 'ps')
+        $prevEmpty = $false
+        if (($c.Start -eq 124) -and ($ci -gt 0)) {
+            $pc = $calls[$ci - 1]
+            $prevEmpty = Test-EmptyingTokens ([string[]](@([string]$pc.Verb) + @($pc.Args)))
+        }
+        if ($script:MoveLikeBases -contains $b) {
+            $srcs = New-Object System.Collections.ArrayList
+            $dest = $null
+            if ($ps -or ($b -eq 'move-item') -or ($b -eq 'mi')) {
+                $as = Get-ArgSet $c.Args @('path:1', 'literalpath:1', 'lp:2', 'pspath:3') @('destination:1', 'filter:1', 'include:1', 'exclude:1', 'credential:1') $false $false
+                foreach ($x in $as.Paths) { foreach ($y in ([string]$x).Split(',')) { if ($y.Trim().Length -gt 0) { [void]$srcs.Add($y.Trim()) } } }
+                $pos = @($as.Pos)
+                if ($as.Named.ContainsKey('destination')) { $dest = [string]$as.Named['destination'] }
+                if ($srcs.Count -eq 0) {
+                    if ($pos.Count -gt 0) { foreach ($y in ([string]$pos[0]).Split(',')) { if ($y.Trim().Length -gt 0) { [void]$srcs.Add($y.Trim()) } } }
+                    if (($null -eq $dest) -and ($pos.Count -gt 1)) { $dest = [string]$pos[1] }
+                } elseif (($null -eq $dest) -and ($pos.Count -gt 0)) { $dest = [string]$pos[0] }
+            } elseif ($c.Flavor -eq 'cmd') {
+                $as = Get-ArgSet $c.Args @() @() $true $false
+                $pos = @($as.Pos)
+                if ($pos.Count -ge 2) { $dest = [string]$pos[$pos.Count - 1]; foreach ($x in $pos[0..($pos.Count - 2)]) { [void]$srcs.Add([string]$x) } }
+            } else {
+                $pos = New-Object System.Collections.ArrayList
+                $afterDD = $false
+                for ($k = 0; $k -lt $c.Args.Count; $k++) {
+                    $x = [string]$c.Args[$k]
+                    if ((-not $afterDD) -and ($x -eq '--')) { $afterDD = $true; continue }
+                    if ((-not $afterDD) -and (($x -ceq '-t') -or ($x -eq '--target-directory'))) { if (($k + 1) -lt $c.Args.Count) { $k++; $dest = [string]$c.Args[$k] }; continue }
+                    if ((-not $afterDD) -and ($x -like '--target-directory=*')) { $dest = $x.Substring(19); continue }
+                    if ((-not $afterDD) -and (($x -ceq '-S') -or ($x -eq '--suffix'))) { $k++; continue }
+                    if ((-not $afterDD) -and $x.StartsWith('-', [StringComparison]::Ordinal) -and ($x.Length -gt 1)) { continue }
+                    [void]$pos.Add($x)
+                }
+                if ($null -ne $dest) { foreach ($x in $pos) { [void]$srcs.Add($x) } }
+                elseif ($pos.Count -ge 2) { $dest = [string]$pos[$pos.Count - 1]; for ($k = 0; $k -lt ($pos.Count - 1); $k++) { [void]$srcs.Add([string]$pos[$k]) } }
+            }
+            if ($null -eq $dest) { continue }
+            if (-not (Test-GoneDest (Resolve-PcgPath $c.Dir $dest $c.Flavor))) { continue }
+            foreach ($x in $srcs) { Add-LikeItem $Items (Resolve-PcgPath $c.Dir $x $c.Flavor) $b $x }
+            continue
+        }
+        if (@('clear-content', 'clc') -contains $b) {
+            $as = Get-ArgSet $c.Args $script:DelPathSpecs $script:DelValueSpecs $false $ps
+            if ($as.Named.ContainsKey('stream')) { continue }
+            $raws = @(@(@($as.Paths) + @($as.Pos)) | Where-Object { ([string]$_).ToLowerInvariant().IndexOf(':zone.identifier') -lt 0 })
+            if (($as.Paths.Count + $as.Pos.Count) -eq 0) { Add-LikeItem $Items @{ Ok = $false; Path = $null; Wild = $false; Null = $false } $b ''; continue }
+            foreach ($x in $raws) { Add-LikeItem $Items (Resolve-PcgPath $c.Dir $x $c.Flavor) $b $x }
+            continue
+        }
+        if ((@('set-content', 'out-file') -contains $b) -or (($b -eq 'sc') -and $ps)) {
+            $as = Get-ArgSet $c.Args @('path:1', 'literalpath:1', 'lp:2', 'pspath:3', 'filepath:1') @('value:2', 'inputobject:1', 'encoding:2', 'stream:3', 'filter:4', 'include:3', 'exclude:3', 'credential:2', 'width:1') $false $false
+            if ($as.Named.ContainsKey('stream')) { continue }
+            # Out-File -Append adds to the file and -NoClobber refuses to overwrite one: nothing is emptied.
+            $keep = $false
+            foreach ($f in $as.Flags) { if (([string]$f).Length -gt 0 -and ('append'.StartsWith([string]$f, [StringComparison]::Ordinal) -or ('noclobber'.StartsWith([string]$f, [StringComparison]::Ordinal) -and ([string]$f).Length -ge 3))) { $keep = $true } }
+            if ($keep -and ($b -eq 'out-file')) { continue }
+            $pos = @($as.Pos)
+            $paths = New-Object System.Collections.ArrayList
+            foreach ($x in $as.Paths) { [void]$paths.Add([string]$x) }
+            if (($paths.Count -eq 0) -and ($pos.Count -gt 0)) { [void]$paths.Add([string]$pos[0]); $pos = @($pos | Select-Object -Skip 1) }
+            $empty = $false
+            $vk = 'value'
+            if ($b -eq 'out-file') { $vk = 'inputobject' }
+            if ($as.Named.ContainsKey($vk)) {
+                $v = $as.Named[$vk]
+                $empty = (($null -ne $v) -and (('' -eq [string]$v) -or ([string]$v -ieq '$null')))
+            } elseif (($b -ne 'out-file') -and ($pos.Count -gt 0)) {
+                $empty = (('' -eq [string]$pos[0]) -or ([string]$pos[0] -ieq '$null'))
+            } elseif ($c.Start -eq 124) {
+                $empty = $prevEmpty
+            } elseif ($b -eq 'out-file') {
+                $empty = $true   # Out-File with no input at all writes an empty file
+            }
+            if (-not $empty) { continue }
+            foreach ($x in $paths) { foreach ($y in $x.Split(',')) { if ($y.Trim().Length -gt 0) { Add-LikeItem $Items (Resolve-PcgPath $c.Dir $y.Trim() $c.Flavor) $b $y.Trim() } } }
+            continue
+        }
+        if ($b -eq 'truncate') {
+            $size = $null
+            $targets = New-Object System.Collections.ArrayList
+            for ($k = 0; $k -lt $c.Args.Count; $k++) {
+                $x = [string]$c.Args[$k]
+                if (($x -ceq '-s') -or ($x -eq '--size')) { if (($k + 1) -lt $c.Args.Count) { $k++; $size = [string]$c.Args[$k] }; continue }
+                if ($x -cmatch '^-s(.+)$') { $size = $Matches[1]; continue }
+                if ($x -like '--size=*') { $size = $x.Substring(7); continue }
+                if (($x -ceq '-r') -or ($x -eq '--reference')) { $k++; $size = '?'; continue }
+                if ($x -like '--reference=*') { $size = '?'; continue }
+                if ($x.StartsWith('-', [StringComparison]::Ordinal) -and ($x.Length -gt 1)) { continue }
+                [void]$targets.Add($x)
+            }
+            # Only a size that can shrink the file counts (a growing +N / >N size keeps the content).
+            if (($null -eq $size) -or $size.StartsWith('+') -or $size.StartsWith('>')) { continue }
+            foreach ($x in $targets) { Add-LikeItem $Items (Resolve-PcgPath $c.Dir $x $c.Flavor) $b $x }
+            continue
+        }
+        if (@('cp', 'copy') -contains $b) {
+            $as = Get-ArgSet $c.Args @() @() ($b -eq 'copy') $false
+            $pos = @($as.Pos)
+            if (($pos.Count -eq 2) -and ($script:NullNames -contains ([string]$pos[0]).ToLowerInvariant())) {
+                Add-LikeItem $Items (Resolve-PcgPath $c.Dir ([string]$pos[1]) $c.Flavor) $b ([string]$pos[1])
+            }
+            continue
+        }
+        if ($b -eq 'shred') {
+            for ($k = 0; $k -lt $c.Args.Count; $k++) {
+                $x = [string]$c.Args[$k]
+                if (@('-n', '-s', '--iterations', '--size', '--random-source') -ccontains $x) { $k++; continue }
+                if ($x.StartsWith('-', [StringComparison]::Ordinal) -and ($x.Length -gt 1)) { continue }
+                Add-LikeItem $Items (Resolve-PcgPath $c.Dir $x $c.Flavor) $b $x
+            }
+            continue
+        }
+        if (($b -eq 'sdelete') -or ($b -eq 'sdelete64')) {
+            for ($k = 0; $k -lt $c.Args.Count; $k++) {
+                $x = [string]$c.Args[$k]
+                if ($x -eq '-p') { $k++; continue }
+                if ($x.StartsWith('-', [StringComparison]::Ordinal) -or (Test-SlashOption $x)) { continue }
+                Add-LikeItem $Items (Resolve-PcgPath $c.Dir $x 'cmd') $b $x
+            }
+            continue
+        }
+        if ($b -eq 'cipher') {
+            foreach ($x in $c.Args) {
+                $m = [regex]::Match([string]$x, '^/{1,2}[wW](?::(.*))?$')
+                if (-not $m.Success) { continue }
+                $r = @{ Ok = $false; Path = $null; Wild = $false; Null = $false }
+                if ($m.Groups[1].Success -and ($m.Groups[1].Value.Length -gt 0)) { $r = Resolve-PcgPath $c.Dir $m.Groups[1].Value 'cmd' }
+                if ($r.Ok -and (-not $r.Null)) { $r.Wild = $true }
+                Add-LikeItem $Items $r $b ''
+            }
+            continue
+        }
+        if ($b -eq 'robocopy') {
+            $as = Get-ArgSet $c.Args @() @() $true $false
+            $purge = $false
+            foreach ($f in $as.Flags) { if (@('mir', 'purge') -contains ([string]$f).TrimStart('/')) { $purge = $true } }
+            if (-not $purge) { continue }
+            $pos = @($as.Pos)
+            if ($pos.Count -lt 2) { Add-LikeItem $Items @{ Ok = $false; Path = $null; Wild = $false; Null = $false } $b ''; continue }
+            $r = Resolve-PcgPath $c.Dir ([string]$pos[1]) $c.Flavor
+            if ($r.Ok -and (-not $r.Null)) {
+                if (-not [System.IO.Directory]::Exists($r.Path)) { continue }
+                $r.Wild = $true
+            }
+            Add-LikeItem $Items $r $b ([string]$pos[1])
+            continue
+        }
+    }
+    foreach ($rd in $P.Redirs) {
+        if ($rd.Append) { continue }
+        # an alternate data stream (Zone.Identifier) is H4-02's, not a file emptied
+        if (([string]$rd.Target).ToLowerInvariant().IndexOf(':zone.identifier') -ge 0) { continue }
+        if (-not (Test-EmptyingTokens ([string[]]$rd.Tokens))) { continue }
+        Add-LikeItem $Items (Resolve-PcgPath $rd.Dir ([string]$rd.Target) $rd.Flavor) 'redirect' ([string]$rd.Target)
+    }
 }
 
 # H3-03 (1): every target is a single item strictly inside <home>\quarantine\ (not a folder, no wildcard, not the
@@ -2249,7 +2713,8 @@ function Invoke-FileJudge {
 }
 
 # H3-03 (2) -> @{ Pass; Result; Error }. Pass only when 1 to 5 targets are all explicit existing files (no
-# wildcard, no recursion option, no variable in the written path) and every one is judged danger.
+# wildcard, no recursion option, no variable in the written path), all below a watch folder, and every one is
+# judged danger.
 function Get-DangerPass {
     param($Items)
     $out = @{ Pass = $false; Result = $null; Error = $false }
@@ -2261,6 +2726,11 @@ function Get-DangerPass {
         $raw = [string]$it.Raw
         if (($raw.IndexOf('$') -ge 0) -or ($raw.IndexOf([char]96) -ge 0) -or [regex]::IsMatch($raw, '%[^%\s]+%')) { return $out }
         if (-not [System.IO.File]::Exists($r.Path)) { return $out }
+        # 2026-12-06 narrowing: every file must lie below a watch folder. A personal file renamed to look dangerous
+        # elsewhere stays with H3-01 (a dangerous file outside the watch folders: quarantine QA-03 after a question).
+        $inWatch = $false
+        foreach ($w in @($script:Cfg.WatchDirs)) { if ($w -and (Test-PathUnder $r.Path $w)) { $inWatch = $true } }
+        if (-not $inWatch) { return $out }
         if (-not (Test-InList $r.Path $paths)) { [void]$paths.Add($r.Path) }
     }
     if (($paths.Count -lt 1) -or ($paths.Count -gt 5)) { return $out }
@@ -2285,7 +2755,7 @@ function Invoke-ModuleH3 {
     $p = Get-ParsedCommand $Ctx
     $res = New-ModuleResult 'H3'
     if ($p.Overflow) {
-        if ([regex]::IsMatch([string]$Ctx.Command, '(?i)(^|[\s;&|("''])(rm|del|erase|rd|rmdir|remove-item|ri|unlink)(\.exe)?($|[\s;&|)"''])|::\s*delete\s*\(|\bclean\b|-delete\b')) {
+        if ([regex]::IsMatch([string]$Ctx.Command, '(?i)(^|[\s;&|("''])(rm|del|erase|rd|rmdir|remove-item|ri|unlink|clear-content|clc|truncate|shred|sdelete|sdelete64|robocopy|cipher)(\.exe)?($|[\s;&|)"''])|::\s*delete\s*\(|\bclean\b|-delete\b')) {
             [void]$res.Lines.Add((Format-Msg 'h3_unresolved' @{ verbs = (Get-Msg 'verb_direct') }))
             [void]$res.RuleIds.Add('H3-02')
             $res.Count = 1
@@ -2323,11 +2793,13 @@ function Invoke-ModuleH3 {
     if (($denyV.Count + $unresV.Count + $askV.Count) -eq 0) { return $null }
     # H3-03 (1): every target is a file inside the quarantine folder -> pass.
     if (Test-AllQuarantined $real) { return $null }
-    # H3-03 (2): 1 to 5 explicit existing files that the check-file judgement calls danger -> pass with a notice.
-    # Anything else (not every file danger, no time left, an error) falls through to H3-01.
+    # H3-03 (2): 1 to 5 explicit existing files below a watch folder that the check-file judgement calls danger ->
+    # pass with a notice. Anything else (not every file danger, no time left, an error) falls through to H3-01.
     $dp = Get-DangerPass $real
     if ($dp.Pass) { return $dp.Result }
     if ($dp.Error) { $res.InternalError = $true }
+    # H3-04: a delete-like form (move to temp, emptying, shred, robocopy /MIR) took part -> its rule id is added.
+    $like = (@($real | Where-Object { $_.Like }).Count -gt 0)
     if (($denyV.Count + $unresV.Count) -gt 0) {
         if ($denyV.Count -gt 0) {
             [void]$res.Lines.Add((Format-Msg 'h3_delete' @{ verbs = ($denyV -join ', ') }))
@@ -2337,12 +2809,14 @@ function Invoke-ModuleH3 {
             [void]$res.Lines.Add((Format-Msg 'h3_unresolved' @{ verbs = ($unresV -join ', ') }))
             [void]$res.RuleIds.Add('H3-02')
         }
+        if ($like) { [void]$res.RuleIds.Add('H3-04') }
         $res.Kind = 'finding'
         return $res
     }
     if ($askV.Count -gt 0) {
         [void]$res.Lines.Add((Format-Msg 'h3_project_ask' @{ verbs = ($askV -join ', ') }))
         [void]$res.RuleIds.Add('H3-01')
+        if ($like) { [void]$res.RuleIds.Add('H3-04') }
         $res.Severity = 'ask'
         $res.Kind = 'finding'
         return $res
@@ -2470,6 +2944,34 @@ function Get-LaunchRaws {
         return ,$out
     }
     if (@('cmd') -contains $b) { return ,$out }
+    # H4-06: bash source <file>, java / javaw -jar <file>, regsvr32 [/s /u /n /i:...] <file>.
+    if ($b -eq 'source') {
+        foreach ($x in $a) {
+            if ($x.StartsWith('-', [StringComparison]::Ordinal) -and ($x.Length -gt 1)) { continue }
+            [void]$out.Add(@{ Raw = $x; Interp = $false })
+            break
+        }
+        return ,$out
+    }
+    if (($b -eq 'java') -or ($b -eq 'javaw')) {
+        for ($k = 0; ($k + 1) -lt $a.Count; $k++) {
+            if ($a[$k] -ceq '-jar') { [void]$out.Add(@{ Raw = $a[$k + 1]; Interp = $false }); break }
+        }
+        return ,$out
+    }
+    if ($b -eq 'regsvr32') {
+        foreach ($x in $a) {
+            if (Test-SlashOption $x) { continue }
+            if ($x -match '^(?i)[/-]{1,2}[a-z]:') { continue }
+            [void]$out.Add(@{ Raw = $x; Interp = $false })
+        }
+        return ,$out
+    }
+    # H4-06: bash ". file" runs a script by its bare name too (a path with a slash is handled below).
+    if ($Call.Dotted -and ($Call.Start -ne 40) -and ([string]$Call.Verb).Length -gt 0) {
+        [void]$out.Add(@{ Raw = [string]$Call.Verb; Interp = $false })
+        return ,$out
+    }
     # a path used as the command itself: .\x.exe, C:\...\x.exe, /c/.../x.exe, & "<path>", . <path>
     $v = [string]$Call.Verb
     # A variable or expression used as the command itself (bash "$x", PowerShell & $x / . $x, cmd %X%): its target
@@ -2566,7 +3068,8 @@ function Invoke-ModuleH4 {
             $r = Resolve-PcgPath $c.Dir $t.Raw $c.Flavor
             $checked++
             $vb = $b
-            if (-not (($script:LaunchBases -contains $b) -or ($b -match $script:InterpRx) -or ($script:ShellBases -contains $b))) { $vb = '' }
+            if (-not (($script:LaunchBases -contains $b) -or ($b -match $script:InterpRx) -or ($script:ShellBases -contains $b) -or ($script:Launch2Bases -contains $b))) { $vb = '' }
+            if ($c.Dotted) { $vb = 'dot-source' }
             # H4-01 (2026-12-04): the launch target is a variable or an expression that cannot be worked out -> ask.
             # Interpreter script arguments (python / node / bash $x) keep the old rule (not in the H4-01 verb list).
             if ((-not $r.Ok) -and (-not $t.Interp) -and (Test-VarExpr $t.Raw)) { Add-Unique $varV (Get-VerbDisplay $vb); continue }
@@ -2578,6 +3081,36 @@ function Invoke-ModuleH4 {
     foreach ($rd in $p.Redirs) {
         if ([string]$rd.Target -match '(?i):zone\.identifier') { $checked++; Add-Unique $zoneV (Get-VerbDisplay 'redirect') }
     }
+    # H4-06: launch targets found outside the token walk (wmic / schtasks / Process.Start / Invoke-CimMethod).
+    foreach ($le in $p.LaunchExtra) {
+        $checked++
+        $vd = Get-VerbDisplay ([string]$le.Verb)
+        if (Test-VarExpr ([string]$le.Raw)) { Add-Unique $varV $vd; continue }
+        $cls = Get-LaunchClass (Resolve-PcgPath $le.Dir ([string]$le.Raw) $le.Flavor) $false
+        if ($cls -eq 'deny') { Add-Unique $execV $vd } elseif ($cls -eq 'ask') { Add-Unique $askV $vd }
+    }
+    # H4-06: sh / bash / zsh (or another interpreter) reading its program from an input file: sh < file.
+    foreach ($ir in $p.InRedirs) {
+        $toks = [string[]]$ir.Tokens
+        $k = 0
+        while (($k -lt $toks.Count) -and (Test-Skippable $toks[$k])) { $k++ }
+        if ($k -ge $toks.Count) { continue }
+        $rb = Get-VerbBase $toks[$k]
+        if ($rb -notmatch $script:RunnerRx) { continue }
+        $rargs = [string[]]@()
+        if (($k + 1) -lt $toks.Count) { $rargs = [string[]]@($toks[($k + 1)..($toks.Count - 1)]) }
+        if (-not (Test-RunsStdin @{ Base = $rb; Args = $rargs })) { continue }
+        $checked++
+        $vd = Get-VerbDisplay $rb
+        if (Test-VarExpr ([string]$ir.Target)) { Add-Unique $varV $vd; continue }
+        $cls = Get-LaunchClass (Resolve-PcgPath $ir.Dir ([string]$ir.Target) $ir.Flavor) $false
+        if ($cls -eq 'deny') { Add-Unique $execV $vd } elseif ($cls -eq 'ask') { Add-Unique $askV $vd }
+    }
+    # H-SH-02 / H4-06: a wrapper whose inner command could not be read (Start-Process -ArgumentList $x, ...).
+    foreach ($w in $p.WrapUnparsed) { $checked++; Add-Unique $varV (Get-VerbDisplay ([string]$w)) }
+    # H4-08: downloaded content handed straight to a shell or an interpreter.
+    $dlV = Get-DownloadRunVerbs $p
+    $checked += $dlV.Count
     $cmd = [string]$p.ScanText
     if ($cmd.IndexOf('::', [StringComparison]::Ordinal) -ge 0) {
         foreach ($d in (Get-DotNetFileCalls $cmd)) {
@@ -2609,7 +3142,104 @@ function Invoke-ModuleH4 {
         if (-not $res.RuleIds.Contains('H4-01')) { [void]$res.RuleIds.Add('H4-01') }
         $ask = $true
     }
+    if ($dlV.Count -gt 0) {
+        # H4-08 is an ask; next to a deny it is still shown (the student sees every reason).
+        [void]$res.Lines.Add((Format-Msg 'h4_download_run' @{ verbs = ($dlV -join ', ') }))
+        [void]$res.RuleIds.Add('H4-08')
+        $ask = $true
+    }
     return (Merge-InstallResult $res $inst $deny $ask)
+}
+
+# ---------------------------------------------------------------- H4-06 / H4-08 helpers
+
+$script:Launch2Bases = @('source', 'java', 'javaw', 'regsvr32')
+# Shells and interpreters that can run a program read from standard input (H4-06 input file, H4-08 pipe).
+$script:RunnerRx = '^(sh|bash|zsh|dash|ksh|python[0-9.]*w?|py|pyw|node|nodejs|perl|ruby|php|pwsh|powershell|cmd|iex|invoke-expression)$'
+$script:FetchBases = @('curl', 'wget', 'wget2', 'iwr', 'irm', ('invoke-web' + 'request'), ('invoke-rest' + 'method'))
+
+# The shell / interpreter call runs what arrives on standard input (no -c / -m / -e code, no script file, or "-").
+function Test-RunsStdin {
+    param($Call)
+    $b = [string]$Call.Base
+    $a = @($Call.Args)
+    if (@('iex', 'invoke-expression') -contains $b) { return $true }
+    if ($b -eq 'cmd') {
+        foreach ($x in $a) { if (@('/c', '/k', '/r', '//c', '//k', '//r') -contains ([string]$x).ToLowerInvariant()) { return $false } }
+        return $true
+    }
+    if (($b -eq 'powershell') -or ($b -eq 'pwsh')) {
+        for ($k = 0; $k -lt $a.Count; $k++) {
+            $x = ([string]$a[$k]).ToLowerInvariant()
+            if (($x -match '^-(c|co|com|comm|comma|comman|command|cwa|commandwithargs)$') -or ($x -match '^-f(i|il|ile)?$')) {
+                return ((($k + 1) -lt $a.Count) -and ([string]$a[$k + 1] -eq '-'))
+            }
+            if ($x -match '^-(e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)$') { return $false }
+            if ($x -match '^-(executionpolicy|ep|ex|exe|exec|windowstyle|w|wi|win|version|v|inputformat|if|outputformat|of|o|psconsolefile|configurationname|workingdirectory|wd|settingsfile)$') { $k++; continue }
+            if ($x -eq '-') { return $true }
+            if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
+            return $false
+        }
+        return $true
+    }
+    if ($b -match '^(sh|bash|zsh|dash|ksh)$') {
+        for ($k = 0; $k -lt $a.Count; $k++) {
+            $x = [string]$a[$k]
+            if ($x -cmatch '^-[a-z]*c[a-z]*$') { return $false }
+            if (($x -eq '-o') -or ($x -eq '+o')) { $k++; continue }
+            if ($x -eq '-') { return $true }
+            if ($x.StartsWith('-', [StringComparison]::Ordinal) -or $x.StartsWith('+', [StringComparison]::Ordinal)) { continue }
+            return $false
+        }
+        return $true
+    }
+    for ($k = 0; $k -lt $a.Count; $k++) {
+        $x = [string]$a[$k]
+        if (@('-c', '-m', '-e', '-E', '--eval', '-p', '--print', '-r', '-R', '-n') -ccontains $x) { return $false }
+        if ($x -cmatch '^-[bBdEhiIOPqsSuvVx]*[cm]') { return $false }
+        if ($x -eq '-') { return $true }
+        if (($x -ceq '-X') -or ($x -ceq '-W')) { $k++; continue }
+        if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
+        return $false
+    }
+    return $true
+}
+
+# H4-08 -> display names of the downloaders whose output runs unseen: (1) a pipeline from curl / wget / iwr / irm
+# (and their long PowerShell names) into a shell / interpreter / iex that reads standard input; (2) in the scan
+# text, the expression runner together with a download (applied to a web request, WebClient download methods); (3) bash <(curl
+# ...), source <(curl ...); (4) $(curl ...) or a backtick download given to eval / sh -c / bash -c. The text forms
+# only run after a cheap substring test.
+function Get-DownloadRunVerbs {
+    param($P)
+    $out = New-Object System.Collections.ArrayList
+    $calls = $P.Calls
+    for ($i = 1; $i -lt $calls.Count; $i++) {
+        $c = $calls[$i]
+        if (($c.Start -ne 124) -or ([string]$c.Base -notmatch $script:RunnerRx)) { continue }
+        if (-not (Test-RunsStdin $c)) { continue }
+        for ($j = $i - 1; $j -ge 0; $j--) {
+            if ($script:FetchBases -contains [string]$calls[$j].Base) { Add-Unique $out (Get-DownloadDisplay ([string]$calls[$j].Base)); break }
+            if ($calls[$j].Start -ne 124) { break }
+        }
+    }
+    $t = [string]$P.ScanText
+    $pre = $false
+    foreach ($w in @('curl', 'wget', 'iwr', 'irm', 'invoke-web', 'invoke-rest', 'download')) { if ($t.IndexOf($w, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $pre = $true; break } }
+    if (-not $pre) { return ,$out }
+    $fetchRx = '(?i)(^|[^\w-])(curl|wget2?|iwr|irm|invoke-web[r]equest|invoke-rest[m]ethod)(\.exe)?\b|\.\s*download(string|data|file)\s*\('
+    if ([regex]::IsMatch($t, '(?i)(^|[^\w-])(iex|invoke-expression)\b') -and [regex]::IsMatch($t, $fetchRx)) { Add-Unique $out 'iex' }
+    if ([regex]::IsMatch($t, '(?i)(^|[\s;&|(])(sh|bash|zsh|dash|ksh|source|\.|python[0-9.]*|py|node)(\.exe)?\s[^;&|\n]*<\(\s*(sudo\s+)?(curl|wget2?)\b')) { Add-Unique $out '<(curl)' }
+    if ([regex]::IsMatch($t, '(?i)(^|[^\w-])(eval|sh|bash|zsh|dash|ksh)\b[^;&|\n]*(\$\(|`)\s*(curl|wget2?)\b')) { Add-Unique $out '$(curl)' }
+    return ,$out
+}
+
+function Get-DownloadDisplay {
+    param([string]$Base)
+    $map = @{ 'curl' = 'curl'; 'wget' = 'wget'; 'wget2' = 'wget'; 'iwr' = 'iwr'; 'irm' = 'irm' }
+    if ($map.ContainsKey($Base)) { return $map[$Base] }
+    if ($Base.StartsWith('invoke-web')) { return ('Invoke-Web' + 'Request') }
+    return ('Invoke-Rest' + 'Method')
 }
 
 # One H4 result (one events.jsonl row, H4-05) from the H4-01/H4-02 part and the install part. Deny wins over ask.
@@ -2887,6 +3517,10 @@ function Add-NpmCall {
         $St.Nameless = $true
         return $true
     }
+    # H4-07: npm init <name> / npm create <name> / pnpm create <name> install and run create-<name>.
+    if ((($Mgr -eq 'npm') -and (@('init', 'create', 'innit') -ccontains $sub)) -or (($Mgr -eq 'pnpm') -and ($sub -eq 'create'))) {
+        return (Add-CreateCall $sp.Rest $St $Mgr $vo)
+    }
     if ((($Mgr -eq 'npm') -and (@('exec', 'x') -ccontains $sub)) -or (($Mgr -eq 'pnpm') -and ($sub -eq 'dlx'))) {
         $disp = 'npx'
         if ($Mgr -eq 'pnpm') { $disp = 'pnpm' }
@@ -2911,6 +3545,11 @@ function Add-YarnCall {
         $rest = $g.Rest
     }
     if ($sub -eq 'dlx') { return (Add-NpxArgs $rest $St 'yarn') }
+    if ($sub -eq 'create') {
+        $r = Add-CreateCall $rest $St 'yarn' $script:YarnValueOpts
+        if ($r -and $off) { $St.OffReg = $true }
+        return $r
+    }
     if (($sub -eq '') -or ($sub -eq 'install')) {
         Add-InstallMgr $St 'yarn'
         $St.Nameless = $true
@@ -2926,12 +3565,45 @@ function Add-YarnCall {
     return $true
 }
 
-# pip install [options] <requirements>. pip download and every other pip command are not installs.
+# H4-07: npm init / npm create / pnpm create / yarn create <initializer> -> the package create-<initializer>
+# (scope form @s/x -> @s/create-x, @s -> @s/create), judged like an install of that name (H4-03). Only the first
+# plain argument is the initializer; the rest (a project name ...) belongs to it. No initializer (npm init -y) is
+# not an install. Returns $true when it installs.
+function Add-CreateCall {
+    param([string[]]$ArgList, $St, [string]$Mgr, [string[]]$ValueOpts)
+    $sp = Split-InstallArgs $ArgList $ValueOpts '' -StopAtFirst
+    if ($sp.Pos.Count -eq 0) { return $false }
+    Add-InstallMgr $St $Mgr
+    if (Test-OptNamed $sp.Opts @('--registry')) { $St.OffReg = $true }
+    $t = ([string]$sp.Pos[0]).Trim()
+    if ($t.Length -eq 0) { $St.Unparsed = $true; return $true }
+    if ((Test-InstallOpaque $t) -or (Test-InstallLocalOrUrl $t) -or (Test-InstallHere $t)) { Add-NpmSpec $St $t; return $true }
+    $ver = ''
+    $at = $t.IndexOf('@', 1)
+    if ($at -gt 0) { $ver = $t.Substring($at); $t = $t.Substring(0, $at) }
+    $name = $null
+    if ($t.StartsWith('@', [StringComparison]::Ordinal)) {
+        $sl = $t.IndexOf('/')
+        if ($sl -lt 0) { $name = $t + '/create' }
+        else { $name = $t.Substring(0, $sl + 1) + 'create-' + $t.Substring($sl + 1) }
+    } else {
+        $name = 'create-' + $t
+    }
+    Add-NpmSpec $St ($name + $ver)
+    return $true
+}
+
+# pip install / download / wheel [options] <requirements> (H4-07: download and wheel fetch the same packages and
+# can run their build code, so they are judged like install). Every other pip command is not an install.
 function Add-PipCall {
     param([string[]]$ArgList, $St)
     $sp = Split-InstallArgs $ArgList $script:PipValueOpts 'rceiftC'
     if ($sp.Pos.Count -eq 0) { return $false }
-    if (([string]$sp.Pos[0]).ToLowerInvariant() -ne 'install') { return $false }
+    $psub = ([string]$sp.Pos[0]).ToLowerInvariant()
+    if (@('install', 'download', 'wheel') -notcontains $psub) { return $false }
+    if ($psub -ne 'install') {
+        $sp = Split-InstallArgs $ArgList ($script:PipValueOpts + @('-d', '--dest', '-w', '--wheel-dir')) 'rceiftCdw'
+    }
     Add-InstallMgr $St 'pip'
     foreach ($o in $sp.Opts) {
         $v = [string]$o.Value
@@ -3186,6 +3858,178 @@ function Test-ProtectedTarget {
     return (Test-InList $R.Path $Prot.Files)
 }
 
+# ---------------------------------------------------------------- HX-04 (self-protection, 2026-12-06)
+#
+# Asks (selfprotect_guard) before a shell command: (1) writes, moves, deletes or changes permissions of the files of
+# this plugin (below the plugin root = the folder above hooks\, or a path under \.claude\plugins\ that names this
+# plugin); (2) writes Claude Code settings (\.claude\settings.json, settings.local.json, *.json under
+# \.claude\plugins\); (3) changes PCGUARD_HOME / CLAUDE_PLUGIN_ROOT permanently (setx, reg add ...\Environment,
+# Set-ItemProperty ...Environment, [Environment]::SetEnvironmentVariable, a shell profile file); (4) removes a
+# plugin marketplace; (5) runs Set-ExecutionPolicy with a value that can stop scripts; (6) runs icacls / cacls /
+# attrib / takeown on (1) or on a pcguard home. A variable set for one command only (PCGUARD_HOME=x cmd,
+# $env:PCGUARD_HOME = 'x') is not one of them. Reading these files is never asked about.
+
+$script:SelfMsgKeys = @{ plugin = 'hx_self_ask'; settings = 'hx_settings_ask'; env = 'hx_env_ask'; marketplace = 'hx_marketplace_ask'; execpolicy = 'hx_execpolicy_ask'; acl = 'hx_acl_ask' }
+$script:SelfCtx = $null
+$script:PluginName = $null
+$script:SelfEnvRx = '(?i)pcguard_home|claude_plugin_root'
+
+function Get-SelfContext {
+    if ($null -ne $script:SelfCtx) { return $script:SelfCtx }
+    $root = $null
+    try {
+        if (-not [string]::IsNullOrEmpty($script:GuardDir)) {
+            $g = Get-NormPath $script:GuardDir
+            $parent = [System.IO.Path]::GetDirectoryName($g)
+            if ((-not [string]::IsNullOrEmpty($parent)) -and ($parent.Length -gt 3)) { $root = Get-NormPath $parent }
+        }
+    } catch { $root = $null }
+    $script:SelfCtx = @{ Root = $root; Prot = (Get-ProtectedSet) }
+    return $script:SelfCtx
+}
+
+# The plugin name from .claude-plugin\plugin.json, read only when a path under \.claude\plugins\ needs it.
+function Get-PluginName {
+    if ($null -ne $script:PluginName) { return $script:PluginName }
+    $n = 'pcguard-oss'
+    try {
+        $o = Read-JsonFile (Join-Path $script:GuardDir '..\.claude-plugin\plugin.json')
+        $s = [string]$o.name
+        if ($s -match '^[A-Za-z0-9._-]{1,64}$') { $n = $s }
+    } catch { }
+    $script:PluginName = $n.ToLowerInvariant()
+    return $script:PluginName
+}
+
+# 'plugin', 'settings' or $null for one resolved target of a write / move / delete.
+function Get-SelfKind {
+    param($R, $Sx)
+    if ((-not $R.Ok) -or $R.Null -or [string]::IsNullOrEmpty($R.Path)) { return $null }
+    $p = [string]$R.Path
+    $l = $p.ToLowerInvariant()
+    $root = $Sx.Root
+    if ($root) {
+        if (Test-PathUnder $p $root -OrEqual) { return 'plugin' }
+        # a folder above the plugin root inside a .claude folder (for example ~\.claude\plugins) holds it too
+        if ((Test-PathUnder $root $p) -and ($l.IndexOf('\.claude') -ge 0)) { return 'plugin' }
+    }
+    $pi = $l.IndexOf('\.claude\plugins\')
+    if ($pi -ge 0) {
+        if ($l.Substring($pi).Contains('\' + (Get-PluginName))) { return 'plugin' }
+        # any other file below .claude\plugins (another plugin's hook, an installed copy under another name)
+        return 'settings'
+    }
+    $leaf = [System.IO.Path]::GetFileName($l)
+    $parent = [System.IO.Path]::GetDirectoryName($l)
+    $parentLeaf = ''
+    if (-not [string]::IsNullOrEmpty($parent)) { $parentLeaf = [System.IO.Path]::GetFileName($parent) }
+    if ((@('settings.json', 'settings.local.json') -contains $leaf) -and ($parentLeaf -eq '.claude')) { return 'settings' }
+    if (($leaf -eq '.claude') -or $l.EndsWith('\.claude\plugins')) { return 'settings' }
+    return $null
+}
+
+function Add-SelfKind {
+    param($R, $Sx, $Kinds)
+    $k = Get-SelfKind $R $Sx
+    if ($null -ne $k) { Add-Unique $Kinds $k }
+}
+
+# HX-04 (3) setx / reg / *-ItemProperty, (5) Set-ExecutionPolicy, (6) icacls / cacls / attrib / takeown.
+# Returns $true when the call is one of these verbs (it is then neither "unknown" nor a plain read).
+function Test-SelfSpecialCall {
+    param($C, $Sx, $Prot, $Kinds)
+    $b = [string]$C.Base
+    $a = @($C.Args)
+    if ($b -eq 'setx') {
+        foreach ($x in $a) { if ([string]$x -match '^(?i)(pcguard_home|claude_plugin_root)$') { Add-Unique $Kinds 'env' } }
+        return $true
+    }
+    if ($b -eq 'reg') {
+        $op = ''
+        if ($a.Count -gt 0) { $op = ([string]$a[0]).ToLowerInvariant() }
+        $envKey = (@($a | Where-Object { [string]$_ -match '(?i)\\environment\\?$' }).Count -gt 0)
+        $named = (@($a | Where-Object { [string]$_ -match '^(?i)(pcguard_home|claude_plugin_root)$' }).Count -gt 0)
+        # add / delete name the value; copy / restore / load replace the whole Environment key (strict: asked too).
+        if ((@('add', 'delete') -contains $op) -and $envKey -and $named) { Add-Unique $Kinds 'env' }
+        if ((@('copy', 'restore', 'load') -contains $op) -and $envKey) { Add-Unique $Kinds 'env' }
+        return $true
+    }
+    if (@('set-itemproperty', 'sp', 'new-itemproperty', 'remove-itemproperty', 'rp', 'rename-itemproperty') -contains $b) {
+        $j = ($a -join ' ')
+        if (($j -match '(?i)environment') -and ($j -match $script:SelfEnvRx)) { Add-Unique $Kinds 'env' }
+        return $true
+    }
+    if ($b -eq 'set-executionpolicy') {
+        $as = Get-ArgSet ([string[]]$a) @() @('executionpolicy:1', 'scope:1') $false $false
+        $v = $null
+        if ($as.Named.ContainsKey('executionpolicy')) { $v = [string]$as.Named['executionpolicy'] }
+        elseif ($as.Pos.Count -gt 0) { $v = [string]$as.Pos[0] }
+        if (($null -eq $v) -or ($v -notmatch '^(?i)(remotesigned|unrestricted|bypass)$')) { Add-Unique $Kinds 'execpolicy' }
+        return $true
+    }
+    if (@('icacls', 'cacls', 'attrib', 'takeown') -contains $b) {
+        $raws = New-Object System.Collections.ArrayList
+        if ($b -eq 'takeown') {
+            for ($k = 0; ($k + 1) -lt $a.Count; $k++) { if (([string]$a[$k]).TrimStart('/', '-') -ieq 'f') { [void]$raws.Add([string]$a[$k + 1]) } }
+        } elseif ($b -eq 'attrib') {
+            foreach ($x in $a) {
+                $s = [string]$x
+                if ($s -match '^[+-][rashioxpuvb]$' -or (Test-SlashOption $s)) { continue }
+                [void]$raws.Add($s)
+            }
+        } else {
+            foreach ($x in $a) { if (-not (Test-SlashOption ([string]$x))) { [void]$raws.Add([string]$x); break } }
+        }
+        foreach ($x in $raws) {
+            $r = Resolve-PcgPath $C.Dir $x $C.Flavor
+            if (-not $r.Ok) {
+                if ($x -match '(?i)pcguard|\.claude') { Add-Unique $Kinds 'acl' }
+                continue
+            }
+            if ($r.Null) { continue }
+            $hit = ($null -ne (Get-SelfKind $r $Sx))
+            foreach ($h in $Prot.Homes) { if (Test-PathUnder $r.Path $h -OrEqual) { $hit = $true } }
+            if ($hit) { Add-Unique $Kinds 'acl' }
+        }
+        return $true
+    }
+    return $false
+}
+
+# Text-level HX-04 checks (cheap substring tests first): [Environment]::SetEnvironmentVariable for the two names
+# with a lasting target (User / Machine; strict: also when the target is not written as Process), a shell profile
+# file written in a command that names one of the two variables, a marketplace removal through the /plugin
+# command, and - when part of the command could not be followed - a mention of the plugin root or a Claude Code
+# settings path (an interpreter one-liner that writes it, a variable path, an unknown tool).
+function Add-SelfTextKinds {
+    param([string]$Cmd, $Sx, [bool]$Unsure, [bool]$HasRedir, $Kinds)
+    $low = $Cmd.ToLowerInvariant()
+    if (($low.IndexOf('pcguard_home') -ge 0) -or ($low.IndexOf('claude_plugin_root') -ge 0)) {
+        foreach ($m in [regex]::Matches($Cmd, '(?i)\[\s*(?:system\.)?environment\s*\]\s*::\s*setenvironmentvariable\s*\(')) {
+            $ca = Read-CallArgs $Cmd ($m.Index + $m.Length) 3
+            if ($ca.Args.Count -eq 0) { continue }
+            if ([string]$ca.Args[0] -notmatch '^(?i)(pcguard_home|claude_plugin_root)$') {
+                if ($ca.Literal[0]) { continue }
+            }
+            if (($ca.Args.Count -ge 3) -and ([string]$ca.Args[2] -match '(?i)^(\[(system\.)?environmentvariabletarget\]::)?process$')) { continue }
+            Add-Unique $Kinds 'env'
+        }
+        $prof = [regex]::IsMatch($Cmd, '(?i)\.bashrc|\.bash_profile|\.bash_login|(^|[\\/\s''"])\.profile\b|\.zshrc|\.zprofile|\.zshenv|\$profile\b|profile\.ps1')
+        $writes = $HasRedir -or [regex]::IsMatch($Cmd, '(?i)\b(add-content|ac|set-content|sc|out-file|tee|tee-object|sed|perl|cp|copy|copy-item|mv|move|move-item)\b')
+        if ($prof -and $writes) { Add-Unique $Kinds 'env' }
+        # a write whose target is spelled with the plugin root variable (the path cannot be resolved here)
+        if ([regex]::IsMatch($Cmd, '(?i)(\$\{?(env:)?claude_plugin_root\}?|%claude_plugin_root%)')) {
+            if ($HasRedir -or [regex]::IsMatch($Cmd, '(?i)(^|[\s;&|(])(add-content|set-content|out-file|clear-content|tee|tee-object|sed|perl|cp|copy|copy-item|mv|move-item|rm|del|erase|remove-item|ri|ren|rename-item)\s')) { Add-Unique $Kinds 'plugin' }
+        }
+    }
+    if ([regex]::IsMatch($Cmd, '(?i)/plugins?\s+marketplace\s+(remove|rm)\b')) { Add-Unique $Kinds 'marketplace' }
+    if ($Unsure) {
+        $t = [regex]::Replace($low.Replace('/', '\'), '\\+', '\')
+        if ($Sx.Root -and $t.Contains(([string]$Sx.Root).ToLowerInvariant())) { Add-Unique $Kinds 'plugin' }
+        if ([regex]::IsMatch($t, '(^|[\\\s''"=:(,])\.claude\\(settings(\.local)?\.json|plugins\\)')) { Add-Unique $Kinds 'settings' }
+    }
+}
+
 function Invoke-ModuleHX {
     param($Ctx)
     $p = Get-ParsedCommand $Ctx
@@ -3193,6 +4037,9 @@ function Invoke-ModuleHX {
     $prot = Get-ProtectedSet
     $cfgHits = 0
     $pluginHit = $false
+    # HX-04 kinds found: plugin, settings, env, marketplace, execpolicy, acl.
+    $selfK = New-Object System.Collections.ArrayList
+    $sx = Get-SelfContext
     # $unsure: a write could not be followed (unresolvable destination) or a call is neither a known read nor a
     # known write (interpreter one-liner, unknown tool). Only then does the text fallback below apply.
     $unsure = $false
@@ -3212,6 +4059,7 @@ function Invoke-ModuleHX {
                 foreach ($x in $raws) {
                     $r = Resolve-PcgPath $c.Dir $x $c.Flavor
                     if (-not $r.Ok) { $unsure = $true } elseif (Test-ProtectedTarget $r $prot) { $cfgHits++ }
+                    Add-SelfKind $r $sx $selfK
                 }
                 continue
             }
@@ -3224,6 +4072,13 @@ function Invoke-ModuleHX {
                 foreach ($vn in @('path', 'literalpath')) { if ($as.Named.ContainsKey($vn) -and $as.Named[$vn]) { $srcs += [string]$as.Named[$vn] } }
                 if ($null -ne $dest) {
                     $r = Resolve-PcgPath $c.Dir $dest $c.Flavor
+                    # HX-04: copying over plugin files or Claude Code settings (a copy into the .claude folder
+                    # itself counts when a source is named settings.json / settings.local.json).
+                    if ($r.Ok -and (-not $r.Wild) -and (-not $r.Null) -and ([System.IO.Path]::GetFileName($r.Path) -ieq '.claude')) {
+                        foreach ($s in $srcs) { if ((Get-Leaf $s) -match '^settings(\.local)?\.json$') { Add-Unique $selfK 'settings' } }
+                    } else {
+                        Add-SelfKind $r $sx $selfK
+                    }
                     if (-not $r.Ok) { $unsure = $true }
                     elseif (Test-ProtectedTarget $r $prot) { $cfgHits++ }
                     elseif ((-not $r.Wild) -and (Test-InList $r.Path $prot.Homes)) {
@@ -3242,6 +4097,9 @@ function Invoke-ModuleHX {
                     $r = Resolve-PcgPath $c.Dir $x $c.Flavor
                     if (-not $r.Ok) { $unsure = $true }
                     if (Test-ProtectedTarget $r $prot) { $cfgHits++ }
+                    # moving or renaming the whole home folder takes config.json / state.json away with it
+                    elseif ($r.Ok -and (-not $r.Wild) -and (-not $r.Null) -and (Test-InList $r.Path $prot.Homes)) { $cfgHits++ }
+                    Add-SelfKind $r $sx $selfK
                     if ($r.Ok -and (-not $r.Null)) {
                         $dirOf = $r.Path
                         if (-not $r.Wild) { $dirOf = [System.IO.Path]::GetDirectoryName($r.Path) }
@@ -3263,6 +4121,7 @@ function Invoke-ModuleHX {
                         if ($x.StartsWith('-', [StringComparison]::Ordinal)) { continue }
                         $r = Resolve-PcgPath $c.Dir $x $c.Flavor
                         if (-not $r.Ok) { $unsure = $true } elseif (Test-ProtectedTarget $r $prot) { $cfgHits++ }
+                        Add-SelfKind $r $sx $selfK
                     }
                 }
                 continue
@@ -3271,11 +4130,18 @@ function Invoke-ModuleHX {
                 $plain = @($c.Args | Where-Object { -not $_.StartsWith('-', [StringComparison]::Ordinal) })
                 for ($k = 0; ($k + 1) -lt $plain.Count; $k++) {
                     if ((@('plugin', 'plugins') -contains $plain[$k].ToLowerInvariant()) -and (@('disable', 'uninstall', 'remove', 'rm') -contains $plain[$k + 1].ToLowerInvariant())) { $pluginHit = $true }
+                    # HX-04 (4): claude plugin marketplace remove|rm
+                    if ((($k + 2) -lt $plain.Count) -and (@('plugin', 'plugins') -contains $plain[$k].ToLowerInvariant()) -and ($plain[$k + 1] -ieq 'marketplace') -and
+                        (@('remove', 'rm') -contains $plain[$k + 2].ToLowerInvariant())) { Add-Unique $selfK 'marketplace' }
                 }
                 continue
             }
+            # HX-04 (3), (5), (6): permanent environment variables, execution policy, permissions and attributes.
+            if (Test-SelfSpecialCall $c $sx $prot $selfK) { continue }
             if ($script:ReadBases -contains $b) { continue }
-            if (($script:ShellBases -contains $b) -and (@($c.Args | Where-Object { $_ -match '^(-[a-z]*c[a-z]*|/c|/k|-command)$' }).Count -gt 0)) { continue }
+            if (($script:ShellBases -contains $b) -and (@($c.Args | Where-Object { $_ -match '^(-[a-z]*c[a-z]*|/c|/k|//c|//k|-command)$' }).Count -gt 0)) { continue }
+            # eval / iex: their text was walked as commands already.
+            if (@('eval', 'iex', 'invoke-expression') -contains $b) { continue }
             # $x = ... assignments and [IO.File]::Read*/Exists are neutral; anything else is a call we cannot follow.
             if ([string]$c.Verb -match '^\$[A-Za-z_][A-Za-z0-9_:]*=?$') { continue }
             if ($b -match '^\[\s*(system\.)?io\.(file|path|directory)\s*\]\s*::\s*(read|exists|get|combine)') { continue }
@@ -3284,6 +4150,7 @@ function Invoke-ModuleHX {
         foreach ($rd in $p.Redirs) {
             $r = Resolve-PcgPath $rd.Dir ([string]$rd.Target) $rd.Flavor
             if (-not $r.Ok) { $unsure = $true } elseif (Test-ProtectedTarget $r $prot) { $cfgHits++ }
+            Add-SelfKind $r $sx $selfK
         }
         if ($cmd.IndexOf('::', [StringComparison]::Ordinal) -ge 0) {
             $cwd = $null
@@ -3297,6 +4164,7 @@ function Invoke-ModuleHX {
                     if ($ix -lt $d.Args.Count) {
                         $r = Resolve-PcgPath $cwd $d.Args[$ix] 'ps'
                         if (-not $r.Ok) { $unsure = $true } elseif (Test-ProtectedTarget $r $prot) { $cfgHits++ }
+                        Add-SelfKind $r $sx $selfK
                     }
                 }
             }
@@ -3308,15 +4176,20 @@ function Invoke-ModuleHX {
     if (($cfgHits -eq 0) -and ($unsure -or $p.Overflow) -and (Test-MentionsProtected $cmd $prot)) { $cfgHits++ }
     if ([regex]::IsMatch($cmd, '(?i)/plugins?\s+(disable|uninstall|remove)\b')) { $pluginHit = $true }
     if ($p.Overflow -and [regex]::IsMatch($cmd, '(?i)\bclaude(\.cmd|\.exe)?\s+plugins?\s+(disable|uninstall|remove|rm)\b')) { $pluginHit = $true }
+    Add-SelfTextKinds $cmd $sx ($unsure -or $p.Overflow) ($p.Redirs.Count -gt 0) $selfK
 
-    if (($cfgHits -eq 0) -and (-not $pluginHit)) { return $null }
+    if (($cfgHits -eq 0) -and (-not $pluginHit) -and ($selfK.Count -eq 0)) { return $null }
     $res = New-ModuleResult 'HX'
     $res.Severity = 'ask'
     $res.Kind = 'finding'
     if ($cfgHits -gt 0) { [void]$res.Lines.Add((Get-Msg 'hx_config_ask')) }
     if ($pluginHit) { [void]$res.Lines.Add((Get-Msg 'hx_plugin_ask')) }
-    [void]$res.RuleIds.Add('HX-03')
-    $res.Count = $cfgHits
+    foreach ($k in @('plugin', 'settings', 'env', 'marketplace', 'execpolicy', 'acl')) {
+        if ($selfK.Contains($k)) { [void]$res.Lines.Add((Get-Msg $script:SelfMsgKeys[$k])) }
+    }
+    if (($cfgHits -gt 0) -or $pluginHit) { [void]$res.RuleIds.Add('HX-03') }
+    if ($selfK.Count -gt 0) { [void]$res.RuleIds.Add('HX-04') }
+    $res.Count = $cfgHits + $selfK.Count
     if ($pluginHit) { $res.Count++ }
     return $res
 }
@@ -3488,16 +4361,24 @@ function Invoke-Fatal {
         if ([regex]::IsMatch($t, '(?i)\bgit(\.exe)?\b') -and [regex]::IsMatch($t, '(?i)\b(add|commit|push)\b')) {
             $cands += @{ Hook = 'H1'; Key = 'commit_guard'; Msg = 'fatal_deny' }
         }
-        if ([regex]::IsMatch($t, '(?i)(^|[\s;&|({"''])(rm|del|erase|rd|rmdir|remove-item|ri|unlink)(\.exe)?($|[\s;&|)}"''])|\bgit(\.exe)?\b[^\n]*\bclean\b|::\s*delete\s*\(|\.\s*delete\s*\(|\s-delete\b')) {
+        if ([regex]::IsMatch($t, '(?i)(^|[\s;&|({"''])(rm|del|erase|rd|rmdir|remove-item|ri|unlink)(\.exe)?($|[\s;&|)}"''])|\bgit(\.exe)?\b[^\n]*\bclean\b|::\s*delete\s*\(|\.\s*delete\s*\(|\s-delete\b') -or
+            # H3-04: delete-like forms (move to temp / null, emptying, shred, sdelete, cipher /w, robocopy /MIR)
+            [regex]::IsMatch($t, '(?i)\b(clear-content|clc|truncate|shred|sdelete(64)?)\b|\bcipher(\.exe)?\s[^\n]*/w|\brobocopy\b[^\n]*/(mir|purge)\b|\b(mv|move|move-item|mi)\b[^\n;&|]*(temp|tmp|/dev/null|\bnul\b|\$null)|(^|[;&|(\n])\s*(:|true)?\s*>[^>&]|\b(set-content|sc|out-file)\b[^\n;&|]*(''''|""|\$null)')) {
             $cands += @{ Hook = 'H3'; Key = 'delete_guard'; Msg = 'fatal_deny_delete' }
         }
         if ([regex]::IsMatch($t, '(?i)\b(start-process|saps|start|invoke-item|ii|msiexec|rundll32|mshta|wscript|cscript|explorer|unblock-file|python[0-9.]*|node)\b|(^|[\s;&|(])py(\.exe)?\s|\s-f(ile)?\s|zone\.identifier|\.(exe|msi|bat|cmd|vbs|vbe|js|jse|wsf|hta|lnk|scr|ps1|com|pif|cpl)\b') -or
-            [regex]::IsMatch($t, '(?i)\b(npm|pnpm)(\.cmd|\.exe)?\b[^\n;&|]*\b(install|i|add|ci|exec|x|dlx)\b|\b(npx|yarn)(\.cmd|\.exe)?\b|\bpip[0-9.]*(\.exe)?\b[^\n;&|]*\binstall\b|\bcomposer(\.phar|\.bat)?\b[^\n;&|]*\b(require|install|update|create-project)\b')) {
+            [regex]::IsMatch($t, '(?i)\b(npm|pnpm)(\.cmd|\.exe)?\b[^\n;&|]*\b(install|i|add|ci|exec|x|dlx|init|create|innit)\b|\b(npx|yarn)(\.cmd|\.exe)?\b|\bpip[0-9.]*(\.exe)?\b[^\n;&|]*\b(install|download|wheel)\b|\bcomposer(\.phar|\.bat)?\b[^\n;&|]*\b(require|install|update|create-project)\b') -or
+            # H4-06 / H4-08 / H-SH-02: more launch verbs, download-and-run, wrappers
+            [regex]::IsMatch($t, '(?i)\b(source|regsvr32|wmic|schtasks|corepack|busybox|eval|iex|invoke-expression|invoke-cimmethod|invoke-wmimethod)\b|\bjavaw?\b[^\n]*\s-jar\b|\b(curl|wget2?|iwr|irm)\b[^\n]*\|\s*(sudo\s+)?(sh|bash|zsh|dash|ksh|python[0-9.]*|py|node|pwsh|powershell|cmd|i(?:ex|nvoke-expression))\b|<\(\s*(curl|wget)|(^|[;&|(\n])\s*\.\s+\S|process\s*\]\s*::\s*start|\b(sh|bash|zsh|dash|ksh)\s*<[^<(]')) {
             $cands += @{ Hook = 'H4'; Key = 'exec_guard'; Msg = 'fatal_deny_exec' }
         }
         if (([regex]::IsMatch($t, '(?i)(\.pcguard|pcguard_home)[^\s''"]*(config|state)\.json') -and
                 [regex]::IsMatch($t, '(?i)>|set-content|add-content|out-file|clear-content|new-item|copy|\bcp\b|move|\bmv\b|\bren|remove-item|\brm\b|\bdel\b|\bsed\b|\btee\b|write|::\s*delete')) -or
-            [regex]::IsMatch($t, '(?i)/plugins?\s+(disable|uninstall|remove)\b|\bclaude(\.exe|\.cmd)?\s+plugins?\s+(disable|uninstall|remove|rm)\b')) {
+            [regex]::IsMatch($t, '(?i)/plugins?\s+(disable|uninstall|remove)\b|\bclaude(\.exe|\.cmd)?\s+plugins?\s+(disable|uninstall|remove|rm)\b') -or
+            # HX-04: settings / plugin files written, lasting environment change, marketplace removal, policy, ACLs
+            ([regex]::IsMatch($t, '(?i)\.claude[\\/]+(settings(\.local)?\.json|plugins[\\/])|[\\/]hooks[\\/]+(guard\.ps1|hooks\.json)') -and
+                [regex]::IsMatch($t, '(?i)>|set-content|add-content|out-file|clear-content|new-item|copy|\bcp\b|move|\bmv\b|\bren|remove-item|\brm\b|\bdel\b|\bsed\b|\btee\b|write|::\s*delete|python|node|perl|ruby')) -or
+            [regex]::IsMatch($t, '(?i)\bsetx\b[^\n]*(pcguard_home|claude_plugin_root)|setenvironmentvariable\s*\(\s*\S*(pcguard_home|claude_plugin_root)|\breg(\.exe)?\s+(add|delete|copy|restore|load)\b[^\n]*environment|plugins?\s+marketplace\s+(remove|rm)\b|\bset-executionpolicy\b|\b(icacls|cacls|attrib|takeown)\b[^\n]*(pcguard|\.claude)|(pcguard_home|claude_plugin_root)[^\n]*(\.bashrc|\.bash_profile|\.profile|\.zshrc|\$profile|profile\.ps1)|(\.bashrc|\.bash_profile|\.profile|\.zshrc|\$profile|profile\.ps1)[^\n]*(pcguard_home|claude_plugin_root)')) {
             $cands += @{ Hook = 'HX'; Key = 'selfprotect_guard'; Msg = 'fatal_ask_self' }
         }
         $any = ($cands.Count -gt 0)
