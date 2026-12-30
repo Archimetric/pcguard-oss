@@ -22,5 +22,6 @@ $PcgEventKinds = @(
     'feedback',
     'mode_change',
     'check_repo',
-    'check_package'
+    'check_package',
+    'redact'
 )

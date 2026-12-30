@@ -112,6 +112,7 @@ if ($env:PCGUARD_TEST_EICAR_DISK -ceq '1') {
     Invoke-Case 'on disk (opt-in): F-TEST-01 or the antivirus removed/blocked the file' {
         $dir = Join-Path $env:TEMP ('pcguard-eicar-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $global:PcgTestFolders.Add($dir)
         $p = Join-Path $dir 'av-test.txt'
         try { [System.IO.File]::WriteAllBytes($p, $Ascii.GetBytes((Get-TestString))) } catch { Write-Host 'NOTE the antivirus blocked writing the test file (counted as pass)'; return }
         Start-Sleep -Milliseconds 500

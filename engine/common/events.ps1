@@ -37,7 +37,7 @@ function Get-PcgEventRuleId {
     # Internal: Value when it has the shape of an engine rule id (a letter F, L
     # or R, a dash, 2-5 capital letters, a dash and two digits), else $null.
     param($Value)
-    return (Get-PcgEventPattern -Value $Value -Pattern '^[FLR]-[A-Z]{2,5}-[0-9]{2}\z')
+    return (Get-PcgEventPattern -Value $Value -Pattern '^[FLRP]-[A-Z]{2,5}-[0-9]{2}\z')
 }
 
 function Get-PcgEventSeverityRank {

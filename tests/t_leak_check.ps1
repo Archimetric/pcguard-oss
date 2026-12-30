@@ -30,7 +30,7 @@ if ($env:PCGUARD_TEST_TMP) {
 New-Item -ItemType Directory -Force -Path $script:Work | Out-Null
 $shown = $script:Work
 if ($shown.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) { $shown = '%TEMP%' + $shown.Substring($env:TEMP.TrimEnd('\').Length) }
-Write-Host ('INFO work dir ' + $shown + ' (left in place)')
+Write-Host ('INFO work dir ' + $shown)
 $script:NoHooks = Join-Path $script:Work 'nohooks'
 New-Item -ItemType Directory -Force -Path $script:NoHooks | Out-Null
 
@@ -82,6 +82,8 @@ function Invoke-Proc([string]$exe, [string[]]$argv, [string]$cwd) {
 function Invoke-Checker([string[]]$argv) {
     $all = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $script:Checker) + $argv
     $r = Invoke-Proc $script:PsExe $all $null
+    # The checker leaves its control workspace behind and says how it is called; Complete-Tests removes these.
+    foreach ($m in [regex]::Matches([string]$r.Err, 'control workspace %TEMP%\\(pcguard-leak-[0-9a-f-]+)')) { $global:PcgTestFolders.Add((Join-Path $env:TEMP $m.Groups[1].Value)) }
     $r.Json = $null
     try { $r.Json = $r.Out | ConvertFrom-Json } catch { $r.Json = $null }
     return $r

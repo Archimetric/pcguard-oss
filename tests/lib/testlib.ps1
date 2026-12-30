@@ -101,9 +101,59 @@ function Assert-Equal {
     }
 }
 
+function Remove-TestTree {
+    # Deletes a folder tree. A reparse point (junction, symbolic link) is deleted as a link; its target is not touched.
+    param([System.IO.DirectoryInfo]$Dir)
+    foreach ($item in $Dir.GetFileSystemInfos()) {
+        $isDir = (($item.Attributes -band [System.IO.FileAttributes]::Directory) -ne 0)
+        if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+            if ($isDir) { [System.IO.Directory]::Delete($item.FullName, $false) } else { [System.IO.File]::Delete($item.FullName) }
+        } elseif ($isDir) {
+            Remove-TestTree $item
+        } else {
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) { $item.Attributes = [System.IO.FileAttributes]::Normal }
+            $item.Delete()
+        }
+    }
+    if (($Dir.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) { $Dir.Attributes = [System.IO.FileAttributes]::Directory }
+    $Dir.Delete()
+}
+
+function Remove-TestFolder {
+    # Removes a folder this test made, under the same conditions as run.ps1: a name with a run id of its own, directly
+    # under %TEMP%, no link. Returns '' when it is gone, otherwise the reason why it stays.
+    param([string]$Path)
+    $full = [System.IO.Path]::GetFullPath($Path)
+    if ([System.IO.Path]::GetFileName($full) -cnotmatch '^pcguard-(test|selfcheck|eicar|leak)-([0-9]{8}-?[0-9]{6}-[0-9a-f]{6}|[0-9a-f]{8})$') { return 'unexpected folder name' }
+    if ([System.IO.Path]::GetDirectoryName($full) -ine [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')) { return 'not directly under TEMP' }
+    for ($try = 0; $try -lt 10; $try++) {
+        $dir = New-Object System.IO.DirectoryInfo($full)
+        if (-not $dir.Exists) { return '' }
+        if (($dir.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { return 'it is a link' }
+        try { Remove-TestTree $dir; return '' } catch { [System.Threading.Thread]::Sleep(300) }
+    }
+    return 'some files could not be removed'
+}
+
+# Folders under %TEMP% that a test has made besides its work folder; Complete-Tests removes them.
+$global:PcgTestFolders = New-Object 'System.Collections.Generic.List[string]'
+
 function Complete-Tests {
     $p = $global:PcgTestPass
     $f = $global:PcgTestFail
+    # Under run.ps1 the work folder belongs to the runner. A test that was started by itself has made its own; its path
+    # is in one of these variables.
+    $folders = @($global:PcgTestFolders)
+    if ([string]::IsNullOrEmpty($env:PCGUARD_TEST_TMP)) {
+        foreach ($name in @('TmpBase', 'Work', 'SelfRoot', 'tmp')) {
+            $v = Get-Variable -Name $name -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+            if (($v -is [string]) -and ($v -match '\\pcguard-(test|selfcheck)-[^\\]+$')) { $folders += $v }
+        }
+    }
+    foreach ($folder in $folders) {
+        $why = Remove-TestFolder $folder
+        if ($why.Length -gt 0) { Write-Host ('KEPT ' + [System.IO.Path]::GetFileName($folder) + ' (' + $why + ')') }
+    }
     Write-Host ('RESULT pass=' + $p + ' fail=' + $f)
     if ($f -eq 0) { exit 0 } else { exit 1 }
 }

@@ -37,7 +37,7 @@ $PcgEnvInfo = Initialize-PcgEnvironment
 $StatMaxDays = 36500
 $StatMaxLineChars = 8192
 $StatTsPattern = '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\z'
-$StatRulePattern = '^[FLR]-[A-Z]{2,5}-[0-9]{2}\z'
+$StatRulePattern = '^[FLRP]-[A-Z]{2,5}-[0-9]{2}\z'
 $StatFeedbackTypes = @('false_positive', 'false_negative', 'helpful')
 
 function Exit-StatUsage {

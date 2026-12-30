@@ -11,7 +11,11 @@
 #   PCGUARD_TEST_LANG = ko  (output language for the Korean text the tests expect; the public edition's
 #                       pcguard.defaults.json would otherwise make it en. t_l10n.ps1 removes it itself.)
 #   PCGUARD_TEST_TMP  = %TEMP%\pcguard-test-<runid>  (scratch root for generated samples)
-# Nothing here is ever deleted; temp folders are left for the operator.
+#
+# At the end (passed, failed or interrupted with Ctrl+C) the runner removes %TEMP%\pcguard-test-<runid> and
+# nothing else: only the folder with exactly this run id, directly under %TEMP%, that is not a link. Junctions
+# inside are removed as links and never followed. -KeepTemp leaves the folder for a look. A killed runner
+# (closed window, taskkill) cannot clean up. What stays is named on a "KEPT ..." line; it does not change the result.
 #
 # Exit code: 0 only when fail=0, file_errors=0 and at least one file ran.
 
@@ -19,7 +23,8 @@
 param(
     [string]$TestDir = '',
     [string]$Filter = 't_*.ps1',
-    [int]$TimeoutSec = 600
+    [int]$TimeoutSec = 600,
+    [switch]$KeepTemp
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,7 +48,8 @@ if (-not (Test-Path -LiteralPath $psExe -PathType Leaf)) {
 }
 
 $runId = (Get-Date).ToString('yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 6)
-$runRoot = Join-Path $env:TEMP ('pcguard-test-' + $runId)
+$tempRoot = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd('\')
+$runRoot = Join-Path $tempRoot ('pcguard-test-' + $runId)
 $homeRoot = Join-Path $runRoot 'home'
 New-Item -ItemType Directory -Force -Path $homeRoot | Out-Null
 
@@ -68,97 +74,145 @@ function Get-TaskText {
     return ''
 }
 
+function Remove-TreeNoFollow {
+    # Deletes a folder tree. A reparse point (junction, symbolic link) is deleted as a link; its target is not touched.
+    param([System.IO.DirectoryInfo]$Dir)
+    foreach ($item in $Dir.GetFileSystemInfos()) {
+        $isDir = (($item.Attributes -band [System.IO.FileAttributes]::Directory) -ne 0)
+        if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+            if ($isDir) { [System.IO.Directory]::Delete($item.FullName, $false) } else { [System.IO.File]::Delete($item.FullName) }
+        } elseif ($isDir) {
+            Remove-TreeNoFollow $item
+        } else {
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) { $item.Attributes = [System.IO.FileAttributes]::Normal }
+            $item.Delete()
+        }
+    }
+    if (($Dir.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) { $Dir.Attributes = [System.IO.FileAttributes]::Directory }
+    $Dir.Delete()
+}
+
+function Remove-RunFolder {
+    # Removes the folder of this run. Returns '' when it is gone, otherwise the reason why it stays.
+    param([string]$Path, [string]$TempRoot, [string]$RunId)
+    $full = [System.IO.Path]::GetFullPath($Path)
+    if ($RunId -notmatch '^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$') { return 'unexpected run id' }
+    if ([System.IO.Path]::GetFileName($full) -cne ('pcguard-test-' + $RunId)) { return 'unexpected folder name' }
+    if ([System.IO.Path]::GetDirectoryName($full) -ine $TempRoot) { return 'not directly under TEMP' }
+    # A process that was just ended may hold a file for a moment, so try a few times.
+    for ($try = 0; $try -lt 10; $try++) {
+        $dir = New-Object System.IO.DirectoryInfo($full)
+        if (-not $dir.Exists) { return '' }
+        if (($dir.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { return 'it is a link' }
+        try { Remove-TreeNoFollow $dir; return '' } catch { [System.Threading.Thread]::Sleep(300) }
+    }
+    return 'some files could not be removed'
+}
+
 $totalPass = 0
 $totalFail = 0
 $fileErrors = 0
 $index = 0
 
-foreach ($f in $files) {
-    $index++
-    $watch = [System.Diagnostics.Stopwatch]::StartNew()
-    # t_export.ps1 runs the whole test suite of the exported folder one group at a time
-    # (about 15 minutes measured), so it gets at least 2400 seconds.
-    $fileTimeout = $TimeoutSec
-    if (($f.Name -ieq 't_export.ps1') -and ($fileTimeout -lt 2400)) { $fileTimeout = 2400 }
-    $childHome = Join-Path $homeRoot ('{0:D2}-{1}' -f $index, [IO.Path]::GetFileNameWithoutExtension($f.Name))
-    New-Item -ItemType Directory -Force -Path $childHome | Out-Null
+$proc = $null
+try {
+    foreach ($f in $files) {
+        $index++
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
+        # t_export.ps1 runs the whole test suite of the exported folder one group at a time
+        # (about 15 minutes measured, more since the redact tests), so it gets at least 4800 seconds.
+        $fileTimeout = $TimeoutSec
+        if (($f.Name -ieq 't_export.ps1') -and ($fileTimeout -lt 4800)) { $fileTimeout = 4800 }
+        $childHome = Join-Path $homeRoot ('{0:D2}-{1}' -f $index, [IO.Path]::GetFileNameWithoutExtension($f.Name))
+        New-Item -ItemType Directory -Force -Path $childHome | Out-Null
 
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $psExe
-    $psi.Arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $f.FullName + '"'
-    $psi.UseShellExecute = $false
-    $psi.CreateNoWindow = $true
-    $psi.RedirectStandardInput = $true
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
-    $psi.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
-    $psi.EnvironmentVariables['PSModulePath'] = $machineModulePath
-    $psi.EnvironmentVariables['PCGUARD_HOME'] = $childHome
-    $psi.EnvironmentVariables['PCGUARD_TEST_LANG'] = 'ko'
-    $psi.EnvironmentVariables['PCGUARD_TEST_TMP'] = $runRoot
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = $psExe
+        $psi.Arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $f.FullName + '"'
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardInput = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
+        $psi.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
+        $psi.EnvironmentVariables['PSModulePath'] = $machineModulePath
+        $psi.EnvironmentVariables['PCGUARD_HOME'] = $childHome
+        $psi.EnvironmentVariables['PCGUARD_TEST_LANG'] = 'ko'
+        $psi.EnvironmentVariables['PCGUARD_TEST_TMP'] = $runRoot
 
-    $stdout = ''
-    $stderr = ''
-    $exitCode = -1
-    $timedOut = $false
-    $startError = $null
-    try {
-        $proc = [System.Diagnostics.Process]::Start($psi)
-        $proc.StandardInput.Close()
-        $outTask = $proc.StandardOutput.ReadToEndAsync()
-        $errTask = $proc.StandardError.ReadToEndAsync()
-        if (-not $proc.WaitForExit($fileTimeout * 1000)) {
-            $timedOut = $true
-            Stop-ProcessTree $proc
-            [void]$proc.WaitForExit(5000)
+        $stdout = ''
+        $stderr = ''
+        $exitCode = -1
+        $timedOut = $false
+        $startError = $null
+        $proc = $null
+        try {
+            $proc = [System.Diagnostics.Process]::Start($psi)
+            $proc.StandardInput.Close()
+            $outTask = $proc.StandardOutput.ReadToEndAsync()
+            $errTask = $proc.StandardError.ReadToEndAsync()
+            # Short waits: a single long one could not be interrupted with Ctrl+C.
+            $limit = [System.Diagnostics.Stopwatch]::StartNew()
+            while ((-not $proc.WaitForExit(200)) -and ($limit.Elapsed.TotalSeconds -lt $fileTimeout)) { }
+            if (-not $proc.HasExited) {
+                $timedOut = $true
+                Stop-ProcessTree $proc
+                [void]$proc.WaitForExit(5000)
+            }
+            $stdout = Get-TaskText $outTask 10000
+            $stderr = Get-TaskText $errTask 10000
+            if ($proc.HasExited) { $exitCode = $proc.ExitCode }
+        } catch {
+            $startError = $_.Exception.Message
         }
-        $stdout = Get-TaskText $outTask 10000
-        $stderr = Get-TaskText $errTask 10000
-        if ($proc.HasExited) { $exitCode = $proc.ExitCode }
-    } catch {
-        $startError = $_.Exception.Message
-    }
-    $watch.Stop()
-    $secs = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
+        $watch.Stop()
+        $secs = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
-    foreach ($line in ($stdout -split "`r?`n")) {
-        if ($line.Length -gt 0) { Write-Host ('    ' + $line) }
-    }
-    foreach ($line in ($stderr -split "`r?`n")) {
-        if ($line.Length -gt 0) { Write-Host ('    [stderr] ' + $line) }
-    }
+        foreach ($line in ($stdout -split "`r?`n")) {
+            if ($line.Length -gt 0) { Write-Host ('    ' + $line) }
+        }
+        foreach ($line in ($stderr -split "`r?`n")) {
+            if ($line.Length -gt 0) { Write-Host ('    [stderr] ' + $line) }
+        }
 
-    $matches2 = [regex]::Matches($stdout, '(?m)^RESULT pass=(\d+) fail=(\d+)\s*$')
-    $hasResult = ($matches2.Count -gt 0)
-    $fp = 0
-    $ff = 0
-    if ($hasResult) {
-        $last = $matches2[$matches2.Count - 1]
-        $fp = [int]$last.Groups[1].Value
-        $ff = [int]$last.Groups[2].Value
-    }
+        $matches2 = [regex]::Matches($stdout, '(?m)^RESULT pass=(\d+) fail=(\d+)\s*$')
+        $hasResult = ($matches2.Count -gt 0)
+        $fp = 0
+        $ff = 0
+        if ($hasResult) {
+            $last = $matches2[$matches2.Count - 1]
+            $fp = [int]$last.Groups[1].Value
+            $ff = [int]$last.Groups[2].Value
+        }
 
-    $problem = $null
-    if ($startError) { $problem = 'could not start child' }
-    elseif ($timedOut) { $problem = 'timeout after ' + $fileTimeout + 's' }
-    elseif (-not $hasResult) { $problem = 'no RESULT line (exit=' + $exitCode + ')' }
-    else {
-        $expectedExit = 0
-        if ($ff -gt 0) { $expectedExit = 1 }
-        if ($exitCode -ne $expectedExit) { $problem = 'exit code ' + $exitCode + ' does not match RESULT (expected ' + $expectedExit + ')' }
-    }
+        $problem = $null
+        if ($startError) { $problem = 'could not start child' }
+        elseif ($timedOut) { $problem = 'timeout after ' + $fileTimeout + 's' }
+        elseif (-not $hasResult) { $problem = 'no RESULT line (exit=' + $exitCode + ')' }
+        else {
+            $expectedExit = 0
+            if ($ff -gt 0) { $expectedExit = 1 }
+            if ($exitCode -ne $expectedExit) { $problem = 'exit code ' + $exitCode + ' does not match RESULT (expected ' + $expectedExit + ')' }
+        }
 
-    $totalPass += $fp
-    $totalFail += $ff
-    if ($problem) {
-        $fileErrors++
-        Write-Host ('FILE ' + $f.Name + ' FILE_ERROR ' + $problem + ' pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
-    } elseif ($ff -gt 0) {
-        Write-Host ('FILE ' + $f.Name + ' FAIL pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
-    } else {
-        Write-Host ('FILE ' + $f.Name + ' OK pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
+        $totalPass += $fp
+        $totalFail += $ff
+        if ($problem) {
+            $fileErrors++
+            Write-Host ('FILE ' + $f.Name + ' FILE_ERROR ' + $problem + ' pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
+        } elseif ($ff -gt 0) {
+            Write-Host ('FILE ' + $f.Name + ' FAIL pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
+        } else {
+            Write-Host ('FILE ' + $f.Name + ' OK pass=' + $fp + ' fail=' + $ff + ' (' + $secs + 's)')
+        }
     }
+} finally {
+    # Runs after Ctrl+C too. Only the test process this runner started itself is ended.
+    if (($null -ne $proc) -and (-not $proc.HasExited)) { Stop-ProcessTree $proc; [void]$proc.WaitForExit(5000) }
+    $kept = '-KeepTemp'
+    if (-not $KeepTemp) { $kept = Remove-RunFolder -Path $runRoot -TempRoot $tempRoot -RunId $runId }
+    if ($kept.Length -gt 0) { Write-Host ('KEPT pcguard-test-' + $runId + ' (' + $kept + ')') }
 }
 
 if ($files.Count -eq 0) {

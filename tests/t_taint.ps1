@@ -10,7 +10,8 @@
 #     H3 delete target path / H4 launch target path / H4 install package name / HX-04 settings path /
 #     HX-03 config path (home folder whose name carries the marker)
 #   engines: check-file target name and content (text file, zip with a marker entry name), check-link URL path
-#     and query (plain and with a finding), check-repo folder file names and content, check-package name
+#     and query (plain and with a finding), check-repo folder file names and content, check-package name,
+#     redact: file name, personal data in a csv, a docx and an xlsx, the name list, refused and damaged files
 #   skill scripts: quarantine move / restore / delete target names (path and box item id), setup check /
 #     init-config / selftest-mark and stats summary / share / feedback with environment values carrying the marker
 # Then (1) the marker must not appear - case-insensitive, also as base64 (3 byte offsets, UTF-8 and UTF-16LE)
@@ -200,7 +201,9 @@ $script:Exceptions = @(
     @{ Id = 'skill:quarantine-list:stdout:entries[].quarantine_path'; Why = 'quarantine list shows the ledger rows (12.4 field, student PC only)' },
     @{ Id = 'engine:check-repo:stdout:findings[].evidence'; Why = 'finding evidence quotes the auto-run script line - part of the result the student sees' },
     @{ Id = 'engine:check-repo:stdout:auto_run[].summary'; Why = '12.8 auto_run summary - part of the result the student sees' },
-    @{ Id = 'engine:check-repo:stdout:auto_run[].file'; Why = '12.8 auto_run file - the same data as findings[].location' }
+    @{ Id = 'engine:check-repo:stdout:auto_run[].file'; Why = '12.8 auto_run file - the same data as findings[].location' },
+    @{ Id = 'engine:redact:stdout:output_name'; Why = '5.7 PW-10 output_name - the copy is named after the original; the user needs it to find the copy' },
+    @{ Id = 'engine:redact:stdout:output_path'; Why = '5.7 PW-10 output_path - where the copy is' }
 )
 
 # Known leaks (strict expected failures). Filled from observation; each one is reported, never fixed here.
@@ -603,6 +606,149 @@ Invoke-Case 'T-TAINT check-package name (offline): verdict safe, check_package r
     Assert-Equal $false ([bool]$o.online_lookup.enabled) 'check-package: online lookup off'
     Assert-Equal 0 ([int]$o.online_lookup.sent_count) 'check-package: nothing sent'
     Assert-NoTaint (Get-EngineHits $r 'check-package') 'check-package'
+}
+
+# ---------------------------------------------------------------- redact (03-features 5.7)
+# The marker is planted where personal data stands: name and address fields, an e-mail address, the user's name list.
+# It must be gone from the copy as well; the words around it must still be there.
+
+function Get-CopyHits {
+    # Hit ids inside a redacted copy: the text, or every part of a docx / xlsx after inflating it in memory.
+    param([string]$Path, [string]$What)
+    if ($Path -notmatch '\.(docx|xlsx)$') { return @(Get-TextHits ('copy:' + $What) (Read-Utf8Text $Path)) }
+    Add-Type -AssemblyName 'System.IO.Compression'
+    $hits = @()
+    $zip = New-Object System.IO.Compression.ZipArchive((New-Object System.IO.MemoryStream(, [System.IO.File]::ReadAllBytes($Path))))
+    foreach ($e in $zip.Entries) {
+        $m = New-Object System.IO.MemoryStream
+        $in = $e.Open(); $in.CopyTo($m); $in.Dispose()
+        $hits += @(Get-TextHits ('copy:' + $What + ':' + (Get-SafeSegment $e.FullName)) $script:Utf8NoBom.GetString($m.ToArray()))
+        $script:CopyText += $script:Utf8NoBom.GetString($m.ToArray())
+    }
+    $zip.Dispose()
+    return $hits
+}
+
+function Assert-Redacted {
+    # One successful run: exit 0, verified, one redact event with the same total, marker nowhere, the plain word kept.
+    param([string]$Path, [string]$What, [int]$AtLeast)
+    $before = (Get-EngRows).Count
+    $r = Invoke-Engine 'redact' @('-Path', $Path, '-NamesFile', $script:NameList, '-Json')
+    Assert-Equal 0 $r.Code ($What + ': exit code')
+    $o = ConvertFrom-OneJson $r.Stdout $What
+    [void]$script:Kinds.Add('redact')
+    $rows = Get-EngRows
+    Assert-Equal ($before + 1) $rows.Count ($What + ': one event row')
+    $last = $rows[$rows.Count - 1]
+    Assert-Equal 'redact' ([string]$last.kind) ($What + ': event kind')
+    Assert-Equal ([int]$o.total) ([int]$last.count) ($What + ': event count = total')
+    Assert-Equal ([System.IO.Path]::GetExtension($Path)) ([string]$last.target_ext) ($What + ': event target_ext')
+    Assert-True ([int]$o.total -ge $AtLeast) ($What + ': the planted values were found')
+    Assert-Equal $true ([bool]$o.verified) ($What + ': verified')
+    Assert-NoTaint (Get-EngineHits $r 'redact') $What
+    $script:CopyText = ''
+    Assert-NoTaint (Get-CopyHits ([string]$o.output_path) $What) ($What + ' copy')
+    if ($script:CopyText.Length -eq 0) { $script:CopyText = Read-Utf8Text ([string]$o.output_path) }
+    Assert-True ($script:CopyText.Contains('plainword')) ($What + ': the rest of the document is still there')
+}
+
+$script:NameList = Join-Path $script:Samples ($M + '-names.txt')
+$script:RedactMail = $M + [char]64 + 'example.com'
+
+Invoke-Case 'T-TAINT redact csv (marker in file name, name and address columns, e-mail, name list): copy verified, redact row, marker only in output_name / output_path' {
+    Write-TestFile $script:NameList ($M + "`r`n")
+    $p = Join-Path $script:Samples ($M + '-list.csv')
+    Write-TestFile $p ("name,address,e-mail,note`r`nAlex " + $M + ',"1 ' + $M + ' Street",' + $script:RedactMail + ",plainword`r`nx,y,z,seen by " + $Ml + "`r`n")
+    Assert-Redacted $p 'redact csv' 4
+}
+
+Invoke-Case 'T-TAINT redact docx (marker split over runs, in deleted text, a comment author, a property, a link): marker nowhere in any part' {
+    $wns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    $half = $M.Substring(0, 9)
+    $rest = $M.Substring(9)
+    $body = '<w:p><w:r><w:t>plainword ' + $half + '</w:t></w:r><w:r><w:t>' + $rest + '</w:t></w:r></w:p><w:p><w:r><w:t>Name: ' + $M + ' Sample</w:t></w:r></w:p><w:p><w:del w:id="1" w:author="' + $M + '"><w:r><w:delText>' + $script:RedactMail + '</w:delText></w:r></w:del></w:p>'
+    $ct = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'
+    $rel = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{0}" Target="{1}"{2}/></Relationships>'
+    $parts = @(
+        @{ Name = '[Content_Types].xml'; Data = $script:Utf8NoBom.GetBytes($ct) },
+        @{ Name = '_rels/.rels'; Data = $script:Utf8NoBom.GetBytes(($rel -f 'officeDocument', 'word/document.xml', '')) },
+        @{ Name = 'word/document.xml'; Data = $script:Utf8NoBom.GetBytes('<w:document ' + $wns + '><w:body>' + $body + '</w:body></w:document>') },
+        @{ Name = 'word/_rels/document.xml.rels'; Data = $script:Utf8NoBom.GetBytes(($rel -f 'hyperlink', ('mailto:' + $script:RedactMail), ' TargetMode="External"')) },
+        @{ Name = 'docProps/core.xml'; Data = $script:Utf8NoBom.GetBytes('<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>' + $M + '</dc:creator></cp:coreProperties>') })
+    $script:TaintDocx = Join-Path $script:Samples ($M + '-doc.docx')
+    [void](Write-PcgTestBytes -Path $script:TaintDocx -Bytes (New-PcgTestZipBytes -Entries $parts))
+    Assert-Redacted $script:TaintDocx 'redact docx' 4
+}
+
+Invoke-Case 'T-TAINT redact xlsx (marker in a name column, a formula result, a sheet name, a comment): marker nowhere in any part' {
+    $sns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+    $od = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'
+    $ct = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + $od + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + $od + 'worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="' + $od + 'sharedStrings+xml"/><Override PartName="/xl/comments1.xml" ContentType="' + $od + 'comments+xml"/></Types>'
+    $r1 = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+    $parts = @(
+        @{ Name = '[Content_Types].xml'; Data = $script:Utf8NoBom.GetBytes($ct) },
+        @{ Name = '_rels/.rels'; Data = $script:Utf8NoBom.GetBytes($r1 + 'officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+        @{ Name = 'xl/workbook.xml'; Data = $script:Utf8NoBom.GetBytes('<workbook ' + $sns + '><sheets><sheet name="' + $M + '" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+        @{ Name = 'xl/_rels/workbook.xml.rels'; Data = $script:Utf8NoBom.GetBytes($r1 + 'worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+        @{ Name = 'xl/sharedStrings.xml'; Data = $script:Utf8NoBom.GetBytes('<sst ' + $sns + '><si><t>name</t></si><si><t>' + $M + '</t></si><si><t>plainword</t></si><si><t>note</t></si></sst>') },
+        @{ Name = 'xl/comments1.xml'; Data = $script:Utf8NoBom.GetBytes('<comments ' + $sns + '><authors><author>' + $M + '</author></authors><commentList><comment ref="A1" authorId="0"><text><t>' + $M + '</t></text></comment></commentList></comments>') },
+        @{ Name = 'xl/worksheets/sheet1.xml'; Data = $script:Utf8NoBom.GetBytes('<worksheet ' + $sns + '><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>3</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2" t="str"><f>A2&amp;" ' + $M + '"</f><v>' + $M + ' ' + $M + '</v></c></row><row r="3"><c r="B3" t="s"><v>2</v></c></row></sheetData></worksheet>') })
+    $p = Join-Path $script:Samples ($M + '-book.xlsx')
+    [void](Write-PcgTestBytes -Path $p -Bytes (New-PcgTestZipBytes -Entries $parts))
+    Assert-Redacted $p 'redact xlsx' 3
+}
+
+Invoke-Case 'T-TAINT redact places to check (marker beside a name with a title, in an unknown label, in the name of a sheet): places and kinds only, no value' {
+    # Without the name list: the marker stays in the copy, and what is reported about it is where it is.
+    $name = [regex]::Unescape('\uB9C8\uD604\uC218')
+    $boss = [regex]::Unescape('\uACFC\uC7A5')
+    $label = [regex]::Unescape('\uC774\uB984\uD45C\uAE30')
+    $p = Join-Path $script:Samples ($M + '-spots.txt')
+    Write-TestFile $p ($M + ' ' + $name + ' ' + $boss + "`r`n" + $label + ': ' + $name + "`r`n" + $M + " 110234567890`r`n")
+    $sns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+    $od = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'
+    $r1 = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+    $parts = @(
+        @{ Name = '[Content_Types].xml'; Data = $script:Utf8NoBom.GetBytes('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + $od + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + $od + 'worksheet+xml"/></Types>') },
+        @{ Name = '_rels/.rels'; Data = $script:Utf8NoBom.GetBytes($r1 + 'officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+        @{ Name = 'xl/workbook.xml'; Data = $script:Utf8NoBom.GetBytes('<workbook ' + $sns + '><sheets><sheet name="' + $M + '" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+        @{ Name = 'xl/_rels/workbook.xml.rels'; Data = $script:Utf8NoBom.GetBytes($r1 + 'worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+        @{ Name = 'xl/worksheets/sheet1.xml'; Data = $script:Utf8NoBom.GetBytes('<worksheet ' + $sns + '><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>' + $M + ' ' + $name + ' ' + $boss + '</t></is></c></row></sheetData></worksheet>') })
+    $q = Join-Path $script:Samples ($M + '-spots.xlsx')
+    [void](Write-PcgTestBytes -Path $q -Bytes (New-PcgTestZipBytes -Entries $parts))
+    foreach ($c in @(@($p, 3), @($q, 1))) {
+        $r = Invoke-Engine 'redact' @('-Path', $c[0], '-Json')
+        Assert-Equal 0 $r.Code 'exit code'
+        $o = ConvertFrom-OneJson $r.Stdout 'redact places'
+        [void]$script:Kinds.Add('redact')
+        Assert-Equal $c[1] ([int]$o.review_total) 'places'
+        Assert-Equal $c[1] @($o.review_spots).Count 'entries'
+        foreach ($s in $o.review_spots) {
+            Assert-Equal 'where,kind,count' (@($s.PSObject.Properties | ForEach-Object { $_.Name }) -join ',') 'fields of an entry'
+            Assert-True (@('NAME', 'ADDR', 'PHONE', 'ACCT', 'EMAIL', 'NUMBER') -ccontains [string]$s.kind) 'kind'
+        }
+        # output_name and output_path carry the name of the file; nothing else may.
+        Assert-NoTaint (Get-EngineHits $r 'redact') 'redact places'
+        foreach ($v in @($name, $label, '110234567890')) { Assert-True (($r.Stdout + $r.Stderr).IndexOf($v) -lt 0) 'a value or a label is in the output' }
+    }
+}
+
+Invoke-Case 'T-TAINT redact refusals (marker in a damaged docx, an unsupported file, a bad name list, a missing path): exit 1, stderr one line without the marker, no event row' {
+    $before = (Get-EngRows).Count
+    $bad = Join-Path $script:Samples ($M + '-bad.docx')
+    [void](Write-PcgTestBytes -Path $bad -Bytes (New-PcgTestZipBytes -Entries @(@{ Name = '[Content_Types].xml'; Data = $script:Utf8NoBom.GetBytes('<' + $M + '>') }, @{ Name = '_rels/.rels'; Data = $script:Utf8NoBom.GetBytes('<' + $M + '>') })))
+    $odd = Join-Path $script:Samples ($M + '-odd.hwp')
+    Write-TestFile $odd $M
+    $list = Join-Path $script:Samples ($M + '-badnames.txt')
+    [System.IO.File]::WriteAllBytes($list, [byte[]]($script:Utf8NoBom.GetBytes($M) + @(0xFF, 0xFE, 0xFF)))
+    foreach ($a in @(@('-Path', $bad), @('-Path', $odd), @('-Path', $script:TaintDocx, '-NamesFile', $list), @('-Path', (Join-Path $script:Samples ($M + '-none.txt'))), @('-Path', $bad, $M))) {
+        $r = Invoke-Engine 'redact' $a
+        Assert-Equal 1 $r.Code 'refusal: exit code'
+        Assert-Equal 0 $r.Stdout.Length 'refusal: stdout is empty'
+        Assert-Equal 1 @($r.Stderr.Trim() -split "`n").Count 'refusal: one line on stderr'
+        Assert-NoTaint (Get-EngineHits $r 'redact') 'redact refusal'
+    }
+    Assert-Equal $before (Get-EngRows).Count 'refusal: no event row'
 }
 
 # ---------------------------------------------------------------- quarantine

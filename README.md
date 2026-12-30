@@ -34,7 +34,7 @@ Results use four verdicts:
 Type these in the Claude Code input box:
 
 ```
-/plugin marketplace add Archimetric/pcguard-oss#v1.3.0
+/plugin marketplace add Archimetric/pcguard-oss#v1.4.0
 /plugin install pcguard-oss@pcguard-oss
 /pcguard-oss:setup
 ```
@@ -61,6 +61,7 @@ Keeping automatic updates off and installing a pinned version tag (as above) is 
 | `/pcguard-oss:check-repo` | Checks a downloaded repository folder before you install or run anything: auto-run spots, risky code patterns, hidden executables, suspicious package names, addresses outside the official registries. |
 | `/pcguard-oss:check-package` | Checks an npm, PyPI or Composer package name (and version) against built-in lists: known malicious packages, look-alike names, mixed-alphabet names. It never downloads the package. |
 | `/pcguard-oss:quarantine` | **Moves** a suspicious file into a quarantine folder (adds `.quarantined`, keeps a ledger) and can restore it. The one exception: a file that is judged **dangerous** right then is offered for deletion instead, and it is deleted only after you say yes. |
+| `/pcguard-oss:redact` | Leaves your document as it is and makes a **redacted copy** in which personal data is replaced by markers such as `[RRN]`. Read "Redacting personal data" below first. |
 | `/pcguard-oss:setup` | Checks your environment, creates the settings file with your approval and self-tests the hook. Run it once after installing. |
 | `/pcguard-oss:explain` | Explains a rule ID from a result (for example `F-EXT-01`, `L-USR-01`): meaning, kind of situation, sources and how to check it safely yourself. |
 | `/pcguard-oss:stats` | Summarises your own usage as numbers and records "false alarm", "missed" or "helpful" feedback. |
@@ -76,6 +77,7 @@ Keeping automatic updates off and installing a pinned version tag (as above) is 
 | Package-name check | `check-package` | Native | 2026-12-03 |
 | Online advisory lookup (off by default) | `check-repo`, `check-package`, config `online_lookup` | Adapter | 2026-12-03 |
 | Quarantine and restore | `quarantine` | Native | 2026-12-03 |
+| Redacted copy of a document | `redact` | Native | 2026-12-30 |
 | Environment check, settings file, hook self-test | `setup` | Native | 2026-12-04 |
 | Usage numbers and feedback | `stats` | Native | 2026-12-03 |
 | Commit protection (H1) and self-test marker | PreToolUse hook | Native | 2026-12-04 |
@@ -93,6 +95,22 @@ Capability levels:
 - **Instruction-only**: only the written instructions of the skill, followed by Claude. No script makes the decision, so it is only as reliable as the model's reading of them.
 
 "Last verified" is the date of the latest commit that changed the files of that feature (its skill, engine entry point, module folder and rule data), and the automated tests in `tests\` are how it is checked. Shared helper code (`engine\common`) is not counted in the rows; it was last changed 2026-12-03.
+
+## Redacting personal data (`redact`)
+
+> **For documents with many names in running text, such as meeting minutes or counselling records, give a name list file.** Without one, names in the text mostly remain. In Notepad, write one name per line, save as UTF-8, and give Claude the file path instead of typing names in the chat.
+
+Before you let Claude read a document, or send it to someone, this makes a copy (`<name>.redacted.<extension>`) next to it with personal data replaced by markers. The original is not changed. You see counts, where the copy is and **places to check** (possibly personal data that was not hidden, or not certain), never the values. Open those places yourself. "Verified" only means that the values chosen to be hidden are not left in the copy, not that it holds no personal data.
+
+Supported formats: `.txt`, `.md`, `.csv`, `.tsv`, `.xlsx`, `.docx`. `.xls`, `.doc`, macro documents, `.hwp`, `.hwpx`, `.pdf` and password-protected files are refused. Limits are 50 MB, about 10 million characters and 120 seconds; split a larger file.
+
+- **Numbers and e-mail addresses**: resident and foreigner registration numbers (Korea), card numbers, business registration numbers (Korea), phone numbers, e-mail addresses and account numbers are found by their shape and the words around them. Unclear ones are hidden too, to be on the safe side, so some ordinary numbers may be replaced. The number formats are mainly Korean ones.
+- **Names and addresses are hidden only when there is a clue**: your name list, the value of a label the tool knows (`Name`, `Address` and the like), and an author name that looks like a name. For role labels (person in charge, guardian and the like) only a value shaped like a name is hidden.
+- **What changes besides the markers**: author and company properties are cleared, and links that hold personal data or a file path, and formulas whose result is personal data, are changed. Power Query, mail merge and external link connections are removed or turned into text, and custom properties are deleted.
+- **What it cannot see**: text inside pictures, embedded files and chart pictures stay in the copy as they are. A signature stays too, but is no longer valid there. A foreign name under a role label (person in charge, guardian and the like) is not hidden, only listed as a place to check. Without a list, names in running text remain and may not even appear among the places to check. A table with tens of thousands of rows may hit the 120-second limit. The copy is named after the original, so rename it yourself if the file name holds a name.
+- The plugin sends nothing out and needs nothing extra installed. If you then ask Claude to read the copy, its content goes into the conversation.
+
+**This tool does not guarantee that it finds all personal data. Check the copy yourself before you send it.**
 
 ## Automatic protection (hook)
 

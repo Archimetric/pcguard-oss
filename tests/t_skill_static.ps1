@@ -8,7 +8,7 @@
 $script:RepoRoot = Split-Path -Parent $PSScriptRoot
 $script:SkillsDir = Join-Path $script:RepoRoot 'skills'
 $script:ReadmePath = Join-Path $script:RepoRoot 'README.md'
-$script:SkillNames = @('check-file', 'check-link', 'quarantine', 'setup', 'explain', 'stats')
+$script:SkillNames = @('check-file', 'check-link', 'quarantine', 'setup', 'explain', 'stats', 'redact')
 
 $script:B64 = @{
     safe        = '7JWI7KCEKOydtOyDgSDsp5Xtm4Qg7JeG7J2MKQ=='
@@ -87,7 +87,7 @@ foreach ($n in $script:SkillNames) {
 }
 $script:Readme = Read-Utf8Strict $script:ReadmePath
 
-# Every skill directory that has a SKILL.md (the six above plus check-repo, check-package and any later one).
+# Every skill directory that has a SKILL.md (the ones above plus check-repo, check-package and any later one).
 $script:AllSkillNames = @()
 if (Test-Path -LiteralPath $script:SkillsDir -PathType Container) {
     foreach ($d in (Get-ChildItem -LiteralPath $script:SkillsDir -Directory | Sort-Object Name)) {
@@ -135,7 +135,7 @@ function Assert-NoMiss($Miss, [string]$What) {
 
 $engineFile = 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}\engine\'
 
-Invoke-Case 'skills: all six SKILL.md files exist' {
+Invoke-Case 'skills: all listed SKILL.md files exist' {
     $miss = @()
     foreach ($n in $script:SkillNames) {
         if (-not $script:Skills[$n].Exists) { $miss += ('missing skills\' + $n + '\SKILL.md') }
@@ -349,7 +349,7 @@ Invoke-Case 'setup-check.ps1: does not contain the self-test marker' {
     Assert-True (-not (Test-Contains $r.Text 'PCGUARD-SELFTEST')) 'setup-check.ps1 must not contain PCGUARD-SELFTEST'
 }
 
-Invoke-Case 'README: escape hatch, limits section and all six skill call names' {
+Invoke-Case 'README: escape hatch, limits section and all listed skill call names' {
     $t = $script:Readme.Text
     Assert-True $script:Readme.Exists 'README.md exists'
     Assert-True ($null -ne $t) 'README.md is valid UTF-8'
@@ -445,6 +445,83 @@ Invoke-Case 'L10N-03: explain tells Claude that rule title/why may be a {ko, en}
     Assert-True (Test-Contains $t '{ko, en}') 'explain mentions the {ko, en} object'
     Assert-True (Test-Contains $t '`title`') 'explain mentions title'
     Assert-True (Test-Contains $t '`why`') 'explain mentions why'
+}
+
+# ---------- redact: command line, anchors and no promise of finding everything ----------
+
+# Alternation of Korean claim words (perfect, completely, without omission, hides all, guarantee).
+$script:RedactClaimKo = '7JmE67K9fOyZhOyghHzruaDsp5Dsl4Z866qo65GQIOqwgOugpHzsoITrtoAg6rCA66CkfOuztOyepQ=='
+# Korean "does not guarantee", the one negated form that is allowed.
+$script:RedactDenyKo = '67O07J6l7ZWY7KeAIOyVig=='
+# The words of the Korean section heading.
+$script:RedactHeadKo = '6rCc7J247KCV67O0IOqwgOumvA=='
+
+function ConvertFrom-B64Utf8([string]$Value) {
+    $enc = New-Object System.Text.UTF8Encoding($false, $true)
+    return $enc.GetString([Convert]::FromBase64String($Value))
+}
+
+function Get-RedactDocText([string]$Text) {
+    # The text about redaction in a document: every '## ' section whose heading names redact (or, in Korean,
+    # says it), plus any other line that mentions redact.
+    $head = ConvertFrom-B64Utf8 $script:RedactHeadKo
+    $inside = $false
+    $keep = @()
+    foreach ($line in ($Text -split "`r?`n")) {
+        if ($line.StartsWith('## ', [System.StringComparison]::Ordinal)) {
+            $inside = ($line -match 'redact') -or (Test-Contains $line $head) -or ($line -match '^## 11\.')
+        }
+        if ($inside -or ($line -match 'redact')) { $keep += $line }
+    }
+    return ($keep -join "`n")
+}
+
+function Get-RedactClaims([string]$Text) {
+    # Claim words left after the negated forms ("does not guarantee") are taken out.
+    $t = $Text.Replace((ConvertFrom-B64Utf8 $script:RedactDenyKo), '')
+    $t = [regex]::Replace($t, '(?i)\b(do(es)? not|cannot|can''t|not|no)( a)? guarantee\w*', '')
+    $rx = '(?i)100\s?%|\bperfect\w*|\bguarantee\w*|\bcomplete(ly)? (redact|mask|remov|hid|anonymi)\w*|\bfully (redact|mask|remov|hid|anonymi)\w*|' + (ConvertFrom-B64Utf8 $script:RedactClaimKo)
+    return @([regex]::Matches($t, $rx) | ForEach-Object { $_.Value })
+}
+
+Invoke-Case 'redact: engine command line, rules and fixed wording' {
+    $t = $script:Skills['redact'].Text
+    Assert-True (Test-Contains $t ($engineFile + 'redact.ps1" -Path "<path>" -Json')) 'redact engine command'
+    Assert-True (Test-Contains $t '-NamesFile "<file>"') 'redact names the list file option'
+    Assert-True (Test-Contains $t 'Do not open or read the original file.') 'redact rule-1 sentence'
+    Assert-True (Test-Contains $t '150 seconds') 'redact states the time limit'
+    Assert-True (Test-Contains $t 'recommend it once before the run') 'redact recommends the name list once'
+    Assert-True (Test-Contains $t '`review_spots`') 'redact explains the places to check'
+    Assert-True (Test-Contains $t 'Do not offer to read those places') 'redact does not read the places itself'
+    Assert-True (Test-Contains $t 'This tool does not guarantee that it finds all personal data.') 'English fixed wording'
+    Assert-True (Test-Contains $t (ConvertFrom-B64Utf8 $script:RedactDenyKo)) 'Korean fixed wording'
+}
+
+Invoke-Case 'redact: the claim check itself catches claims and allows the denial' {
+    Assert-True ((Get-RedactClaims 'It gives a perfect result.').Count -eq 1) 'catches perfect'
+    Assert-True ((Get-RedactClaims 'We guarantee it.').Count -eq 1) 'catches guarantee'
+    Assert-True ((Get-RedactClaims 'Data is completely hidden, 100%.').Count -eq 2) 'catches completely hidden and 100%'
+    Assert-True ((Get-RedactClaims 'This tool does not guarantee that; it is not a guarantee.').Count -eq 0) 'allows the denial'
+}
+
+Invoke-Case 'redact: skill and documents never promise that everything is found' {
+    $docs = @()
+    $docs += , @('skills\redact\SKILL.md', $script:Skills['redact'].Text)
+    $rels = @('README.md')
+    if ($script:IsPublicEdition) { $rels += 'README.ko.md' }
+    else { $rels += @('docs\student-guide.md', 'tools\export-overrides\README.md', 'tools\export-overrides\README.ko.md') }
+    foreach ($rel in $rels) {
+        $r = Read-Utf8Strict (Join-Path $script:RepoRoot $rel)
+        if ($null -eq $r.Text) { continue }   # tools\export-overrides is not part of every copy
+        $docs += , @($rel, (Get-RedactDocText $r.Text))
+    }
+    $miss = @()
+    foreach ($d in $docs) {
+        if ([string]::IsNullOrWhiteSpace($d[1])) { $miss += ($d[0] + ' has no text about redact'); continue }
+        $found = @(Get-RedactClaims $d[1])
+        if ($found.Count -gt 0) { $miss += ($d[0] + ' has ' + $found.Count + ' claim word(s)') }
+    }
+    Assert-NoMiss $miss 'claims'
 }
 
 Complete-Tests
